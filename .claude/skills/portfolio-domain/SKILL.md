@@ -1,0 +1,32 @@
+---
+name: portfolio-domain
+description: André's career facts, how to frame them, and what may be disclosed. Use before writing or changing any content, copy, stop, stat, case study, metadata or alt text about André.
+---
+
+# Who
+
+André Lucas Loubet Souza — software engineer from Campinas, Brazil. BSc Computer Science at Unicamp (2023–2027). The stops, dates and stats live in docs/specs/spec-portfolio-v1.md §3 and in src/content/; that is the only source for facts.
+
+# Framing
+
+- **EvidenceOne is André's product.** He co-founded it (Oct 2025) and leads its engineering. It is an AI assistant for evidence-based medicine with ≃960 users. It started as RAG over 100k+ documents and pivoted to a live-search agent — tell it as a pivot, not as two products.
+- **Doctor Assistant is not his product.** He works there, building for an AI medical scribe. Say "I build at / work on", never "my product", "I founded" or "we launched".
+- Numbers appear exactly as in the spec. Don't round, extrapolate or add new ones; a new number needs André's confirmation and a source.
+
+# Disclosure — allowlist
+
+These are the only organizations and projects that may appear anywhere in the site, repo docs, commit messages or metadata:
+
+- Organizations: ETEC (technician in systems development, before Unicamp), Unicamp, Symtropy, Advolve, ALL TAX, EvidenceOne, Doctor Assistant
+- Personal projects: LenePresentes, IlexInventory
+- Undergraduate research: described only by topic ("LLM code generation and validation"), with no project, tool or benchmark names.
+
+Everything else is out, including other projects André has worked on and any client, partner or hospital company connected to EvidenceOne or Doctor Assistant. The list is an allowlist on purpose: a blocklist in this repo would itself disclose the names. Only André adds entries; if content seems to need a name that isn't listed, ask him.
+
+# Unknowns
+
+Never invent personal details (likes, status, quotes). Use a visible placeholder like `[YOUR STATUS]` or `[your likes here]` and list it in the spec's open questions.
+
+# Language
+
+EN and PT are both first-class. PT is natural Brazilian Portuguese written for a Brazilian recruiter, not a literal translation; keep tech terms in English where Brazilian devs say them in English (deploy, backend, SDK). Both locales must have every key.
