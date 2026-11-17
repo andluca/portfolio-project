@@ -23,5 +23,6 @@ Personal portfolio: a pixel-art banner, then a scroll-driven horizon where an av
 - Colors, art and motion feel are decided hands-on with André. Propose options; don't finalize them alone.
 
 # Gotchas
+- CI runs Node 24 (.nvmrc, mise.toml). Change dependencies with `mise exec -- npm install ...`: a lockfile written by Node 25's npm drops optional entries and breaks `npm ci` in CI.
 - Next.js 16.4 differs from older versions you may know. Before using a Next API, read its guide in node_modules/next/dist/docs/ (see AGENTS.md).
 - gh CLI's active account is andlucaUni, but this repo belongs to andluca. Run gh as `GH_TOKEN=$(gh auth token --user andluca) gh ...` and don't switch the active account. Git push already uses the andluca token via repo-local credential config.

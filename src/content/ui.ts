@@ -1,0 +1,64 @@
+/** Every UI string on the site, EN + PT. Draft copy, refined hands-on in the design pass. */
+const en = {
+  localeSwitch: { en: "English", pt: "Português" },
+  ptHint: { prompt: "Ver em português?", dismiss: "No thanks" },
+  header: { quickView: "Quick view", contact: "Contact" },
+  // Button glyphs (▶, ≡) are decorative and added by the component, hidden from screen readers.
+  banner: { walk: "Walk my horizon", quickView: "Quick view", scrollHint: "scroll to walk" },
+  hud: {
+    /** `{n}` and `{total}` are replaced with zero-padded numbers. */
+    stopCounter: "STOP {n} / {total}",
+    controlHint: "scroll or ← → to walk",
+    dots: "Stops",
+  },
+  dialog: { more: "more", less: "less", stats: "Numbers", tags: "Stack" },
+  next: { title: "Let's talk", copyEmail: "Copy email", copied: "Copied", linkedin: "LinkedIn", resume: "Resume" },
+  quick: {
+    title: "The 30-second version",
+    resume: "Resume PDF",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    email: "Email",
+    timeline: "Timeline",
+    walk: "Walk the horizon",
+  },
+  footer: { contact: "Get in touch" },
+  dates: {
+    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    now: "now",
+    placeholder: "[dates]",
+  },
+};
+
+export type UiStrings = typeof en;
+
+const pt: UiStrings = {
+  localeSwitch: { en: "English", pt: "Português" },
+  ptHint: { prompt: "Ver em português?", dismiss: "Agora não" },
+  header: { quickView: "Versão rápida", contact: "Contato" },
+  banner: { walk: "Percorrer meu horizonte", quickView: "Versão rápida", scrollHint: "role para caminhar" },
+  hud: {
+    stopCounter: "PARADA {n} / {total}",
+    controlHint: "role ou use ← → para caminhar",
+    dots: "Paradas",
+  },
+  dialog: { more: "mais", less: "menos", stats: "Números", tags: "Stack" },
+  next: { title: "Vamos conversar", copyEmail: "Copiar email", copied: "Copiado", linkedin: "LinkedIn", resume: "Currículo" },
+  quick: {
+    title: "A versão de 30 segundos",
+    resume: "Currículo em PDF",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    email: "Email",
+    timeline: "Linha do tempo",
+    walk: "Percorrer o horizonte",
+  },
+  footer: { contact: "Entre em contato" },
+  dates: {
+    months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
+    now: "atual",
+    placeholder: "[datas]",
+  },
+};
+
+export const ui = { en, pt };
