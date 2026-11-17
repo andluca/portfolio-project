@@ -69,3 +69,23 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 
 ## Done when
 The issue's acceptance gate (v0.1.0 waits for the merges), plus: the copy button never appears without JS.
+
+## Refactor findings
+- **Domain:** `resolveQuickStats` and `timeline` are pure and in `domain/quick`. `timeline` uses `toReversed()`, so it plainly never mutates its input. Missing refs are skipped, because `assertStatRefs` already guarantees them when content loads.
+- **EmailCopy:**
+  - a clipboard rejection fails quietly (the address stays visible);
+  - "Copied" lives in a visible `role="status"` region instead of swapping the button label under focus;
+  - "can copy" comes from `useSyncExternalStore`, so the server and first client render agree and no button appears without JS.
+- **Duplication:** the locale toggle was in PlaceholderPage and QuickView. It's now `src/components/LocaleToggle.tsx` (a departure from the plan's `quick/` folder, since the header in 005 reuses it).
+- **Added beyond the plan:**
+  - `ActionLink` (real link vs. disabled placeholder);
+  - `src/app/icon.svg`, a placeholder icon: Lighthouse best-practices flagged the `/favicon.ico` 404.
+- **Review fixes:**
+  - the pixel strip renders at integer scales only (288x36 / 384x48);
+  - tests check all three stats, both ActionLink branches, every action's link, and exactly two walk links;
+  - the timeline uses `aria-labelledby`;
+  - separators are `aria-hidden`;
+  - `subscribeNever` naming;
+  - e2e locates the timeline by role;
+  - PT draft "Prefere a versão completa?".
+- **Lighthouse mobile:** `/quick` and `/pt/quick` score 100 in performance, accessibility, best practices and SEO.
