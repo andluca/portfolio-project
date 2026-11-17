@@ -21,6 +21,9 @@ const en = {
     email: "Email",
     timeline: "Timeline",
     walk: "Walk the horizon",
+    stats: "In numbers",
+    actions: "Resume and contact",
+    longWay: "Want the long way?",
   },
   footer: { contact: "Get in touch" },
   dates: {
@@ -52,6 +55,9 @@ const pt: UiStrings = {
     email: "Email",
     timeline: "Linha do tempo",
     walk: "Percorrer o horizonte",
+    stats: "Em números",
+    actions: "Currículo e contato",
+    longWay: "Prefere a versão completa?",
   },
   footer: { contact: "Entre em contato" },
   dates: {

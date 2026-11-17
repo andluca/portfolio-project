@@ -1,8 +1,8 @@
-import { PlaceholderPage } from "@/components/PlaceholderPage";
+import { QuickView } from "@/components/quick/QuickView";
 import { pageMetadata } from "@/domain/metadata";
 
 export const metadata = pageMetadata("en", "quick");
 
 export default function Page() {
-  return <PlaceholderPage locale="en" page="quick" />;
+  return <QuickView locale="en" />;
 }
