@@ -1,0 +1,299 @@
+# Spec: Portfolio v1 — Pixel Horizon
+
+Status: approved · Last updated: 2026-11-17
+
+## Summary
+
+A bilingual (EN/PT) personal portfolio for André Lucas with its own visual identity. Visitors land on a pixel-art banner. Scrolling down pins a horizon scene where an avatar walks a line through André's career in strict chronological order. Every school, job, research line and personal project is a stop, and each is a building that lights up and opens a short dialog. Professional stops stand out as landmarks. The walk ends at an open horizon that invites the visitor to get in touch. A Quick view at `/quick` gives the whole story in 30 seconds and is always one click away. The site uses Next.js App Router, TypeScript and Tailwind, with a custom Canvas 2D engine for the scene. All text is HTML over the canvas. GSAP ScrollTrigger handles pinning, Vitest and Playwright handle tests, and it deploys to Vercel.
+
+---
+
+## 1. Goal and context
+
+**Goal.** A recruiter or engineer should get André's name, role, EvidenceOne and one proof number in the first screen, and be able to see his trajectory in a way that's memorable. The site is immersive and interactive, but it isn't a game: there's nothing to win and nothing to learn first.
+
+**Context.** The repo was empty apart from a README. The concept and layout were explored in a design canvas: banner minimal and maximal variants, the horizon walk, and the quick view.
+
+**What this spec fixes, and what it doesn't.** This spec fixes structure and mechanics: routes, layers, the content model, how the walk behaves, fallbacks and quality gates. Copy, colors, art and motion feel are refined hands-on with André, point by point, once the mechanics work. Text in this spec is draft copy so the structure can be built and tested. A copy or styling change never needs a spec change.
+
+**Build order: structure first, design after.** André's priority is the whole site running end to end before any time goes into how it looks or reads.
+1. **Phases 1–8 build the working structure.** All routes, content model, engine, banner, horizon, walk, transitions and fallbacks are built with placeholders:
+   - flat procedural shapes in temporary palette tokens;
+   - a placeholder avatar sprite;
+   - draft copy.
+
+   No phase waits on final art, colors or wording, and no phase spends time polishing them. A phase's gate checks behavior, not looks.
+2. **Phase 9 is the design pass**, done hands-on with André, point by point: colors, art, sprites, motion feel, texts in EN and PT, personal traces. It isn't run by /build, and its gate is André's sign-off.
+3. **Phase 10 launches**, after the design pass.
+
+**Lessons from comparable sites:**
+- A side-scrolling world can look good and still fail to tell the story; one developer scrapped hers for that reason. Every stop must read in about 3 seconds.
+- Controls that feel obvious to the author confuse non-gamers, so controls are shown on screen.
+- Canvas-only portfolios are criticized as slow and inaccessible, so every object also exists as real HTML.
+
+**Out of v1:** case-study pages (see open questions), a blog, a CMS, analytics beyond Vercel's built-in, and sound.
+
+---
+
+## 2. Foundation
+
+### 2.1 Stack
+- Next.js, latest stable at scaffold time, App Router, statically generated pages.
+- TypeScript strict, Tailwind CSS, ESLint.
+- npm.
+- Fonts via `next/font`: Silkscreen for display and pixel UI, JetBrains Mono for body. Both are self-hosted at build time.
+- GSAP + ScrollTrigger, used only to pin and snap the horizon section.
+- Zod for content schemas.
+- Vitest + Testing Library for unit and component tests; Playwright with chromium, firefox and webkit for e2e and visual snapshots.
+- Vercel: `main` deploys to production, PRs get preview URLs. The `*.vercel.app` domain is used until a custom domain is decided.
+- GitHub Actions: lint, typecheck, test, build and e2e on every PR.
+
+### 2.2 Routes and i18n
+| Route | Content |
+|---|---|
+| `/` | Banner → horizon walk (EN) |
+| `/pt` | Same, PT |
+| `/quick` | Quick view (EN) |
+| `/pt/quick` | Quick view (PT) |
+
+- Route files are thin and render shared components with a `locale` prop.
+- No middleware and no i18n library: two locales and static pages don't need one.
+- Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
+- A language toggle links to the same page in the other locale.
+- **PT hint:** on an EN page, if the browser prefers Portuguese (`navigator.languages`), show a small dismissible "Ver em português?" hint once. Dismissing it, or switching locale, is remembered in localStorage. If storage is unavailable, the hint shows again on the next visit; nothing breaks. There's no automatic redirect.
+
+### 2.3 Architecture layers
+
+Dependencies point in one direction only: **content → domain → scene → engine → components**.
+
+| Layer | Folder | Rule |
+|---|---|---|
+| Content | `src/content/` | Typed data, EN + PT, validated by Zod schemas at build and in tests. |
+| Domain | `src/domain/` | Pure functions with no DOM: integer scaling math, scroll progress → position and stop, snapping, the avatar state machine (`idle` / `walking` / `arrived`). |
+| Scene | `src/scene/` | Pure functions turning world state into a list of draw operations (`DrawOp[]`: rects, sprite frames) in art-pixel coordinates. Testable without a canvas. |
+| Engine | `src/engine/` | The only code touching canvas and `requestAnimationFrame`: surface sizing, the frame loop, the painter that executes `DrawOp[]`, input. Clock and surface are injected so tests can drive them. |
+| Components | `src/components/` | React UI: Banner, Horizon (mounts the engine), Dialog, Hud, StopNav, QuickView. |
+
+- React and the engine talk through one small external store, read via `useSyncExternalStore`.
+- React re-renders only when the current stop changes, never per frame.
+
+### 2.4 Rendering
+
+The full rules are in the `pixel-craft` skill. The decisions:
+- Internal height of 270 art pixels and integer scale, computed in device pixels.
+- Width extends to fill the viewport instead of letterboxing.
+- Smoothing off, stepped motion, palette tokens shared by CSS and canvas in `src/styles/tokens.ts`.
+- Canvas is `aria-hidden`; all meaning lives in the HTML.
+
+### 2.5 Pair mode
+
+Phases marked **(pair)** are built with André as the driver. For each plan step:
+1. Claude writes the failing test and explains the design reasoning behind it.
+2. André writes the implementation.
+3. Both go through the refactor findings together.
+4. Claude reviews the step before the next one starts.
+
+Claude doesn't write implementation code in these phases unless André asks for it on a specific step. `/build` stops at pair issues instead of running them.
+
+### 2.6 Testing
+- **Domain and scene:** unit tests on inputs and outputs, with no mocks.
+- **Components:** Testing Library, asserting what the user sees and can operate.
+- **Flows:** Playwright, covering keyboard walk, scroll walk, locale switch, reduced motion and mobile viewport.
+- **Visual snapshots:** Playwright, for the banner and each stop at 1× and 2× device scale, in three browsers.
+- Content tests:
+  - schema validation;
+  - EN/PT key parity;
+  - every organization name in content is on the portfolio-domain allowlist.
+
+---
+
+## 3. Features
+
+### 3.1 Banner
+- First screen, full viewport.
+- Shows André's name, the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
+- A language toggle and the Quick view link stay visible in a header.
+- **Variant: maximal.** A full dusk scene: stepped sky, sun, far mountains, a Campinas skyline, the avatar sitting with a laptop on a hill, fireflies. Art and colors are tuned hands-on.
+- **Same world as the horizon.** The banner is the opening camera position over the horizon world, not a separate picture. Its ground line *is* the walk's ground line, drawn by the same engine with the same pixel rules.
+- **Transition, step by step:**
+  1. Scrolling from the banner moves the camera down and toward the ground line, with the sky layers lagging behind as parallax.
+  2. The avatar stands up, closes the laptop and steps onto the path at the first stop.
+  3. The horizon section pins and the walk begins.
+
+  Scrolling back up reverses it. With reduced motion, the banner and horizon are two static sections with no camera move.
+
+### 3.2 Horizon walk
+- **World:** a horizontal ground line. Each stop has a building or landmark along it, in career order. The amber line fills up to the current stop; buildings behind the avatar have lit windows, those ahead are dark.
+- **Parallax:** sky and clouds move slower than the ground.
+- **Avatar:** stays near the left third of the screen while the world moves under it. It faces the direction of travel and plays a walk cycle while moving. Its state lives in the domain state machine and is exposed as `data-state` on the horizon element, for tests and styling.
+- **Desktop (≥1024px), scroll-driven:**
+  - The section pins and vertical scroll progress maps to position along the horizon.
+  - Releasing scroll snaps to the nearest stop.
+  - Entering and leaving the pin must not jump.
+- **Other controls:**
+  - ←/→ and A/D move one stop.
+  - Clicking a timeline dot jumps to that stop.
+  - Clicking a building walks the avatar to it, at walking speed, through the stops in between.
+  - All of these drive the same store as scroll, so they stay in sync. On desktop, moving by keys, dots or clicks also updates the scroll position, so scroll and walk never disagree.
+- **Dialog (HTML), two states:**
+  - **Short (default):** the current stop's name, dates, role, a 1–2 sentence body, and up to three stats. It must read in about 3 seconds: headline and number first.
+  - **Expanded:** Enter, ↑, E or clicking "more" opens a longer body and tech tags. Esc, ↓ or walking away collapses it. Focus moves into the expanded dialog and returns when it closes. In v2 this is where a case-study link goes.
+- **HUD:**
+  - stop counter ("STOP 05 / 11"), derived from the stop list;
+  - a control hint ("scroll or ← → to walk") until the first interaction;
+  - a Quick view link;
+  - language toggle;
+  - contact links.
+- **HTML parity:** an ordered list of all stops with the same text exists in the DOM as real sections or links. It's visually hidden on desktop and is the layout itself on mobile and without JS.
+
+### 3.3 Stops
+
+The content source is `src/content/stops.ts`. This spec fixes the structure: which stops exist, how they're ordered, their kind and emphasis, and which have stats. The wording is draft copy.
+
+**Content model:**
+- **Ordering:** fully chronological by start date. Education, jobs, personal projects and research all sit on the same line. The order is derived from each stop's `start` field and is never maintained by hand. A test asserts the sort. A stop with an unknown date keeps an explicit placeholder date until André fills it in.
+- **Kind:** `education` | `work` | `project` | `research` | `next`. Kind decides which building family the scene draws.
+- **Emphasis:** `landmark` | `regular` | `minor`. Professional stops get more weight in the design. Personal projects are smaller but stay in their chronological place.
+  - **landmark:** a tall building, stats in the dialog, a stronger lit state;
+  - **regular:** a standard building;
+  - **minor:** a small structure (stall, shed, sign) with a shorter dialog.
+- **Text fields:** `summary` (the short dialog), `details` (the expanded dialog), `tags` (tech), and `stats` (landmarks only, up to three). All are EN + PT.
+- Adding a stop is a content change only: a new entry with a kind and emphasis, and the scene places it.
+
+| Stop | Kind | Emphasis | When | Role (draft) | Stats |
+|---|---|---|---|---|---|
+| ETEC | education | regular | [dates] | technician in systems development | — |
+| Unicamp | education | regular | Mar 2023 – 2027 | BSc computer science | — |
+| Symtropy | work | regular | Jul 2023 – Aug 2024 | software engineering trainee · full stack | — |
+| Advolve | work | regular | Aug 2024 – Jun 2025 | software engineering intern | — |
+| ALL TAX | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
+| EvidenceOne | work | landmark | Oct 2025 – now | co-founder · engineering lead | ≃960 users · 93% backend commits · v4 SDK on npm |
+| Doctor Assistant | work | landmark | May 2026 – now | engineering · reliability | 22→0 stuck reports/wk · 1.1M events, 0 failed · −50% duplicates |
+| Research | research | regular | 2026 – now | undergraduate research · unicamp | — |
+| LenePresentes | project | minor | [date] | e-commerce for a real shop | — |
+| IlexInventory | project | minor | [date] | FIFO inventory ledger | — |
+| Next | next | — | 2027 → | the rest of the horizon | — |
+
+The rows are shown in the current best-known order; the real order comes from the dates. Draft bodies come from the design canvas (`Journey.dc.html`) and move into `stops.ts` in phase 2. PT is drafted then too; all wording is refined hands-on.
+
+**The Next stop is an invitation, not a status.** The horizon stays open past the last building: no building, just the line running into the sunrise or sunset. The dialog becomes a call to action, with three actions:
+- the email shown as text with a copy button;
+- LinkedIn;
+- Resume PDF.
+
+Arriving at Next is where the walk ends. Scrolling further releases the pin into a short footer that repeats the contact links.
+
+### 3.4 Quick view
+- A single HTML page that works fully without JS, and the first thing deployed.
+- **Content:**
+  - "The 30-second version", name, a 2-sentence summary, and three stat tiles (≃960 EvidenceOne users, 22→0, 1.1M);
+  - buttons: Resume PDF, LinkedIn, GitHub, Email;
+  - the timeline list, newest first;
+  - a link back to "walk the horizon";
+  - a small pixel strip with the avatar on the line.
+- **Resume PDF:**
+  - EN and PT files in `public/`, linked per locale;
+  - the PDFs come from André.
+
+### 3.5 Fallbacks
+- **prefers-reduced-motion:**
+  - no pinning and no walking;
+  - the horizon renders as a static scene;
+  - stops are the HTML list;
+  - dots and arrows jump with no animation.
+- **Below 1024px:**
+  - no pinning;
+  - the banner scrolls away normally, with no camera transition;
+  - the horizon becomes a vertical path, one stop per screen-height section with its building drawn above the text;
+  - swipe isn't required.
+- **No JS:** banner text, the stop list and the quick view are all server-rendered HTML.
+- **Contact:** reachable from every screen (header or HUD) and in the footer. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.
+
+---
+
+## 4. Validation gates
+
+**General, every phase:** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:e2e` and `npm run build` all pass, and CI is green.
+
+| Phase | Gate |
+|---|---|
+| 1 Bootstrap | All four routes render with the correct `lang`. Fonts load self-hosted. CI runs on a PR. Vercel production URL is live. |
+| 2 Content | Schemas validate. EN/PT parity test passes. Allowlist test passes. Chronological-order test passes. Every stop has a kind and an emphasis. |
+| 3 Quick view | Every §3.4 element is present and working at 1440 and 390 widths (draft copy, placeholder styling). Works with JS disabled. Lighthouse mobile: Accessibility ≥ 95, Performance ≥ 95. Released as v0.1.0. |
+| 4 Pixel engine | Scale math unit-tested, including DPR 1, 1.25, 2 and 3. A test scene stays crisp at 90/100/110% zoom in three browsers (visual snapshots). The loop stops when unmounted or the tab is hidden. |
+| 5 Banner | The maximal banner structure renders in the shared world with placeholder art: name, role, both buttons, scroll hint, header. Buttons work. Visual snapshots in three browsers. |
+| 6 Horizon scene | Every stop in content is drawn from its kind and emphasis; adding a stop needs no scene code. Landmark, regular and minor are visibly distinct. with lit and dark states. Parallax works. Avatar walk cycle and state machine are tested. Scene `DrawOp[]` is unit-tested per stop. |
+| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog expands and collapses by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first input. |
+| 8 Fallbacks | Reduced-motion, 390px and no-JS e2e flows pass. Every stop is reachable by keyboard with visible focus. |
+| 9 Design pass | André signs off on colors, art, sprites, motion and EN/PT copy. Visual snapshots are re-baselined on purpose, each with a note in the log. |
+| 10 Launch | OG images per locale. Sitemap and robots. Lighthouse mobile on `/`: Accessibility ≥ 95, Performance ≥ 90. First-load JS on `/` ≤ 150 KB gzip. Released as v1.0.0. |
+
+---
+
+## 5. Implementation phases
+
+| # | Phase | Description | Status | Depends on |
+|---|---|---|---|---|
+| 1 | Bootstrap | Next.js + TS + Tailwind + ESLint, Vitest, Playwright (3 browsers), fonts, tokens file, the four thin routes, GitHub Actions CI, Vercel. Add a Claude Code `Stop` hook that runs typecheck and tests. | pending | — |
+| 2 | Content model | Zod schemas, `stops.ts`, `profile.ts`, UI strings in EN + PT, parity and allowlist tests. | pending | 1 |
+| 3 | Quick view | Full `/quick` and `/pt/quick` pages, resume links, contact, with draft copy. First release, v0.1.0, on the unadvertised Vercel URL. | pending | 2 |
+| 4 | Pixel engine **(pair)** | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, the React↔engine store, a test scene. | pending | 1 |
+| 5 | Banner | Maximal banner (placeholder art) as the opening camera position of the shared world, header with toggle, Quick view link and contact. | pending | 2, 4 |
+| 6 | Horizon scene **(pair)** | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
+| 7 | Walk interaction | Banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
+| 8 | Fallbacks | Reduced motion, vertical mobile path, no-JS checks, focus and keyboard pass. | pending | 7 |
+| 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Not run by /build. | pending | 3, 5, 8 |
+| 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9 |
+
+---
+
+## 6. Decisions
+
+| Decision | Choice | Rejected alternative | Reason |
+|---|---|---|---|
+| Scene renderer | Custom Canvas 2D engine (~300 lines), built in pair mode with André driving (confirmed) | PixiJS, Phaser | About a dozen buildings and a few sprites don't need WebGL. Small bundle. Full control of integer scaling. |
+| Where text lives | HTML over the canvas | Text drawn on the canvas | Accessibility, translation, SEO and crisp fonts at any zoom. Canvas-only sites are the main criticism of the genre. |
+| Scene structure | Pure scene functions → `DrawOp[]`, executed by a thin painter | Drawing straight to the context from scene code | Scene logic is testable without mocking canvas. The painter is the only part that touches the browser. |
+| Internal resolution | 270 art pixels high (confirmed by André) | 360 high | Exactly 4× on 1080p and 8× on 4K. Chunkier pixels suit the look and mean less art per building. |
+| Viewport that isn't a whole multiple | Extend visible width | Letterbox bars | A horizon looks natural wider. Bars waste the screen. |
+| Scroll pinning | GSAP ScrollTrigger | Hand-rolled scroll math; Framer Motion `useScroll` | Pin entry and exit and snapping are the hard part and are solved there. It's free. It drives an imperative engine without React re-renders. |
+| Smooth-scroll library | None | Lenis | Hijacked scroll causes motion discomfort and fights native behavior. Stepped movement is the aesthetic anyway. |
+| Pinned walk scope | ≥1024px only | Pin on all sizes | Horizontal pinned sections fight thumbs on phones. Vertical layout reads better. |
+| First deploy | Quick view before the scene | Ship everything at once | The recruiter safety net exists early. The resume link works from week one. |
+| i18n | Thin duplicated route files, content keyed by locale | next-intl, middleware | Two locales, static pages: a library adds weight and indirection for no gain. |
+| Locale discovery | Toggle + one-time "Ver em português?" hint | Auto-redirect by Accept-Language; toggle only | No middleware, and shared links always open in the language they were shared in. Brazilian visitors still get a nudge. |
+| Content format | Typed TS + Zod | CMS, MDX | Small, versioned content. Type safety plus parity and allowlist tests. |
+| React↔engine bridge | Tiny external store + `useSyncExternalStore` | Zustand, React state per frame | One store doesn't justify a dependency. Per-frame React state would re-render the tree 60 times a second. |
+| Browsers tested | Chromium, Firefox, WebKit every phase | Chromium only until launch | Firefox breakage was a top complaint about comparable portfolios. Pixel rendering differs per engine. |
+| Disclosure control | Allowlist plus a content test | Blocklist | A blocklist in the repo would itself disclose the names. |
+| Versioning | Keep a Changelog + SemVer, 0.x until launch, v1.0.0 = public launch | No changelog | Keeps a readable history of what shipped. The issue workflow writes entries as it goes. |
+| Hosting | Vercel, `*.vercel.app` for now | Buy a domain upfront | Free and zero-config for Next.js. The domain can be added at any time without code changes. |
+| Git workflow | One branch + PR per issue, with CI and a Vercel preview | Commit straight to main; one PR per phase | Main is production. A preview link lets André review visual work on a real URL before it goes live. Small PRs keep reviews to one sitting. |
+| Stop ordering | Strict chronology by start date, personal and professional mixed; professional stops emphasized in design | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
+| Building variety | Buildings chosen by kind + emphasis | A hand-drawn unique building per stop | New stops cost no scene code. Unique art can still override a stop later, hands-on. |
+| Engine authorship | Engine phases (4, 6) are built in pair mode, with André co-writing | Claude builds the engine autonomously | André wants to own the engine. It's the most personal and technical piece of the site. |
+| Build order | Whole structure first with placeholders (phases 1–8), then a hands-on design pass (9), then launch (10) | Designing each part as it's built | André wants the mechanics running end to end before spending effort on looks and wording. Design decisions are better made on a working site than on isolated parts. |
+| Pairing split | André drives (writes the implementation), Claude navigates (tests, design reasoning, review) | Ping-pong; Claude drafts and André reshapes | Authoring every line gives the deepest ownership of the engine. Writing tests first keeps the TDD discipline. |
+| Banner variant | Maximal | Minimal | A strong first impression, and its landscape continues straight into the horizon walk. |
+| Banner → horizon | One world: the camera drops from the banner onto the walk's ground line | Two separate sections with normal scroll | Makes the site feel like one place instead of a page with a widget. The banner becomes the first frame of the walk. |
+| Building interaction | Click walks there; Enter/↑ expands the dialog (details + tags) | Walk only; no interaction | Gives depth on demand without leaving the walk. The expanded dialog is the slot for v2 case-study links. |
+| End of the walk | The Next stop is a contact call to action on an open horizon | A status line ("open to roles") | Turns the end of the walk into an invitation instead of a dead end. The visitor's next step is contacting André. |
+| Spec scope | Structure and mechanics; copy and styling refined hands-on | Specify final copy and colors upfront | André tunes wording and look by building it, point by point. Locking them in the spec would make every tweak a spec change. |
+
+---
+
+## 7. Open questions
+
+| # | Question | Blocks |
+|---|---|---|
+| OQ4 | Should clicking a building open a case study page (`/work/[slug]`)? If yes, which stops get one; that becomes a v2 spec. | Nothing in v1 |
+| OQ5 | Personal traces and likes to place in the world (props, posters, objects) | Art polish, hands-on |
+| OQ8 | Custom domain: buy one, and which? | Phase 10 (optional) |
+| OQ9 | Ambient sound (synthesized footsteps and wind, muted by default) in v1 or later? | Nothing in v1 unless added |
+| OQ10 | LinkedIn and GitHub URLs; resume PDFs in EN and PT | Phase 3 (placeholders until then) |
+
+**Refined hands-on, not blocking:**
+- avatar likeness (hair, glasses, clothes); a placeholder sprite until then;
+- ETEC, LenePresentes and IlexInventory dates;
+- all stop wording;
+- resume claims to settle before they appear in copy (the RabbitMQ workers wording, the "read-only hospital monitoring" item).
