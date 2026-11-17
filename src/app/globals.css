@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Palette values come from src/styles/tokens.ts as --palette-* vars set on <html>. */
+@theme inline {
+  --color-ink: var(--palette-ink);
+  --color-paper: var(--palette-paper);
+  --color-amber: var(--palette-amber);
+  --color-muted: var(--palette-muted);
+  --font-pixel: var(--font-silkscreen), monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
