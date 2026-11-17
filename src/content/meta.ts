@@ -30,9 +30,3 @@ export const pageMeta: Record<Locale, Record<PageId, PageMeta>> = {
     },
   },
 };
-
-/** Label of the link that switches to each locale, written in that locale. */
-export const localeSwitchLabel: Record<Locale, string> = {
-  en: "English",
-  pt: "Português",
-};

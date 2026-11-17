@@ -9,5 +9,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Project workflow: spec-driven development with `/spec`, `/break`, `/plan`, `/execute`, `/run`, `/build` and `/release` skills, plus domain, pixel-craft and review skills for Claude Code.
 - Spec for v1 (Pixel Horizon), approved after a four-round interview. It covers a chronological walk through every stop, a maximal banner sharing one world with the walk, a contact invitation at the end of the horizon, pair-mode engine phases, and the build order: structure first, then a hands-on design pass, then launch.
 - The site's skeleton: English and Portuguese home and quick-view pages (placeholders for now), each in the right language and linking to the other, with self-hosted fonts.
+- Career content for every stop, from ETEC to the open horizon, in English and Portuguese, in date order (draft copy).
 
 [Unreleased]: https://github.com/andluca/portfolio-project/commits/main

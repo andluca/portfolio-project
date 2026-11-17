@@ -1,6 +1,7 @@
 import type { Locale } from "@/content/locales";
-import { localeSwitchLabel, pageMeta } from "@/content/meta";
+import { pageMeta } from "@/content/meta";
 import { PAGE_PATHS, type PageId } from "@/content/pages";
+import { ui } from "@/content/ui";
 import { htmlLang, localePath, otherLocale } from "@/domain/locale";
 
 /** Stand-in page for the bootstrap; each route gets its real component in later issues. */
@@ -16,7 +17,7 @@ export function PlaceholderPage({ locale, page }: { locale: Locale; page: PageId
         lang={htmlLang(other)}
         hrefLang={htmlLang(other)}
       >
-        {localeSwitchLabel[other]}
+        {ui[locale].localeSwitch[other]}
       </a>
     </main>
   );
