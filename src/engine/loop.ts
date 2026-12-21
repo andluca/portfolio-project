@@ -61,3 +61,22 @@ export function createLoop({
     },
   };
 }
+
+export function browserClock(win: Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame">): FrameClock {
+  return {
+    requestFrame: (callback) => win.requestAnimationFrame(callback),
+    cancelFrame: (id) => win.cancelAnimationFrame(id),
+  };
+}
+
+export function documentVisibility(
+  doc: Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">,
+): Visibility {
+  return {
+    isHidden: () => doc.visibilityState === "hidden",
+    subscribe(listener) {
+      doc.addEventListener("visibilitychange", listener);
+      return () => doc.removeEventListener("visibilitychange", listener);
+    },
+  };
+}

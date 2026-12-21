@@ -89,3 +89,11 @@ The acceptance criteria above pass, and so does the general gate.
   - nothing is allocated per frame (the default camera is a module constant);
   - parallax (006) can call `paint` once per layer with that layer's camera. Whether `DrawOp` should carry a layer instead is left to 006, where it's first needed.
 - **Step 6, the store: dropped, as the plan allowed.** `PixelCanvas` has no state for React: the test scene has no stops and nothing reaches React per frame. A store with no reader would be speculative code, so it moves to 007, where the walk state first needs one (noted in 007).
+- **Step 7, `PixelCanvas` and `/engine-test`:**
+  - `mountPixelCanvas` (in `engine/`) wires surface, loop and painter to the browser. It's the only code that calls `getContext` or reads `window`/`document`, so the component never touches the canvas API (spec §2.3);
+  - `PixelCanvas` is 28 lines: two refs and one effect that mounts and returns the stop function. The tests pin the behavior; dropping that cleanup fails "stops the loop when unmounted";
+  - the `scene` prop must be stable (an effect dependency), so its doc comment says to pass a module-level or memoized function;
+  - `EngineTestCanvas` is a client wrapper, because a server page can't pass a function to a client component;
+  - CSS: a `pixelated` utility (`crisp-edges`, then `pixelated`), since two arbitrary Tailwind classes for one property don't keep their order, plus a `sky-high` color for the space above a capped canvas;
+  - the test scene builds about 75 ops per frame. That's fine for a test page; caching the static world per layout is 006's call;
+  - checked in Chromium at 1280×720 (1×, capped sky, 46px of sky color above) and 1440×900 (2×, scale 6): smoothing off, `noindex, nofollow`.
