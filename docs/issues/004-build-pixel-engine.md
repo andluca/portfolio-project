@@ -51,7 +51,7 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 - Created:
   - `src/domain/pixel-scale.ts`;
   - `src/scene/{draw-op,test-scene}.ts`;
-  - `src/engine/{loop,surface,painter}.ts`;
+  - `src/engine/{loop,surface,viewport,painter}.ts`;
   - `src/components/PixelCanvas.tsx`;
   - the test-scene route;
   - `tests/e2e/pixel-engine.spec.ts`;
@@ -78,3 +78,8 @@ The acceptance criteria above pass, and so does the general gate.
   - the next frame is requested before `onFrame` runs, so `onFrame` can call `stop()` safely;
   - the loop hands out the frame time only. Deltas are left to the scenes that animate (006), since nothing needs one yet;
   - the browser adapters (`requestAnimationFrame`, `document.visibilityState`) wait for step 7, where the component first uses them.
+- **Step 4, `createSurface` and `elementViewport`:** the plan's one "surface with an injected window" became two parts, so each has one reason to change:
+  - `createSurface` only applies a layout: backing size, CSS size, position, smoothing off, then `onResize`. It reads its size from an injected `ViewportSource`;
+  - `elementViewport` is the browser adapter: the container's bounding box, a `ResizeObserver`, and a `(resolution)` query re-armed at each new ratio. Its tests use a fake window whose queries fire when their match flips, like a browser's;
+  - **change from the plan:** the size is the canvas container's, not `window.innerWidth`/`innerHeight`. On a scrolling page, a classic scrollbar makes `innerWidth` about 15px wider than the visible area, which would hide the canvas's right edge under the scrollbar. The `Viewport` doc comments in `pixel-scale.ts` now say so;
+  - the fake canvas resets smoothing whenever its size is set, as a real one does, so "smoothing off after every resize" is tested against the real failure.

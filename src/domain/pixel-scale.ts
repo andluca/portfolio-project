@@ -5,11 +5,11 @@ export const ART_HEIGHT = 270;
 export const MAX_ART_HEIGHT = 337;
 
 export type Viewport = {
-  /** window.innerWidth, in CSS pixels */
+  /** The canvas container's width, in CSS pixels. */
   cssWidth: number;
-  /** window.innerHeight, in CSS pixels */
+  /** The canvas container's height, in CSS pixels. */
   cssHeight: number;
-  /** window.devicePixelRatio; changes with browser zoom */
+  /** window.devicePixelRatio; changes with browser zoom and between screens. */
   dpr: number;
 };
 
@@ -25,7 +25,7 @@ export type PixelLayout = {
   /** canvas style width / height, in CSS pixels. */
   cssWidth: number;
   cssHeight: number;
-  /** Canvas position in the viewport, in CSS pixels. */
+  /** Canvas position in its container, in CSS pixels. */
   left: number;
   top: number;
 };
