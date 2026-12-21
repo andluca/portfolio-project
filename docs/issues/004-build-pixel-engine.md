@@ -88,3 +88,4 @@ The acceptance criteria above pass, and so does the general gate.
   - it doesn't clear the canvas: scenes fill the whole grid first, and the test scene's tests hold it to that;
   - nothing is allocated per frame (the default camera is a module constant);
   - parallax (006) can call `paint` once per layer with that layer's camera. Whether `DrawOp` should carry a layer instead is left to 006, where it's first needed.
+- **Step 6, the store: dropped, as the plan allowed.** `PixelCanvas` has no state for React: the test scene has no stops and nothing reaches React per frame. A store with no reader would be speculative code, so it moves to 007, where the walk state first needs one (noted in 007).
