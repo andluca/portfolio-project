@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Added
 - Project workflow: spec-driven development with `/spec`, `/break`, `/plan`, `/execute`, `/run`, `/build` and `/release` skills, plus domain, pixel-craft and review skills for Claude Code.
 - Spec for v1 (Pixel Horizon), approved after a four-round interview. It covers a chronological walk through every stop, a maximal banner sharing one world with the walk, a contact invitation at the end of the horizon, pair-mode engine phases, and the build order: structure first, then a hands-on design pass, then launch.
@@ -12,4 +14,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Career content for every stop, from ETEC to the open horizon, in English and Portuguese, in date order (draft copy).
 - Quick view at `/quick` and `/pt/quick`: the 30-second version with the key numbers, resume and contact, and the full timeline. Works without JavaScript, and the email has a copy button.
 
-[Unreleased]: https://github.com/andluca/portfolio-project/commits/main
+[Unreleased]: https://github.com/andluca/portfolio-project/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/andluca/portfolio-project/releases/tag/v0.1.0
