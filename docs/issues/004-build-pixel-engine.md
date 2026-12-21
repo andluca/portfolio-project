@@ -60,3 +60,11 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 
 ## Done when
 The acceptance criteria above pass, and so does the general gate.
+
+## Refactor findings
+- **Step 1, `pixelLayout`:** an exported pure function in `domain/`, no class. No structural change:
+  - the zoom tolerance is a named constant (`FLOAT_NOISE`) with its reason. Setting it to 0 fails exactly the 90% zoom test, so that test pins it;
+  - the clamp to 270–337 rows is an inline `min`/`max`: one use doesn't pay for a helper;
+  - `toDevicePixels` stays private, because callers consume the layout, not device pixels;
+  - `Viewport.cssWidth` (the window) and `PixelLayout.cssWidth` (the canvas) share a name; their doc comments keep them apart, and a rename would leak into every caller for little gain;
+  - tests: a scale 3 cap case was added, because the scale 1 case alone didn't show the cap applies at every scale.
