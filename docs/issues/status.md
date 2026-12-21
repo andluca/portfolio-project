@@ -1,12 +1,12 @@
 # Status — Portfolio v1 (Pixel Horizon)
 
-Last updated: 2026-11-17
+Last updated: 2026-12-21
 
 ## Issues
 - [x] 001-bootstrap-project.md — completed
 - [x] 002-model-content.md — completed
-- [ ] 003-build-quick-view.md — in_progress (waiting on merge + v0.1.0 release)
-- [ ] 004-build-pixel-engine.md — pending (pair)
+- [ ] 003-build-quick-view.md — in_progress (merged in PR #4; waiting on v0.1.0 release)
+- [ ] 004-build-pixel-engine.md — in_progress (pair)
 - [ ] 005-build-banner.md — pending
 - [ ] 006-build-horizon-scene.md — pending (pair)
 - [ ] 007-wire-horizon-walk.md — pending
@@ -16,7 +16,7 @@ Last updated: 2026-11-17
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 2 · In progress: 1 · Pending: 8 · Failed: 0
+Total: 11 · Completed: 2 · In progress: 2 · Pending: 7 · Failed: 0
 
 ## Dependency graph
 ```
@@ -41,6 +41,8 @@ Total: 11 · Completed: 2 · In progress: 1 · Pending: 8 · Failed: 0
 - 2026-11-17 — 002 completed. Tests: 45 unit (schema, monthIndex, profile, stat refs, chronological, formatWhen, walkStops, parity, free-text allowlist scan); e2e 24 unchanged. Shipped: Zod schemas, 11 stops, profile, all UI strings in EN + PT. Refactor: walk order moved to domain (`walkStops`), `monthIndex` replaced string date comparison, build-time `satisfies` + `assertStatRefs`. Review: lockfile regenerated on Node 24 (mise pin), vendor names removed from Advolve, Next stop rewritten as an invitation. Deferred to André: see Notes.
 - 2026-11-17 — 003 planned: 4 test files + Lighthouse script, 7 steps. v0.1.0 release waits on André merging PRs #1–#3.
 - 2026-11-17 — 003 implemented. Tests: 66 unit (+ quick domain, EmailCopy, QuickView per locale, ActionLink), 45 e2e (+ 1440/390, no-JS, copy). Lighthouse mobile: 100 in all four categories on both pages. Refactor: shared LocaleToggle, quiet clipboard failure with a status region, integer-scale strip. Not completed yet: the "Released as v0.1.0" gate needs PRs #1–#4 merged to main, then /release.
+- 2026-11-18 — 004 planned (pair): 7 test files, 8 steps. Vertical leftover: the art extends upward, capped at 337 rows, and the ground stays at the bottom.
+- 2026-12-21 — 003 merged (PRs #1–#4 on main since 2026-11-17); only the v0.1.0 release is left. 004 resumed on `feat/004-build-pixel-engine`: step 1 tests written (191, all red), implementation next.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.

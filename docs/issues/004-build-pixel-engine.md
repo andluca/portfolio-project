@@ -15,3 +15,48 @@ pair
 ## Acceptance
 Scale math unit-tested, including DPR 1, 1.25, 2 and 3. A test scene stays crisp at 90/100/110% zoom in three browsers (visual snapshots). The loop stops when unmounted or the tab is hidden.
 General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
+
+## Context
+- Pair mode (spec §2.5): Claude writes each failing test and the reasoning, André writes the implementation, we refactor together, Claude reviews.
+- The art is 270 rows tall at a whole-number scale in device pixels (pixel-craft). Tall screens extend the world upward, so there's more sky and the ground stays at the bottom. That extension is capped at `MAX_ART_HEIGHT` (337 rows, +25%). The cap only matters on short screens where scale is 1–2. Past the cap, the leftover space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top and stays bottom-aligned. (Decided with André, 2026-11-18.)
+- Widths aren't fixed: the art is `floor(deviceWidth / scale)` columns wide, and any leftover of less than one scale step is centered.
+- Layers: domain (pure math) → scene (`DrawOp`, test scene) → engine (surface, loop, painter, store) → components (`PixelCanvas`).
+
+## Plan
+### Tests first
+- `src/domain/pixel-scale.test.ts`: `pixelLayout({ cssWidth, cssHeight, dpr })`.
+  - Common screens at DPR 1, 1.25, 2 and 3.
+  - Extra height gets extra sky, up to the cap, with the rest above the art.
+  - Tiny viewports keep scale 1 and 270 rows.
+  - Fractional device pixels are floored.
+  - Invariants over a grid of viewports: the scale is a whole number, backing = art × scale, the CSS size maps back to whole device pixels, and the ground stays on the bottom edge.
+- `src/scene/test-scene.test.ts`: the test scene returns `DrawOp[]` in whole art-pixel coordinates, using palette colors only. The ground line sits at the bottom row of any layout.
+- `src/engine/loop.test.ts` (fake clock and fake document visibility): ticks while running; stops on `stop()`; pauses when the tab is hidden and resumes when it's visible again.
+- `src/engine/surface.test.ts` (fake canvas and window): resize applies the layout (backing size, CSS size, position) and turns smoothing off again after every resize; a change in `devicePixelRatio` triggers a resize.
+- `src/engine/painter.test.ts` (fake 2D context): rects are drawn at art coordinates × scale, and the camera offset is rounded to whole art pixels before drawing.
+- `src/components/PixelCanvas.test.tsx`: renders a canvas hidden from assistive tech, and unmounting stops the loop.
+- `tests/e2e/pixel-engine.spec.ts`: visual snapshots of the test-scene route at device scale factors 1 and 2, and at 90/100/110% zoom, in 3 browsers (generated with `test:e2e:docker`).
+
+### Steps
+1. Domain `pixel-scale.ts`: `pixelLayout`, `ART_HEIGHT`, `MAX_ART_HEIGHT`.
+2. Scene: the `DrawOp` type plus `testScene(layout)`.
+3. Engine loop, with an injected clock and visibility.
+4. Engine surface, with an injected canvas and window.
+5. Engine painter.
+6. Engine store (React↔engine external store), if the component needs one. If it turns out to be ceremony, it gets dropped at refactor.
+7. `PixelCanvas` component, plus a test-scene route that's out of the sitemap and noindex.
+8. e2e snapshots, the full gate, review, and changelog.
+
+## Files
+- Created:
+  - `src/domain/pixel-scale.ts`;
+  - `src/scene/{draw-op,test-scene}.ts`;
+  - `src/engine/{loop,surface,painter}.ts`;
+  - `src/components/PixelCanvas.tsx`;
+  - the test-scene route;
+  - `tests/e2e/pixel-engine.spec.ts`;
+  - a test next to each file.
+- Changed: `CHANGELOG.md`, `docs/issues/status.md`.
+
+## Done when
+The acceptance criteria above pass, and so does the general gate.
