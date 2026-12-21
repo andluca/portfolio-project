@@ -6,15 +6,32 @@ import { PixelCanvas } from "./PixelCanvas";
 const scene = () => [rect(0, 0, 4, 4, "ink")];
 
 let fills = 0;
+let containerSize = { width: 960, height: 540 };
+const resizeCallbacks = new Set<() => void>();
 
 beforeEach(() => {
   fills = 0;
+  containerSize = { width: 960, height: 540 };
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
   // jsdom has no canvas drawing, no layout and no ResizeObserver; these stand in for the browser.
   const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => fills++ };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 960, height: 540 } as DOMRect);
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => containerSize as DOMRect);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private readonly callback: () => void;
+      constructor(callback: () => void) {
+        this.callback = callback;
+      }
+      observe() {
+        resizeCallbacks.add(this.callback);
+      }
+      disconnect() {
+        resizeCallbacks.delete(this.callback);
+      }
+    },
+  );
   vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
 });
 
@@ -22,7 +39,19 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  resizeCallbacks.clear();
+  setTabHidden(false);
 });
+
+function resizeContainer(width: number, height: number) {
+  containerSize = { width, height };
+  act(() => resizeCallbacks.forEach((callback) => callback()));
+}
+
+function setTabHidden(isHidden: boolean) {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (isHidden ? "hidden" : "visible") });
+  document.dispatchEvent(new Event("visibilitychange"));
+}
 
 function nextFrames(ms = 100) {
   act(() => vi.advanceTimersByTime(ms));
@@ -50,6 +79,32 @@ describe("PixelCanvas", () => {
     nextFrames();
 
     expect(fills).toBeGreaterThan(1);
+  });
+
+  it("repaints as soon as its container resizes, without waiting for a frame", () => {
+    const { container } = render(<PixelCanvas scene={scene} />);
+    nextFrames();
+    fills = 0;
+
+    resizeContainer(800, 500);
+
+    expect(container.querySelector("canvas")?.width).toBe(800);
+    expect(fills).toBeGreaterThan(0);
+  });
+
+  it("paints nothing while the tab is hidden, and resumes when it's visible", () => {
+    render(<PixelCanvas scene={scene} />);
+    nextFrames();
+
+    setTabHidden(true);
+    fills = 0;
+    nextFrames();
+    const fillsWhileHidden = fills;
+    setTabHidden(false);
+    nextFrames();
+
+    expect(fillsWhileHidden).toBe(0);
+    expect(fills).toBeGreaterThan(0);
   });
 
   it("stops the loop when unmounted", () => {

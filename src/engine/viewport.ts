@@ -24,10 +24,28 @@ export type ViewportWindow = {
 };
 
 /**
+ * Calls onChange whenever devicePixelRatio changes, including when a window moves between screens
+ * without resizing. A `(resolution)` query matches one ratio only, so each change re-arms it at the
+ * new ratio.
+ */
+function watchResolution(win: ViewportWindow, onChange: () => void): () => void {
+  const matchCurrentRatio = () => win.matchMedia(`(resolution: ${win.devicePixelRatio}dppx)`);
+  let query = matchCurrentRatio();
+
+  const handleChange = () => {
+    query.removeEventListener("change", handleChange);
+    query = matchCurrentRatio();
+    query.addEventListener("change", handleChange);
+    onChange();
+  };
+
+  query.addEventListener("change", handleChange);
+  return () => query.removeEventListener("change", handleChange);
+}
+
+/**
  * The canvas container's CSS size and the window's devicePixelRatio. Measuring the container instead
- * of window.innerWidth keeps a classic scrollbar out of the width. Changes come from a ResizeObserver
- * on the container and from a `(resolution)` query, which matches one ratio only and so is re-armed
- * at the new ratio after each change (moving between screens changes the ratio without a resize).
+ * of window.innerWidth keeps a classic scrollbar out of the width.
  */
 export function elementViewport(element: ViewportElement, win: ViewportWindow): ViewportSource {
   return {
@@ -38,22 +56,10 @@ export function elementViewport(element: ViewportElement, win: ViewportWindow): 
     subscribe(listener) {
       const observer = new win.ResizeObserver(listener);
       observer.observe(element);
-
-      let ratioQuery = watchRatio();
-      function watchRatio() {
-        const query = win.matchMedia(`(resolution: ${win.devicePixelRatio}dppx)`);
-        query.addEventListener("change", onRatioChange);
-        return query;
-      }
-      function onRatioChange() {
-        ratioQuery.removeEventListener("change", onRatioChange);
-        ratioQuery = watchRatio();
-        listener();
-      }
-
+      const stopWatchingResolution = watchResolution(win, listener);
       return () => {
         observer.disconnect();
-        ratioQuery.removeEventListener("change", onRatioChange);
+        stopWatchingResolution();
       };
     },
   };

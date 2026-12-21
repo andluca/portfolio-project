@@ -34,8 +34,11 @@ export function createSurface({
 
   function resize() {
     current = pixelLayout(viewport.read());
-    canvas.width = current.backingWidth;
-    canvas.height = current.backingHeight;
+    // Setting the size clears the bitmap even to the same value, so only touch it when it changes.
+    if (canvas.width !== current.backingWidth || canvas.height !== current.backingHeight) {
+      canvas.width = current.backingWidth;
+      canvas.height = current.backingHeight;
+    }
     canvas.style.width = px(current.cssWidth);
     canvas.style.height = px(current.cssHeight);
     canvas.style.left = px(current.left);

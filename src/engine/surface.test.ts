@@ -3,18 +3,23 @@ import type { PixelLayout, Viewport } from "@/domain/pixel-scale";
 import { createSurface, type SurfaceCanvas } from "./surface";
 import type { ViewportSource } from "./viewport";
 
-/** Like a real canvas, setting its size resets the context, which turns smoothing back on. */
-function fakeCanvas(): SurfaceCanvas & { context: { imageSmoothingEnabled: boolean } } {
+/**
+ * Like a real canvas, setting its size clears the bitmap and resets the context, which turns
+ * smoothing back on.
+ */
+function fakeCanvas(): SurfaceCanvas & { context: { imageSmoothingEnabled: boolean }; clears: number } {
   const context = { imageSmoothingEnabled: true };
   let width = 300;
   let height = 150;
   return {
     context,
+    clears: 0,
     get width() {
       return width;
     },
     set width(value) {
       width = value;
+      this.clears++;
       context.imageSmoothingEnabled = true;
     },
     get height() {
@@ -22,6 +27,7 @@ function fakeCanvas(): SurfaceCanvas & { context: { imageSmoothingEnabled: boole
     },
     set height(value) {
       height = value;
+      this.clears++;
       context.imageSmoothingEnabled = true;
     },
     style: { width: "", height: "", left: "", top: "" },
@@ -105,6 +111,19 @@ describe("createSurface", () => {
 
       expect(canvas.width).toBe(3840);
       expect(surface.layout().scale).toBe(8);
+    });
+
+    it("keeps the bitmap when the backing size stays the same, so the scene doesn't blink", () => {
+      // 1923 CSS columns still give 480 art columns at scale 4; only the position changes.
+      const { canvas, viewport, resizes, surface } = setup({ cssWidth: 1920, cssHeight: 1080, dpr: 1 });
+      surface.start();
+      const clearsBefore = canvas.clears;
+
+      viewport.set({ cssWidth: 1923, cssHeight: 1080, dpr: 1 });
+
+      expect(canvas.clears).toBe(clearsBefore);
+      expect(canvas.style.left).toBe("1px");
+      expect(resizes).toHaveLength(2);
     });
 
     it("stops following it after stop()", () => {

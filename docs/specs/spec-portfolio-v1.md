@@ -57,6 +57,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 | `/pt/quick` | Quick view (PT) |
 
 - Route files are thin and render shared components with a `locale` prop.
+- `/engine-test` is an internal page for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
 - No middleware and no i18n library: two locales and static pages don't need one.
 - Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
 - A language toggle links to the same page in the other locale.
@@ -80,7 +81,8 @@ Dependencies point in one direction only: **content → domain → scene → eng
 ### 2.4 Rendering
 
 The full rules are in the `pixel-craft` skill. The decisions:
-- Internal height of 270 art pixels and integer scale, computed in device pixels.
+- Internal height of 270 art pixels and integer scale, computed in device pixels from the canvas container's size (the viewport without scrollbars).
+- Tall viewports extend the art upward, so there's more sky and the ground stays on the bottom edge, up to 337 rows. Past that cap, the space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top. Scenes draw for any height from 270 to 337 rows, anchored to the bottom.
 - Width extends to fill the viewport instead of letterboxing.
 - Smoothing off, stepped motion, palette tokens shared by CSS and canvas in `src/styles/tokens.ts`.
 - Canvas is `aria-hidden`; all meaning lives in the HTML.
@@ -231,10 +233,10 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 1 | Bootstrap | Next.js + TS + Tailwind + ESLint, Vitest, Playwright (3 browsers), fonts, tokens file, the four thin routes, GitHub Actions CI, Vercel. Add a Claude Code `Stop` hook that runs typecheck and tests. | pending | — |
 | 2 | Content model | Zod schemas, `stops.ts`, `profile.ts`, UI strings in EN + PT, parity and allowlist tests. | pending | 1 |
 | 3 | Quick view | Full `/quick` and `/pt/quick` pages, resume links, contact, with draft copy. First release, v0.1.0, on the unadvertised Vercel URL. | pending | 2 |
-| 4 | Pixel engine | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, the React↔engine store, a test scene. | pending | 1 |
+| 4 | Pixel engine | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, a test scene. | pending | 1 |
 | 5 | Banner | Maximal banner (placeholder art) as the opening camera position of the shared world, header with toggle, Quick view link and contact. | pending | 2, 4 |
 | 6 | Horizon scene | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
-| 7 | Walk interaction | Banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
+| 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
 | 8 | Fallbacks | Reduced motion, vertical mobile path, no-JS checks, focus and keyboard pass. | pending | 7 |
 | 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Not run by /build. | pending | 3, 5, 8 |
 | 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9 |

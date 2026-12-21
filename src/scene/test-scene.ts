@@ -1,11 +1,6 @@
 import type { PixelLayout } from "@/domain/pixel-scale";
 import { rect, type DrawOp } from "./draw-op";
 
-/**
- * A scene that exists to check the engine, not to look good: flat sky and ground, a block standing
- * on the ground line, a board of single art pixels that any smoothing would turn grey, and a marker
- * on each edge column. Everything sits within the first 120 columns, the narrowest phone grid.
- */
 const GROUND_ROWS = 20;
 const HAZE_ROWS = 48;
 const BOARD_SIZE = 8;
@@ -19,6 +14,11 @@ function checkerboard(left: number, top: number): DrawOp[] {
   });
 }
 
+/**
+ * A scene that exists to check the engine, not to look good: flat sky and ground, a block standing
+ * on the ground line, a board of single art pixels that any smoothing would turn grey, and a marker
+ * on each edge column. Everything sits within the first 120 columns, the narrowest phone grid.
+ */
 export function testScene({ artWidth, artHeight }: Pick<PixelLayout, "artWidth" | "artHeight">): DrawOp[] {
   const groundTop = artHeight - GROUND_ROWS;
 

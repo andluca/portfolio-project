@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ART_HEIGHT, MAX_ART_HEIGHT, pixelLayout } from "./pixel-scale";
 
-// Issue 004, step 1 (pair mode).
+// Issue 004, step 1.
 // pixelLayout turns the viewport (CSS size + devicePixelRatio) into everything the canvas needs:
 // - scale: device pixels per art pixel, a whole number, the largest that fits ART_HEIGHT rows;
 // - artWidth / artHeight: the art grid. Wider screens get more columns; taller ones more sky,

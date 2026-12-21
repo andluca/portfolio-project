@@ -1,3 +1,4 @@
+import type { PixelLayout } from "@/domain/pixel-scale";
 import type { Scene } from "@/scene/draw-op";
 import { browserClock, createLoop, documentVisibility } from "./loop";
 import { paint } from "./painter";
@@ -20,13 +21,18 @@ export function mountPixelCanvas({
   const context = canvas.getContext("2d");
   if (!context) return () => {};
 
-  const surface = createSurface({ canvas, context, viewport: elementViewport(container, window) });
+  let lastFrameTime = 0;
+  // The layout carries the scale, so it doubles as the painter's view without a per-frame object.
+  const draw = (layout: PixelLayout) => paint(context, scene(layout, lastFrameTime), layout);
+
+  // A resize clears the canvas, so it repaints at once instead of showing a blank frame.
+  const surface = createSurface({ canvas, context, viewport: elementViewport(container, window), onResize: draw });
   const loop = createLoop({
     clock: browserClock(window),
     visibility: documentVisibility(document),
     onFrame(time) {
-      const layout = surface.layout();
-      paint(context, scene(layout, time), { scale: layout.scale });
+      lastFrameTime = time;
+      draw(surface.layout());
     },
   });
 

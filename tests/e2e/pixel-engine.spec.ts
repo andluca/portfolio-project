@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { FLOAT_NOISE } from "../../src/domain/pixel-scale";
 import { palette } from "../../src/styles/tokens";
 
 /**
@@ -29,13 +30,13 @@ async function openTestScene(page: Page) {
  */
 async function screenshotColors(page: Page): Promise<string[]> {
   const png = await page.screenshot({ scale: "device" });
-  return page.evaluate(async (base64) => {
+  return page.evaluate(async ({ base64, floatNoise }) => {
     const image = new Image();
     image.src = `data:image/png;base64,${base64}`;
     await image.decode();
     const canvas = document.createElement("canvas");
-    canvas.width = Math.min(image.naturalWidth, Math.floor(innerWidth * devicePixelRatio + 1e-3));
-    canvas.height = Math.min(image.naturalHeight, Math.floor(innerHeight * devicePixelRatio + 1e-3));
+    canvas.width = Math.min(image.naturalWidth, Math.floor(innerWidth * devicePixelRatio + floatNoise));
+    canvas.height = Math.min(image.naturalHeight, Math.floor(innerHeight * devicePixelRatio + floatNoise));
     const context = canvas.getContext("2d");
     if (!context) throw new Error("no 2d context");
     context.drawImage(image, 0, 0);
@@ -43,7 +44,7 @@ async function screenshotColors(page: Page): Promise<string[]> {
     const colors = new Set<number>();
     for (let i = 0; i < data.length; i += 4) colors.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
     return [...colors].map((rgb) => `#${rgb.toString(16).padStart(6, "0")}`);
-  }, png.toString("base64"));
+  }, { base64: png.toString("base64"), floatNoise: FLOAT_NOISE });
 }
 
 test("the engine test page is kept out of search engines", async ({ page }) => {

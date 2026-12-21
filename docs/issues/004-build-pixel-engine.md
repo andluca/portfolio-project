@@ -1,7 +1,7 @@
 # Build the pixel engine
 
 ## Overview
-The custom Canvas 2D engine: domain scaling math, surface + frame loop + painter, the `DrawOp` type, an injected clock, the React↔engine external store, and a test scene. Everything later draws through it.
+The custom Canvas 2D engine: domain scaling math, surface + frame loop + painter, the `DrawOp` type, an injected clock, and a test scene. The React↔engine store moved to 007 (see step 6). Everything later draws through it.
 
 ## Spec
 docs/specs/spec-portfolio-v1.md — §2.3, §2.4, §2.5, pixel-craft skill, §5 phase 4
@@ -97,3 +97,18 @@ The acceptance criteria above pass, and so does the general gate.
   - CSS: a `pixelated` utility (`crisp-edges`, then `pixelated`), since two arbitrary Tailwind classes for one property don't keep their order, plus a `sky-high` color for the space above a capped canvas;
   - the test scene builds about 75 ops per frame. That's fine for a test page; caching the static world per layout is 006's call;
   - checked in Chromium at 1280×720 (1×, capped sky, 46px of sky color above) and 1440×900 (2×, scale 6): smoothing off, `noindex, nofollow`.
+- **Step 8, e2e and review:**
+  - **crispness check:** besides the snapshots, every pixel of each device-resolution screenshot must be a palette color. Under fractional zoom, WebKit rounds its screenshot up and fills the extra edge with black, outside the page, so the check counts only the viewport's whole device pixels;
+  - **mutation checks:** stretching the canvas by 1% alone still passes the color check, because `pixelated` keeps colors pure and only makes pixels uneven; the sizing test catches that case. Stretching it and also removing `pixelated` fails the sizing, color and snapshot tests on every screen;
+  - **snapshots:** all 12 are pixel-identical to Chromium 1× inside the device area, across three browsers and 90/100/110% zoom. The 2× snapshot is the 1× image doubled;
+  - **review fixes:**
+    - a resize no longer blanks the canvas for a frame: the surface sets the canvas size only when the backing size changes (setting it clears the bitmap), and the mount repaints from `onResize`;
+    - the painter gets the layout as its view, so no object is built per frame;
+    - `watchResolution` is now a module-level function, which takes the closures from 3 levels to 2;
+    - a `PixelCanvas` test covers a hidden tab through the real `document`;
+    - spec §2.2 and §2.4, pixel-craft and the phase table now record the 270–337 row rule, the container measurement, `/engine-test`, and the store's move to 007;
+    - `EngineTestCanvas` lives next to its route;
+    - the e2e spec reuses `FLOAT_NOISE`;
+  - **left for later:**
+    - `getBoundingClientRect` includes CSS transforms and `ResizeObserver` doesn't. If 007 ever scales the container with a transform, the viewport should measure with the observer's sizes instead;
+    - whether to repaint a static scene every frame or cache ops per layout is decided in 006.

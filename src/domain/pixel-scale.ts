@@ -35,7 +35,7 @@ export type PixelLayout = {
  * under a whole device pixel. Anything within this margin counts as the whole pixel; real
  * fractions (1080.2, 1919.7) are far larger and still floor.
  */
-const FLOAT_NOISE = 1e-3;
+export const FLOAT_NOISE = 1e-3;
 
 function toDevicePixels(cssPixels: number, dpr: number): number {
   return Math.floor(cssPixels * dpr + FLOAT_NOISE);
