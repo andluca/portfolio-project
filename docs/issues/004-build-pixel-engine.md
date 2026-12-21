@@ -73,3 +73,8 @@ The acceptance criteria above pass, and so does the general gate.
   - `DrawOp` is a union of one (`RectOp`) with a `kind` tag. Sprite frames join it in 006 without breaking callers, so the tag isn't ceremony;
   - `rect()` moved from the test scene to `draw-op.ts`, next to the type: the banner and horizon scenes need the same constructor;
   - the test scene's art coordinates stay literal. They are the drawing itself; only the numbers the tests rely on (ground rows, board size, edge markers) are named.
+- **Step 3, `createLoop`:** a factory over an injected `FrameClock` and `Visibility`, no class and no `this`.
+  - the visibility handler was a ternary used for its side effects; it's now a named `followVisibility`, for clarity;
+  - the next frame is requested before `onFrame` runs, so `onFrame` can call `stop()` safely;
+  - the loop hands out the frame time only. Deltas are left to the scenes that animate (006), since nothing needs one yet;
+  - the browser adapters (`requestAnimationFrame`, `document.visibilityState`) wait for step 7, where the component first uses them.
