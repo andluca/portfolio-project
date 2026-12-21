@@ -12,4 +12,5 @@ export const ALLOWLIST = [
   "Doctor Assistant",
   "LenePresentes",
   "IlexInventory",
+  "TalkToStellar",
 ] as const;
