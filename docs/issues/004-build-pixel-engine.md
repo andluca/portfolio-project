@@ -68,3 +68,8 @@ The acceptance criteria above pass, and so does the general gate.
   - `toDevicePixels` stays private, because callers consume the layout, not device pixels;
   - `Viewport.cssWidth` (the window) and `PixelLayout.cssWidth` (the canvas) share a name; their doc comments keep them apart, and a rename would leak into every caller for little gain;
   - tests: a scale 3 cap case was added, because the scale 1 case alone didn't show the cap applies at every scale.
+- **Step 2, `DrawOp` and `testScene`:**
+  - `DrawOp.color` is a palette token name, not a hex string, so "palette colors only" is enforced by the type and the painter is the only code that turns a name into hex;
+  - `DrawOp` is a union of one (`RectOp`) with a `kind` tag. Sprite frames join it in 006 without breaking callers, so the tag isn't ceremony;
+  - `rect()` moved from the test scene to `draw-op.ts`, next to the type: the banner and horizon scenes need the same constructor;
+  - the test scene's art coordinates stay literal. They are the drawing itself; only the numbers the tests rely on (ground rows, board size, edge markers) are named.
