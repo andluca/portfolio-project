@@ -18,7 +18,7 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 
 ## Context
 - Pair mode (spec §2.5): Claude writes each failing test and the reasoning, André writes the implementation, we refactor together, Claude reviews.
-- The art is 270 rows tall at a whole-number scale in device pixels (pixel-craft). Tall screens extend the world upward, so there's more sky and the ground stays at the bottom. That extension is capped at `MAX_ART_HEIGHT` (337 rows, +25%). The cap only matters on short screens where scale is 1–2. Past the cap, the leftover space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top and stays bottom-aligned. (Decided with André, 2026-11-18.)
+- The art is 270 rows tall at a whole-number scale in device pixels (pixel-craft). Tall screens extend the world upward, so there's more sky and the ground stays at the bottom. That extension is capped at `MAX_ART_HEIGHT` (337 rows, +25%). The cap only matters below 1080 device rows, where scale is 1–3; from scale 4 up, the extra sky stays within 337 rows on its own. Past the cap, the leftover space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top and stays bottom-aligned. (Decided with André, 2026-11-18.)
 - Widths aren't fixed: the art is `floor(deviceWidth / scale)` columns wide, and any leftover of less than one scale step is centered.
 - Layers: domain (pure math) → scene (`DrawOp`, test scene) → engine (surface, loop, painter, store) → components (`PixelCanvas`).
 
