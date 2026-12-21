@@ -83,3 +83,8 @@ The acceptance criteria above pass, and so does the general gate.
   - `elementViewport` is the browser adapter: the container's bounding box, a `ResizeObserver`, and a `(resolution)` query re-armed at each new ratio. Its tests use a fake window whose queries fire when their match flips, like a browser's;
   - **change from the plan:** the size is the canvas container's, not `window.innerWidth`/`innerHeight`. On a scrolling page, a classic scrollbar makes `innerWidth` about 15px wider than the visible area, which would hide the canvas's right edge under the scrollbar. The `Viewport` doc comments in `pixel-scale.ts` now say so;
   - the fake canvas resets smoothing whenever its size is set, as a real one does, so "smoothing off after every resize" is tested against the real failure.
+- **Step 5, `paint`:** a plain function. It keeps no state between frames, so a painter class would be ceremony. No change:
+  - the camera rounds once per call, before scaling, so every fill lands on whole device pixels;
+  - it doesn't clear the canvas: scenes fill the whole grid first, and the test scene's tests hold it to that;
+  - nothing is allocated per frame (the default camera is a module constant);
+  - parallax (006) can call `paint` once per layer with that layer's camera. Whether `DrawOp` should carry a layer instead is left to 006, where it's first needed.
