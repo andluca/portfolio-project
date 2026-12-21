@@ -6,9 +6,9 @@ Last updated: 2026-12-21
 - [x] 001-bootstrap-project.md — completed
 - [x] 002-model-content.md — completed
 - [x] 003-build-quick-view.md — completed
-- [ ] 004-build-pixel-engine.md — in_progress (pair)
+- [ ] 004-build-pixel-engine.md — in_progress
 - [ ] 005-build-banner.md — pending
-- [ ] 006-build-horizon-scene.md — pending (pair)
+- [ ] 006-build-horizon-scene.md — pending
 - [ ] 007-wire-horizon-walk.md — pending
 - [ ] 008-build-stop-dialog.md — pending
 - [ ] 009-add-fallbacks.md — pending
@@ -24,8 +24,8 @@ Total: 11 · Completed: 3 · In progress: 1 · Pending: 7 · Failed: 0
 ├── 002 content
 │   ├── 003 quick view (v0.1.0) ─────────────┐
 │   ├── 005 banner ◄── also 004              │
-│   └── 006 horizon scene (pair) ◄── also 004│
-└── 004 pixel engine (pair)                  │
+│   └── 006 horizon scene ◄── also 004       │
+└── 004 pixel engine                         │
                                              │
 005 + 006 ── 007 walk ── 008 dialog/HUD ── 009 fallbacks
                                              │
@@ -44,10 +44,11 @@ Total: 11 · Completed: 3 · In progress: 1 · Pending: 7 · Failed: 0
 - 2026-11-18 — 004 planned (pair): 7 test files, 8 steps. Vertical leftover: the art extends upward, capped at 337 rows, and the ground stays at the bottom.
 - 2026-12-21 — 003 merged (PRs #1–#4 on main since 2026-11-17); only the v0.1.0 release is left. 004 resumed on `feat/004-build-pixel-engine`: step 1 tests written (191, all red), implementation next.
 - 2026-12-21 — 003 completed: released as v0.1.0. The tag is on the release commit `131743c`, which is merged into main together with PR #5 (TalkToStellar on the allowlist). Release gate on main: lint, typecheck, 66 unit, build, 45 e2e (Docker, 3 browsers). Production redeploy from main waits on a Vercel CLI login; production already serves the quick view from an earlier manual deploy.
+- 2026-12-21 — Pair mode dropped (André): Claude implements 004 and 006 test-first, and André reviews each PR. Spec §2.5 and Decisions updated.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
-- /build stops at 004 and 006 (pair) and 010 (hands-on).
+- /build stops at 010 (hands-on). Pair mode was dropped on 2026-12-21, so 004 and 006 run like any other issue.
 - Vercel production: https://portfolio-project-kappa-peach.vercel.app (the `-andlucas-projects` alias sits behind Vercel Deployment Protection). Git integration is pending: André installs the Vercel GitHub App on andluca/portfolio-project, then `vercel git connect`. Until then, deploys are manual (`vercel deploy --prod`).
 - Unmatched URLs (`/nope`, `/pt/nope`) get Next's default 404 without `lang` or fonts, because two root layouts need `global-not-found` (experimental). Handle in 011 launch.
 - Local e2e: use `npm run test:e2e:docker` (WebKit can't run on Arch). Generate visual snapshots there too.

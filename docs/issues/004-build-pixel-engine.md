@@ -1,7 +1,7 @@
 # Build the pixel engine
 
 ## Overview
-The custom Canvas 2D engine André co-writes: domain scaling math, surface + frame loop + painter, the `DrawOp` type, an injected clock, the React↔engine external store, and a test scene. Everything later draws through it.
+The custom Canvas 2D engine: domain scaling math, surface + frame loop + painter, the `DrawOp` type, an injected clock, the React↔engine external store, and a test scene. Everything later draws through it.
 
 ## Spec
 docs/specs/spec-portfolio-v1.md — §2.3, §2.4, §2.5, pixel-craft skill, §5 phase 4
@@ -10,14 +10,14 @@ docs/specs/spec-portfolio-v1.md — §2.3, §2.4, §2.5, pixel-craft skill, §5 
 001
 
 ## Mode
-pair
+autonomous
 
 ## Acceptance
 Scale math unit-tested, including DPR 1, 1.25, 2 and 3. A test scene stays crisp at 90/100/110% zoom in three browsers (visual snapshots). The loop stops when unmounted or the tab is hidden.
 General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 
 ## Context
-- Pair mode (spec §2.5): Claude writes each failing test and the reasoning, André writes the implementation, we refactor together, Claude reviews.
+- Planned in pair mode; since 2026-12-21 Claude implements it test-first and André reviews the PR (spec §2.5).
 - The art is 270 rows tall at a whole-number scale in device pixels (pixel-craft). Tall screens extend the world upward, so there's more sky and the ground stays at the bottom. That extension is capped at `MAX_ART_HEIGHT` (337 rows, +25%). The cap only matters below 1080 device rows, where scale is 1–3; from scale 4 up, the extra sky stays within 337 rows on its own. Past the cap, the leftover space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top and stays bottom-aligned. (Decided with André, 2026-11-18.)
 - Widths aren't fixed: the art is `floor(deviceWidth / scale)` columns wide, and any leftover of less than one scale step is centered.
 - Layers: domain (pure math) → scene (`DrawOp`, test scene) → engine (surface, loop, painter, store) → components (`PixelCanvas`).
