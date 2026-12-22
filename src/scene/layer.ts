@@ -16,6 +16,8 @@ export type WorldView = { camera: Camera; walker?: Walker };
 
 /** Rows of earth below the ground line when the camera is at walk height. */
 export const GROUND_DEPTH = 54;
+/** How far above the walk the banner camera looks, in rows: the ground line sits lower. */
+export const BANNER_RISE = 30;
 
 /** What one layer needs to draw a frame, already moved by its parallax. */
 export type LayerFrame = Grid & {

@@ -25,6 +25,10 @@ export const palette = {
   sunCore: "#fff53a",
   cloud: "#d6ebfc",
   cloudShade: "#a9d0f4",
+  // Life in the sky: small birds, maritacas, urubus (issue 010)
+  bird: "#2e2838",
+  maritaca: "#2fae46",
+  urubu: "#1d1a22",
 
   // Land: hills, fields, groves, water, grass over red soil
   hillFar: "#7fc0a0",
@@ -38,6 +42,9 @@ export const palette = {
   grassLight: "#7ee05a",
   ground: "#9a3f22",
   groundDark: "#6e2a16",
+  // Fossils in the soil: bone and its shade (issue 010)
+  bone: "#e9ddc3",
+  boneShade: "#c0aa84",
   tree: "#2f8f3a",
   treeLight: "#4fb64a",
   palm: "#3a9a3a",

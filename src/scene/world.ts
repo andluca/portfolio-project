@@ -5,16 +5,15 @@ import { lifeStep } from "./places/kit";
 import { buildingsLayer, type Building } from "./buildings";
 import { drawClouds } from "./clouds";
 import type { DrawOp, Scene } from "./draw-op";
+import { fossilsLayer } from "./fossils";
 import { drawGround } from "./ground";
-import { layerFrame, type Grid, type Layer, type Walker, type WorldView } from "./layer";
+import { BANNER_RISE, layerFrame, type Grid, type Layer, type Walker, type WorldView } from "./layer";
 import { drawSky } from "./sky";
+import { skyLifeLayer } from "./sky-life";
 import { walkLineLayer } from "./walk-line";
 
 /** Stands in for the walker's x when there is none; unlike NaN, it equals itself. */
 const NO_WALKER = -Infinity;
-
-/** How far above the walk the banner camera looks, in rows: the ground line sits lower. */
-const BANNER_RISE = 30;
 
 /** The opening view: the banner, before the walk begins. */
 export const BANNER_VIEW: WorldView = { camera: { x: 0, y: -BANNER_RISE } };
@@ -42,9 +41,11 @@ export function createWorld(buildings: readonly Building[]): World {
   const layers: readonly Layer[] = [
     { name: "sky", factor: 0.1, draw: drawSky },
     { name: "clouds", factor: 0.2, draw: drawClouds },
+    skyLifeLayer,
     farHillsLayer(buildings),
     backdropLayer(buildings),
     { name: "ground", factor: 1, draw: drawGround },
+    fossilsLayer(buildings),
     walkLineLayer(buildings),
     buildingsLayer(buildings),
     { name: "banner props", factor: 1, draw: drawBannerProps },

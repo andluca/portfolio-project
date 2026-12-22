@@ -36,8 +36,8 @@ const views: [string, (grid: Grid) => WorldView][] = [
   ["mid-walk", midWalk],
 ];
 
-/** The soil: red ground with darker clods. */
-const EARTH = new Set(["ground", "groundDark"]);
+/** The soil: red ground with darker clods, and the fossils in it (a giant's neck runs off its bottom). */
+const EARTH = new Set(["ground", "groundDark", "bone", "boneShade"]);
 
 /** Rows of soil stacked on the bottom row of a column. */
 function earthRows(grid: ReturnType<typeof paintGrid>, x: number): number {
