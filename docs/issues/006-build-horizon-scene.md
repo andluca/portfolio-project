@@ -92,3 +92,25 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 The acceptance gate above passes, plus:
 - the building catalog snapshots in three browsers;
 - spec §2.2 lists `/engine-test/buildings` as internal.
+
+## Refactor findings
+- **Step 1, `placeStops`:** a pure function in `domain/`. Even spacing is the whole rule, so there are no per-emphasis gaps until the design pass asks for them. `makeStop` moved from `domain/stops.test.ts` to `src/test/factories.ts`, now that scene tests build stops too.
+- **Step 2, `nextAvatar`:** a pure transition function, not a class. `Facing` moved from `scene/sprite.ts` to `domain/avatar.ts`, so the domain never imports the scene. After review, an event that changes nothing returns the same object, including a repeated `walk` in the same direction, so 007's store can tell "no change" and skip React renders.
+- **Step 3, walker sprite:** the frames share one upper body; only the legs (and the raised arm when arrived) differ, so the design pass redraws one grid, not six. Every layer now takes the whole view (`layerFrame(grid, time, view, factor)`), since the walker is part of what the world shows.
+- **Step 4, buildings:**
+  - a `Box` carries emphasis and lit state, so each family is a short function of one argument, and `windows` and `beacon` are shared;
+  - `FAMILIES` is typed over every kind but `next`, so a new kind in the schema fails typecheck until it has a family;
+  - **checked in the browser:** the stall had no back wall, so its dark windows vanished into the sky. It has one now.
+- **Step 5, the world:**
+  - **bundle:** `createWorld(buildings)` replaced the module-level `WORLD_LAYERS`. Building it from `walkStops` had pulled the stop content and Zod into the browser bundle, so the canvases now get plain `Building` data (x, kind, emphasis) computed on the server (`components/home/walk-buildings.ts`);
+  - the walk line is a layer built from the same buildings (`walkLineLayer`), not from a constant;
+  - **cache:** the cache key compares fields in place instead of building a string each frame. Each layer that changes over time owns its step: `fireflyStep` returns -1 while the hill is off screen, and `walkStep` returns -1 unless walking. So an idle horizon draws once and then nothing.
+- **Step 6, page and catalog:**
+  - `HorizonCanvas` builds its scene in a module-level function, because the React Compiler lint forbids reassigning captured variables during render. The view is rebuilt only when the grid width changes;
+  - the catalog scene (`scene/catalog.ts`) is a review aid behind the noindex `/engine-test/buildings`.
+- **Review fixes (code-review-partner, no critical findings):**
+  - **pixel rules:** a fractional walker x (which 007's scroll will produce) gave fractional rects. `draw` now snaps the walker once per frame, and a mid-walk view at x + 10.4 runs through every whole-pixel check on all layouts;
+  - **banner:** `FIRST_STOP_X` went from 640 to 760, so no building peeks into the banner on screens up to 688 columns (1280×720 and 1366×768 included). Tunable in the design pass;
+  - **tests:** the walk-cycle test asserts exactly 4 distinct frames, and the catalog test checks every slot, lit and dark.
+  - **Mutation check:** no walker snap (5 tests fail), a NaN sentinel in the cache (1), and the blink step always in the key (1).
+- **Snapshots:** the banner snapshots were re-baselined on purpose, because the shared sky gained clouds. With the first stop at 760, nothing else in the banner changed.

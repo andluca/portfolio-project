@@ -4,6 +4,7 @@ import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
 import { localePath } from "@/domain/locale";
 import { BannerCanvas } from "./BannerCanvas";
+import { walkBuildings } from "./walk-buildings";
 
 /**
  * The first screen (spec §3.1): the world seen from the banner's camera, with the name, role,
@@ -16,7 +17,7 @@ export function Banner({ locale }: { locale: Locale }) {
   return (
     <section aria-labelledby="banner-name" className="relative h-svh overflow-hidden text-paper">
       <div className="absolute inset-0">
-        <BannerCanvas />
+        <BannerCanvas buildings={walkBuildings} />
       </div>
       <div className="relative flex flex-col items-start gap-6 px-5 pt-36 sm:px-16 sm:pt-32">
         <h1 id="banner-name" className="font-pixel text-5xl leading-none sm:text-8xl">

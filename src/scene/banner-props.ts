@@ -24,6 +24,22 @@ const FIREFLIES = [
 /** ...but never so close to the right edge that the hill or a firefly falls off a phone screen. */
 const HILL_EDGE_MARGIN = Math.max(HILL_HALF_WIDTH, ...FIREFLIES.map(([dx]) => dx)) + 2;
 
+/** The hill's world x, set by the width of the opening (banner) view. */
+function hillX(artWidth: number): number {
+  return Math.min(Math.round(artWidth * HILL_AT), artWidth - HILL_EDGE_MARGIN);
+}
+
+/**
+ * The fireflies' blink step, or -1 while the hill is off screen: then nothing on this layer
+ * changes over time, and a cached frame stays valid. `left` is the camera's x (this layer moves
+ * with the ground).
+ */
+export function fireflyStep(artWidth: number, left: number, time: number): number {
+  const screenX = hillX(artWidth) - Math.round(left);
+  const isOnScreen = screenX + HILL_EDGE_MARGIN >= 0 && screenX - HILL_EDGE_MARGIN < artWidth;
+  return isOnScreen ? Math.floor(time / BLINK_MS) : -1;
+}
+
 /** André sitting on the hill with a laptop. Placeholder sprite, redrawn in the design pass. */
 const SITTING: SpriteGrid = [
   "..hhh....",
@@ -38,15 +54,18 @@ const SITTING: SpriteGrid = [
 ];
 const SITTING_COLORS: SpriteColors = { h: "ink", s: "paper", b: "amber", j: "ink", l: "muted", g: "paper" };
 
-/** The banner's hill: the avatar on top with a laptop, and fireflies blinking around it. */
-export function drawBannerProps({ artWidth, horizon, left, time }: LayerFrame): DrawOp[] {
-  const centerX = Math.min(Math.round(artWidth * HILL_AT), artWidth - HILL_EDGE_MARGIN) - left;
+/**
+ * The banner's hill: the avatar on top with a laptop, and fireflies blinking around it. Once the
+ * walk has a walker, the avatar has stood up and the hill is empty.
+ */
+export function drawBannerProps({ artWidth, horizon, left, time, walker }: LayerFrame): DrawOp[] {
+  const centerX = hillX(artWidth) - left;
   const top = horizon - HILL_ROWS;
   const hill = Array.from({ length: HILL_ROWS }, (_, row) => {
     const half = Math.round(HILL_HALF_WIDTH * Math.sqrt((row + 1) / HILL_ROWS));
     return rect(centerX - half, top + row, half * 2, 1, "ground");
   });
-  const avatar = spriteOps(SITTING, SITTING_COLORS, centerX - Math.floor(SITTING[0].length / 2), top - SITTING.length);
+  const avatar = walker ? [] : spriteOps(SITTING, SITTING_COLORS, centerX - Math.floor(SITTING[0].length / 2), top - SITTING.length);
   const step = Math.floor(time / BLINK_MS);
   const fireflies = FIREFLIES.flatMap(([dx, dy], i) =>
     hash(i * 131 + step) < FIREFLY_ODDS ? [rect(centerX + dx, top + dy, 1, 1, i % 2 === 1 ? "paper" : "amber")] : [],

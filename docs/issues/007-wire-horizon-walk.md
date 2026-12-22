@@ -14,6 +14,12 @@ autonomous
 
 ## Notes
 - The React↔engine external store (spec §2.3, `useSyncExternalStore`) is built here, with the walk state as its first content. 004 had no state to share, so it didn't build one.
+- From the 005/006 reviews:
+  - expose the avatar state as `data-state` on the horizon element (spec §3.2); no issue had picked this up yet;
+  - the banner and the horizon each run their own canvas and loop. The single camera drop (spec §3.1) likely wants one stage instead;
+  - CSS `scroll-behavior: smooth` is on page-wide (005) and may fight ScrollTrigger, and the scrolling 007 drives from keys and dots;
+  - the fixed header covers the top of `#horizon`, so it needs `scroll-margin-top`;
+  - `nextAvatar` returns the same object when nothing changes, and the world scene cache skips identical frames. The store should keep both cheap.
 
 ## Acceptance
 From the phase 7 gate:

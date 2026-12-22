@@ -1,9 +1,9 @@
+import type { Facing } from "@/domain/avatar";
 import { rect, type PaletteColor, type RectOp } from "./draw-op";
 
 /** One string per row, one character per art pixel; "." is transparent. */
 export type SpriteGrid = readonly string[];
 export type SpriteColors = Readonly<Record<string, PaletteColor>>;
-export type Facing = "left" | "right";
 
 const TRANSPARENT = ".";
 
