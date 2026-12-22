@@ -7,10 +7,10 @@ Last updated: 2026-12-22
 - [x] 002-model-content.md — completed
 - [x] 003-build-quick-view.md — completed
 - [x] 004-build-pixel-engine.md — completed (PR #6, merged)
-- [x] 005-build-banner.md — completed (PR #7, with 006)
-- [x] 006-build-horizon-scene.md — completed (PR #7, with 005)
-- [x] 007-wire-horizon-walk.md — completed (block PR with 008)
-- [x] 008-build-stop-dialog.md — completed (block PR with 007)
+- [x] 005-build-banner.md — completed (PR #7, merged)
+- [x] 006-build-horizon-scene.md — completed (PR #7, merged)
+- [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
+- [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
 - [ ] 009-add-fallbacks.md — pending
 - [ ] 010-run-design-pass.md — pending (hands-on)
 - [ ] 011-launch-site.md — pending
