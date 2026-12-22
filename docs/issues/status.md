@@ -8,7 +8,7 @@ Last updated: 2026-12-21
 - [x] 003-build-quick-view.md — completed
 - [x] 004-build-pixel-engine.md — completed (PR #6, merged)
 - [x] 005-build-banner.md — completed (block PR with 006)
-- [ ] 006-build-horizon-scene.md — pending
+- [ ] 006-build-horizon-scene.md — in_progress
 - [ ] 007-wire-horizon-walk.md — pending
 - [ ] 008-build-stop-dialog.md — pending
 - [ ] 009-add-fallbacks.md — pending
@@ -16,7 +16,7 @@ Last updated: 2026-12-21
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 5 · In progress: 0 · Pending: 6 · Failed: 0
+Total: 11 · Completed: 5 · In progress: 1 · Pending: 5 · Failed: 0
 
 ## Dependency graph
 ```
@@ -50,6 +50,7 @@ Total: 11 · Completed: 5 · In progress: 0 · Pending: 6 · Failed: 0
 - 2026-12-21 — /build of 005–009 started (André). PRs come in blocks: 005 + 006 (the world), 007 + 008 (the walk), 009 (fallbacks); each block branches off the previous one. Header Contact → `#contact` footer, built in 005 (André). Spec updated.
 - 2026-12-21 — 005 planned: 9 test files, 8 steps. One world drawn by `drawWorld(layout, time, view)` with per-layer parallax; the banner is its opening view.
 - 2026-12-21 — 005 completed. Tests: 452 unit (+ sprite, world incl. horizontal and vertical parallax per layer, scene cache, pt-hint, PtHint, LocaleToggle, SiteHeader, ContactFooter, Banner, skipped repaints) and 129 e2e (+ 45 banner: elements in EN and PT, Walk/Quick view/Contact, no-JS contact, PT hint flows, snapshots at 1×, 2× and phone in three browsers). Shipped: the banner over the dusk world (sky, ridge, skyline, hill with the sitting avatar, fireflies), a fixed header, the `#contact` footer, the once-only PT hint. Refactor: one world drawn as parallax layers by `drawWorld`, the painter's camera removed (each layer snaps its own offset), the engine skips repainting identical ops, `EmailCopy`/`ActionLink` shared, canvas stubs shared. Deferred: smooth-scroll and header margin to 007, reduced-motion fireflies to 009.
+- 2026-12-21 — 006 planned: 6 test files, 7 steps. The world view gains a walker; buildings come from kind × emphasis via `buildingsLayer(placeStops(stops))`; a noindex building catalog for snapshots.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.

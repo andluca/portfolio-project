@@ -57,7 +57,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 | `/pt/quick` | Quick view (PT) |
 
 - Route files are thin and render shared components with a `locale` prop.
-- `/engine-test` is an internal page for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
+- `/engine-test` (and `/engine-test/buildings`, every building family lit and dark) are internal pages for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
 - No middleware and no i18n library: two locales and static pages don't need one.
 - Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
 - A language toggle links to the same page in the other locale.
