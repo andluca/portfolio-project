@@ -115,3 +115,32 @@ export function onScreenVisibility(element: Element, win: ObserverWindow): Visib
     },
   };
 }
+
+/** How far off screen a canvas wakes up, in viewport heights: it has painted before it arrives. */
+const NEAR_MARGIN = "100% 0px";
+
+/**
+ * Runs `start` while the element is on or near the screen, and the stop it returns once the element
+ * goes far: a canvas far down a long page costs nothing until it nears. The returned function
+ * stops everything.
+ */
+export function whileNear(element: Element, win: ObserverWindow, start: () => () => void): () => void {
+  let stop: (() => void) | undefined;
+  const observer = new win.IntersectionObserver(
+    (entries) => {
+      const isNear = entries.at(-1)?.isIntersecting;
+      if (isNear && !stop) stop = start();
+      else if (isNear === false && stop) {
+        stop();
+        stop = undefined;
+      }
+    },
+    { rootMargin: NEAR_MARGIN },
+  );
+  observer.observe(element);
+  return () => {
+    observer.disconnect();
+    stop?.();
+    stop = undefined;
+  };
+}

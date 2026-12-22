@@ -31,10 +31,3 @@ export function stopView(stop: Stop, locale: Locale): StopView {
     stats: (stop.stats ?? []).map((stat) => ({ value: stat.value[locale], label: stat.label[locale] })),
   };
 }
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** The HUD's counter, e.g. "STOP 05 / 11", from the locale's template. */
-export function stopCounter(n: number, total: number, locale: Locale): string {
-  return ui[locale].hud.stopCounter.replace("{n}", pad(n)).replace("{total}", pad(total));
-}

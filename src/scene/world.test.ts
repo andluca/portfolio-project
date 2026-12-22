@@ -87,6 +87,12 @@ describe("drawWorld", () => {
       expect(factors[0]).toBeLessThan(1);
     });
 
+    // Pixel-craft: the camera snaps to whole art pixels before any layer moves, so a slow layer
+    // never steps while the ground holds still.
+    it("snaps the camera before the layers move: a camera a fraction away draws the same world", () => {
+      expect(drawWorld(layout, 0, { camera: { x: 10.7, y: 0.3 } })).toEqual(drawWorld(layout, 0, { camera: { x: 10.9, y: -0.2 } }));
+    });
+
     it.each(WORLD_LAYERS)("slides the $name layer by its factor, in whole art pixels", ({ draw, factor }) => {
       const still = paintGrid(draw(layerFrame(layout, 0, { camera: { x: 0, y: 0 } }, factor)), layout);
       const movedOps = draw(layerFrame(layout, 0, { camera: { x: cameraX, y: 0 } }, factor));
@@ -181,6 +187,15 @@ describe("worldScene", () => {
     const scene = worldScene((grid) => walkView(grid, walker));
 
     expect(scene(layout, 0)).toEqual(drawWorld(layout, 0, walkView(layout, walker)));
+  });
+
+  it("hands back the same ops for a camera a fraction away, so a slow scroll repaints only when the art moves", () => {
+    let x = 10.7;
+    const scene = worldScene(() => ({ camera: { x, y: 0 } }));
+    const first = scene(layout, 0);
+    x = 10.9;
+
+    expect(scene(layout, 0)).toBe(first);
   });
 
   it("hands back the same ops within a life step, so the canvas can skip the frame", () => {

@@ -1,37 +1,23 @@
 import { render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { PixelArt } from "./PixelArt";
 
-// Issue 010: pixel art drawn in HTML keeps the pixel rules: every art pixel covers whole device pixels.
+// Issue 010: pixel art drawn in HTML keeps the pixel rules. Its size, rounded to whole device
+// pixels by CSS, is checked in a real browser (tests/e2e/banner.spec.ts).
 
 describe("PixelArt", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  function renderAt(dpr: number) {
-    vi.stubGlobal("devicePixelRatio", dpr);
-    vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
-    const { container } = render(
+  const svg = () =>
+    render(
       <PixelArt width={10} height={4} pixelSize={3}>
         <rect x={0} y={0} width={1} height={1} />
       </PixelArt>,
-    );
-    return container.querySelector("svg")!;
-  }
+    ).container.querySelector("svg")!;
 
-  it("draws its art pixels at the asked size on a 1× screen", () => {
-    const svg = renderAt(1);
-    expect(svg).toHaveAttribute("viewBox", "0 0 10 4");
-    expect(svg.style.width).toBe("30px");
-    expect(svg.style.height).toBe("12px");
-  });
-
-  it("rounds the size to whole device pixels at 125%", () => {
-    const svg = renderAt(1.25);
-    expect(svg.style.width).toBe("32px");
-    expect(svg.style.height).toBe("12.8px");
+  it("draws in art-pixel coordinates", () => {
+    expect(svg()).toHaveAttribute("viewBox", "0 0 10 4");
   });
 
   it("is decoration: assistive tech skips it", () => {
-    expect(renderAt(1)).toHaveAttribute("aria-hidden", "true");
+    expect(svg()).toHaveAttribute("aria-hidden", "true");
   });
 });

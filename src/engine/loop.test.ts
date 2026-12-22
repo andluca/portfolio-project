@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLoop, eitherHidden, onScreenVisibility, type FrameClock, type ObserverWindow, type Visibility } from "./loop";
+import { createLoop, eitherHidden, onScreenVisibility, whileNear, type FrameClock, type ObserverWindow, type Visibility } from "./loop";
 
 /** A clock the test advances by hand, one browser frame at a time. */
 function fakeClock(): FrameClock & { frame(ms?: number): void } {
@@ -206,5 +206,65 @@ describe("onScreenVisibility", () => {
     unsubscribe();
 
     expect(observers.every((o) => o.disconnected)).toBe(true);
+  });
+});
+
+// Issue 010, performance: a canvas far down the page (the phone path has twelve) costs nothing
+// until it nears the screen, and gives its memory back when it goes far again.
+describe("whileNear", () => {
+  function fakeObserver() {
+    let report: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+    let isConnected = false;
+    class FakeIntersectionObserver {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        report = callback;
+      }
+      observe() {
+        isConnected = true;
+      }
+      disconnect() {
+        isConnected = false;
+      }
+    }
+    return {
+      win: { IntersectionObserver: FakeIntersectionObserver } as unknown as ObserverWindow,
+      near: (isNear: boolean) => isConnected && report?.([{ isIntersecting: isNear }]),
+    };
+  }
+  function engine() {
+    const runs = { started: 0, stopped: 0 };
+    return { runs, start: () => (runs.started++, () => void runs.stopped++) };
+  }
+
+  it("starts nothing until the element nears the screen", () => {
+    const { win } = fakeObserver();
+    const { runs, start } = engine();
+    whileNear({} as Element, win, start);
+    expect(runs.started).toBe(0);
+  });
+
+  it("starts once it nears the screen, stops when it goes far, and starts again when it comes back", () => {
+    const { win, near } = fakeObserver();
+    const { runs, start } = engine();
+    whileNear({} as Element, win, start);
+
+    near(true);
+    near(true);
+    expect(runs).toEqual({ started: 1, stopped: 0 });
+    near(false);
+    expect(runs).toEqual({ started: 1, stopped: 1 });
+    near(true);
+    expect(runs).toEqual({ started: 2, stopped: 1 });
+  });
+
+  it("stops what it started when disposed, and starts nothing after", () => {
+    const { win, near } = fakeObserver();
+    const { runs, start } = engine();
+    const dispose = whileNear({} as Element, win, start);
+
+    near(true);
+    dispose();
+    near(true);
+    expect(runs).toEqual({ started: 1, stopped: 1 });
   });
 });

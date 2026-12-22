@@ -1,3 +1,4 @@
+import { svgPaths } from "@/scene/svg-paths";
 import { wordmark } from "@/scene/wordmark";
 import { palette } from "@/styles/tokens";
 import { PixelArt } from "../PixelArt";
@@ -10,8 +11,8 @@ export function Wordmark({ name }: { name: string }) {
   const art = wordmark(name.toLocaleUpperCase("pt-BR").split(" "));
   return (
     <PixelArt width={art.width} height={art.height} pixelSize={WORDMARK_PIXEL_SIZE}>
-      {art.ops.map((op) => (
-        <rect key={`${op.x},${op.y}`} x={op.x} y={op.y} width={op.width} height={op.height} fill={palette[op.color]} />
+      {svgPaths(art.ops).map(({ color, d }) => (
+        <path key={color} d={d} fill={palette[color]} />
       ))}
     </PixelArt>
   );

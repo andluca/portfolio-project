@@ -12,7 +12,7 @@ const banners = [
 
 /**
  * Opens the page and freezes the clock (an installed clock keeps running until paused), so the
- * fireflies hold one blink step for the snapshot.
+ * life on the horizon holds one step for the snapshot.
  */
 async function openBanner(page: Page, path: string) {
   await page.clock.install({ time: 0 });
@@ -75,6 +75,34 @@ test.describe("without JS", () => {
     await expect(page.getByRole("heading", { level: 1, name: profile.name })).toBeVisible();
     await page.getByRole("banner").getByRole("link", { name: ui.en.header.contact }).click();
     await expect(page.locator("footer#contact").getByText(profile.email)).toBeInViewport();
+  });
+});
+
+// Issue 010, performance: at 125% screen scaling each 3 px art pixel of the wordmark rounds to 4
+// device pixels (3.2 CSS px), and it has that size from the first paint, before the app loads: the
+// banner text doesn't shift down when it does.
+test.describe("at 125% screen scaling", () => {
+  test.use({ deviceScaleFactor: 1.25 });
+  const WORDMARK_PX = 3;
+  const artPixel = async (page: Page) => {
+    const svg = page.getByRole("heading", { level: 1 }).locator("svg");
+    const [box, viewBox] = await Promise.all([svg.boundingBox(), svg.getAttribute("viewBox")]);
+    return box!.width / Number(viewBox!.split(" ")[2]);
+  };
+
+  test("draws the wordmark on whole device pixels, at its final size before the app loads", async ({ page }) => {
+    // The app's scripts blocked, its styles not: what paints first.
+    await page.route("**/_next/static/chunks/**/*.js", (route) => route.abort());
+    await page.goto("/");
+    const beforeApp = await artPixel(page);
+
+    await page.unroute("**/_next/static/chunks/**/*.js");
+    await page.goto("/");
+    await page.waitForFunction(() => document.querySelector("canvas")?.style.width !== "");
+    const afterApp = await artPixel(page);
+
+    expect(beforeApp * 1.25).toBeCloseTo(Math.round(WORDMARK_PX * 1.25), 2);
+    expect(afterApp).toBeCloseTo(beforeApp, 3);
   });
 });
 

@@ -11,6 +11,8 @@ import { lifeStep } from "./places/kit";
  */
 export function drawBannerProps({ artWidth, horizon, left, walker, time }: LayerFrame): DrawOp[] {
   const center = hillX(artWidth);
+  // Once the walk has moved on, the hill (and the laptop left on it) is off screen: nothing to draw.
+  if (center + HILL_HALF_WIDTH < left || center - HILL_HALF_WIDTH > left + artWidth) return [];
   const hill: DrawOp[] = [];
   for (let dx = -HILL_HALF_WIDTH; dx < HILL_HALF_WIDTH; dx++) {
     const height = hillHeightAt(center + dx, artWidth);

@@ -56,7 +56,12 @@ function columns(frame: LayerFrame, heightAt: (worldX: number) => number, color:
   return ops;
 }
 
-const shift = (ops: readonly RectOp[], left: number): RectOp[] => ops.map((op) => ({ ...op, x: op.x - left }));
+/** The ops near the screen, moved onto it; the rest of a long city is left out. */
+function onScreen(ops: readonly RectOp[], { left, artWidth }: LayerFrame): RectOp[] {
+  const shown: RectOp[] = [];
+  for (const op of ops) if (op.x + op.width > left - CULL_MARGIN && op.x < left + artWidth + CULL_MARGIN) shown.push({ ...op, x: op.x - left });
+  return shown;
+}
 const isInView = (from: number, to: number, { left, artWidth }: LayerFrame) =>
   to >= left - CULL_MARGIN && from <= left + artWidth + CULL_MARGIN;
 
@@ -82,7 +87,7 @@ export function farHillsLayer(points: readonly Point[]): Layer {
         const distance = city === undefined ? Infinity : Math.abs(x - city);
         return distance < SAO_PAULO_VALLEY.reach ? Math.round(SAO_PAULO_VALLEY.depth * Math.cos((distance / SAO_PAULO_VALLEY.reach) * (Math.PI / 2))) : 0;
       };
-      const saoPaulo = city !== undefined && isInView(city - 70, city + 70, frame) ? shift(drawFarSaoPaulo(city, frame.horizon - SAO_PAULO_LIFT), frame.left) : [];
+      const saoPaulo = city !== undefined && isInView(city - 70, city + 70, frame) ? onScreen(drawFarSaoPaulo(city, frame.horizon - SAO_PAULO_LIFT), frame) : [];
       return [...saoPaulo, ...columns(frame, (x) => farHillHeight(x) + 10 - valley(x), "hillFar")];
     },
   };
@@ -185,12 +190,19 @@ function groveStretches(list: readonly City[]): [number, number][] {
 
 export function backdropLayer(points: readonly Point[]): Layer {
   const spans = placeSpans(points);
+  // The cities and their still art depend only on the screen width and the ground line, so they're
+  // built once per pair and reused frame after frame; only their life is drawn anew.
+  let built: { artWidth: number; horizon: number; list: City[]; still: Map<City, RectOp[]> } | undefined;
   return {
     name: "backdrop",
     factor: BACKDROP_FACTOR,
     draw(frame) {
       const base = frame.horizon - CITY_LIFT;
-      const list = cities(spans, frame.artWidth, base, frame.horizon);
+      if (built?.artWidth !== frame.artWidth || built.horizon !== frame.horizon) {
+        built = { artWidth: frame.artWidth, horizon: frame.horizon, list: cities(spans, frame.artWidth, base, frame.horizon), still: new Map() };
+      }
+      const { list, still } = built;
+      const stillArt = (city: City) => still.get(city) ?? still.set(city, city.draw()).get(city)!;
       return [
         ...columns(frame, midHillHeight, "hillMid"),
         ...hillTexture(frame),
@@ -198,7 +210,7 @@ export function backdropLayer(points: readonly Point[]): Layer {
         ...fields(frame, base),
         ...list
           .filter((city) => isInView(city.from, city.to, frame))
-          .flatMap((city) => shift([...city.draw(), ...city.life(lifeStep(frame.time))], frame.left)),
+          .flatMap((city) => [...onScreen(stillArt(city), frame), ...onScreen(city.life(lifeStep(frame.time)), frame)]),
       ];
     },
   };

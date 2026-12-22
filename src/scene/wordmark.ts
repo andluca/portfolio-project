@@ -105,11 +105,13 @@ function depthShade(face: Set<string>, x: number, y: number): PaletteColor {
   return -outX > outY + LEFT_SIDE_BIAS ? "redOrangeDeep" : "redOrange";
 }
 
+/** The 3×3 block around a pixel: its own spot is already set, so only the eight around it can fill. */
+const AROUND = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [dx, dy] as const));
+
 function outline(art: Pixels): void {
   for (const key of [...art.keys()]) {
     const [x, y] = coords(key);
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) if (!art.has(at(x + dx, y + dy))) art.set(at(x + dx, y + dy), "ink");
+    for (const [dx, dy] of AROUND) if (!art.has(at(x + dx, y + dy))) art.set(at(x + dx, y + dy), "ink");
   }
 }
 

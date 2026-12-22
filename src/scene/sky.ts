@@ -22,10 +22,12 @@ const SUN_AT = 0.68;
 
 export function drawSky(frame: LayerFrame): DrawOp[] {
   const { artWidth, artHeight, horizon, left } = frame;
-  const ops: DrawOp[] = [rect(0, 0, artWidth, artHeight, "skyHigh")];
-  for (const [lift, color] of BANDS) {
+  // Each band runs down to the next band's top (the last, to the bottom): every row painted once.
+  const ops: DrawOp[] = [rect(0, 0, artWidth, horizon - BANDS[0][0], "skyHigh")];
+  for (const [i, [lift, color]] of BANDS.entries()) {
     const top = horizon - lift;
-    ops.push(rect(0, top, artWidth, artHeight - top, color));
+    const bottom = i + 1 < BANDS.length ? horizon - BANDS[i + 1][0] : artHeight;
+    ops.push(rect(0, top, artWidth, bottom - top, color));
     // A dithered row on the band's edge, every other column of the layer.
     for (let x = left + (left & 1); x < left + artWidth; x += 2) ops.push(rect(x - left, top - 1, 1, 1, color));
   }

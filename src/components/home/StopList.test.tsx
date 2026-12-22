@@ -23,18 +23,23 @@ describe("StopList", () => {
     expect(items(list).map((item) => within(item).getByRole("heading").textContent)).toEqual(views.map((view) => view.name));
   });
 
-  it.each(views.map((view, index) => ({ name: view.id, view, index })))("shows the same text for $name as its expanded dialog", ({ view, index }) => {
-    const item = items(render(<StopList views={views} locale="en" />).container)[index];
-    const dialog = render(<StopDialog view={view} locale="en" contact={contact} isPinned={() => true} />).container;
-    const toggle = within(dialog).queryByRole("button", { name: ui.en.dialog.more });
-    if (toggle) fireEvent.click(toggle);
-
-    for (const text of dialogTextOf(view)) {
-      expect(within(item).getAllByText(text).length).toBeGreaterThan(0);
-      expect(within(dialog).getAllByText(text).length).toBeGreaterThan(0);
-    }
+  it("shows the same text for every stop as its expanded dialog", () => {
+    const list = items(render(<StopList views={views} locale="en" />).container);
     const stats = (root: HTMLElement) => within(root).queryByRole("list", { name: ui.en.dialog.stats })?.textContent;
-    expect(stats(item)).toBe(stats(dialog));
+
+    for (const [index, view] of views.entries()) {
+      const item = list[index];
+      const { container: dialog, unmount } = render(<StopDialog view={view} locale="en" contact={contact} isPinned={() => true} />);
+      const toggle = within(dialog).queryByRole("button", { name: ui.en.dialog.more });
+      if (toggle) fireEvent.click(toggle);
+
+      for (const text of dialogTextOf(view)) {
+        expect(within(item).getAllByText(text).length, `${view.id}: ${text}`).toBeGreaterThan(0);
+        expect(within(dialog).getAllByText(text).length, `${view.id}: ${text}`).toBeGreaterThan(0);
+      }
+      expect(stats(item), view.id).toBe(stats(dialog));
+      unmount();
+    }
   });
 
   it("says the Next stop's invitation in words, and leaves its actions to the footer that follows", () => {

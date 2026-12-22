@@ -71,10 +71,17 @@ function createWalkTrigger(track: HTMLElement, store: WalkStore, isResizing: () 
     },
   });
   store.setScroll(trigger.scroll() - trigger.start, now());
+  // Scroll events fire before animation frames, ScrollTrigger's updates after the engine's frame:
+  // reporting here too lets the canvas paint the scroll the page shows, not the one before it.
+  const onScroll = () => {
+    if (!isRefreshing) store.setScroll(trigger.scroll() - trigger.start, now());
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   return {
     trigger,
     destroy() {
+      window.removeEventListener("scroll", onScroll);
       ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       trigger.kill();

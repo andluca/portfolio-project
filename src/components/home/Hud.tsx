@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Locale } from "@/content/locales";
 import { ui } from "@/content/ui";
-import { stopCounter } from "@/domain/stop-view";
+import { stopCounter } from "@/domain/stop-counter";
 import type { WalkStore } from "@/engine/walk-store";
 
 /**

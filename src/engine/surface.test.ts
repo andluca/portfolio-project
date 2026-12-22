@@ -126,6 +126,16 @@ describe("createSurface", () => {
       expect(resizes).toHaveLength(2);
     });
 
+    it("repaints nothing when the viewport reports the layout it already has", () => {
+      // A ResizeObserver reports the size it starts with: that's not a change worth a frame.
+      const { viewport, resizes, surface } = setup({ cssWidth: 1920, cssHeight: 1080, dpr: 1 });
+      surface.start();
+
+      viewport.set({ cssWidth: 1920, cssHeight: 1080, dpr: 1 });
+
+      expect(resizes).toHaveLength(1);
+    });
+
     it("stops following it after stop()", () => {
       const { canvas, viewport, surface } = setup({ cssWidth: 1920, cssHeight: 1080, dpr: 1 });
       surface.start();

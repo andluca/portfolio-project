@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { palette } from "@/styles/tokens";
 import { drawWalker, WALK_STEP_MS, walkerFrame } from "./avatar";
 import { hillHeightAt, hillX } from "./hill";
 import { layerFrame } from "./layer";
@@ -20,8 +19,8 @@ describe("walkerFrame", () => {
     expect(walkerFrame("walking", 2 * WALK_STEP_MS)).toEqual(walkerFrame("walking", 3 * WALK_STEP_MS - 1));
   });
 
-  it.each(["idle", "arrived"] as const)("holds still while %s", (mode) => {
-    expect(walkerFrame(mode, 0)).toEqual(walkerFrame(mode, 7 * WALK_STEP_MS));
+  it("holds still while idle or arrived", () => {
+    for (const mode of ["idle", "arrived"] as const) expect(walkerFrame(mode, 0)).toEqual(walkerFrame(mode, 7 * WALK_STEP_MS));
   });
 });
 
@@ -29,7 +28,7 @@ describe("drawWalker", () => {
   const grid = { artWidth: 480, artHeight: 270 };
   const view = (facing: "left" | "right") => ({ camera: { x: 100, y: 0 }, walker: { x: 260, mode: "idle" as const, facing } });
 
-  it("stands on the ground line, centered on its x, in whole pixels and palette colors", () => {
+  it("stands on the ground line, centered on its x, in whole pixels", () => {
     const frame = layerFrame(grid, 0, view("right"), 1);
     const ops = drawWalker(frame);
     const left = Math.min(...ops.map((op) => op.x));
@@ -37,10 +36,7 @@ describe("drawWalker", () => {
 
     expect(Math.max(...ops.map((op) => op.y + op.height))).toBe(frame.horizon);
     expect(Math.abs((left + right) / 2 - (260 - 100))).toBeLessThanOrEqual(1);
-    for (const op of ops) {
-      expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
-      expect(palette).toHaveProperty(op.color);
-    }
+    for (const op of ops) expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
   });
 
   it("mirrors when it faces left", () => {

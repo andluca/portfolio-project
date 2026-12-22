@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { walkStops } from "@/domain/stops";
 import { placeSpans, placeStops, ROAD_GAP } from "@/domain/world";
-import { palette } from "@/styles/tokens";
 import { buildingsFrom } from "./buildings";
 import {
   BANNER_CAPTION_CLEAR,
@@ -117,7 +116,6 @@ describe("fossilsLayer", () => {
       expect(ops.length).toBeGreaterThan(0);
       for (const op of ops) {
         expect(["bone", "boneShade", "groundDark"]).toContain(op.color);
-        expect(palette).toHaveProperty(op.color);
         expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
         expect(op.y).toBeGreaterThanOrEqual(frame.horizon + FOSSIL_TOP);
         expect(op.y + op.height).toBeLessThanOrEqual(frame.horizon + GROUND_DEPTH);

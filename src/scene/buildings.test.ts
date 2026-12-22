@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPHASES, type Stop } from "@/content/schema";
-import { walkStops } from "@/domain/stops";
 import { placeStops, STOP_SPACING } from "@/domain/world";
-import { palette } from "@/styles/tokens";
 import { makeStop } from "@/test/factories";
 import { BUILDING_KINDS, BUILDING_REACH, buildingsFrom, buildingsLayer, drawStop } from "./buildings";
 import type { DrawOp, PaletteColor } from "./draw-op";
@@ -10,17 +8,15 @@ import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
 
 // Issue 006, step 4. Spec §3.3: kind picks the building family, emphasis its weight; lit once
-// reached, dark ahead. Adding a stop is a content change only.
+// reached, dark ahead. Adding a stop is a content change only. drawStop reads only kind and
+// emphasis, so every kind × emphasis below stands for every content stop of that shape.
 
 const X = 100;
 const HORIZON = 200;
 const grid = { artWidth: 240, artHeight: 260 };
 const draw = (stop: Stop, isLit: boolean) => drawStop({ x: X, kind: stop.kind, emphasis: stop.emphasis }, { left: 0, horizon: HORIZON }, { isLit });
 
-const contentStops = walkStops.filter((s) => s.kind !== "next").map((stop) => ({ name: stop.id, stop }));
-const madeUpStops = BUILDING_KINDS.flatMap((kind) =>
-  EMPHASES.map((emphasis) => ({ name: `made-up ${emphasis} ${kind}`, stop: makeStop({ kind, emphasis }) })),
-);
+const shapes = BUILDING_KINDS.flatMap((kind) => EMPHASES.map((emphasis) => ({ name: `a ${emphasis} ${kind}`, stop: makeStop({ kind, emphasis }) })));
 
 const bounds = (ops: readonly DrawOp[]) => ({
   left: Math.min(...ops.map((op) => op.x)),
@@ -37,16 +33,15 @@ function lightShare(ops: readonly DrawOp[]): number {
 }
 
 describe("drawStop", () => {
-  describe.each([...contentStops, ...madeUpStops])("$name", ({ stop }) => {
-    it.each([true, false])("draws in whole pixels and palette colors, standing on the ground line (lit: %s)", (isLit) => {
-      const ops = draw(stop, isLit);
+  describe.each(shapes)("$name", ({ stop }) => {
+    it("draws in whole pixels, standing on the ground line, lit or dark", () => {
+      for (const isLit of [true, false]) {
+        const ops = draw(stop, isLit);
 
-      expect(ops.length).toBeGreaterThan(0);
-      for (const op of ops) {
-        expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
-        expect(palette).toHaveProperty(op.color);
+        expect(ops.length).toBeGreaterThan(0);
+        for (const op of ops) expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
+        expect(bounds(ops).bottom).toBe(HORIZON);
       }
-      expect(bounds(ops).bottom).toBe(HORIZON);
     });
 
     it("stays within its click reach", () => {

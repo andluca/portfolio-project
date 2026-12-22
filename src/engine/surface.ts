@@ -14,6 +14,8 @@ function px(value: number): string {
   return `${value}px`;
 }
 
+const sameLayout = (a: PixelLayout, b: PixelLayout) => (Object.keys(a) as (keyof PixelLayout)[]).every((key) => a[key] === b[key]);
+
 /**
  * Keeps the canvas at a whole-number scale of its viewport (pixel-craft): backing size, CSS size and
  * position come from pixelLayout, and smoothing goes off again after every resize, which resets it.
@@ -31,9 +33,14 @@ export function createSurface({
 }): Surface {
   let current = pixelLayout(viewport.read());
   let unsubscribe: (() => void) | null = null;
+  let hasApplied = false;
 
   function resize() {
-    current = pixelLayout(viewport.read());
+    const next = pixelLayout(viewport.read());
+    // A viewport reporting the layout already applied (a ResizeObserver's first report) changes nothing.
+    if (hasApplied && sameLayout(next, current)) return;
+    hasApplied = true;
+    current = next;
     // Setting the size clears the bitmap even to the same value, so only touch it when it changes.
     if (canvas.width !== current.backingWidth || canvas.height !== current.backingHeight) {
       canvas.width = current.backingWidth;
@@ -50,6 +57,7 @@ export function createSurface({
   return {
     start() {
       if (unsubscribe) return;
+      hasApplied = false;
       unsubscribe = viewport.subscribe(resize);
       resize();
     },

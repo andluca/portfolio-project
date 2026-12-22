@@ -29,11 +29,18 @@ export function stubCanvasEnvironment(size = { width: 960, height: 540 }) {
     },
   );
   vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
-  // Canvases count as on screen: the observer never reports them leaving.
+  // Canvases count as on screen: the observer reports them in view at once, as a browser's first
+  // callback does, and never reports them leaving.
   vi.stubGlobal(
     "IntersectionObserver",
     class {
-      observe() {}
+      private readonly callback: (entries: { isIntersecting: boolean }[]) => void;
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        this.callback = callback;
+      }
+      observe() {
+        this.callback([{ isIntersecting: true }]);
+      }
       disconnect() {}
     },
   );

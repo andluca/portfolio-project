@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALLOWLIST } from "./allowlist";
 import { profile } from "./profile";
-import { EMPHASES, STOP_KINDS } from "./schema";
 import { stopEntries } from "./stops";
 import { ui } from "./ui";
 
@@ -52,31 +51,16 @@ function allText(): string[] {
 }
 
 describe("content", () => {
-  it("gives every stop a known kind and emphasis", () => {
-    for (const stop of stopEntries) {
-      expect(STOP_KINDS).toContain(stop.kind);
-      expect(EMPHASES).toContain(stop.emphasis);
-    }
-  });
-
   it("uses unique stop ids", () => {
     const ids = stopEntries.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  // Stops and the profile are parsed by the schema at import, which already demands every
+  // localized field in both locales and a known kind and emphasis (schema.test).
   describe("EN/PT parity", () => {
     it("has the same UI string keys in both locales", () => {
       expect(shape(ui.pt)).toEqual(shape(ui.en));
-    });
-
-    it("fills every localized field of stops and profile in both locales", () => {
-      const pairs = localizedPairs([stopEntries, profile]);
-      expect(pairs.length).toBeGreaterThan(0);
-      for (const { en, pt } of pairs) {
-        expect(typeof pt).toBe(typeof en);
-        expect(en).toBeTruthy();
-        expect(pt).toBeTruthy();
-      }
     });
   });
 

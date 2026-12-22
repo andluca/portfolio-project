@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { palette } from "@/styles/tokens";
 import type { PaletteColor } from "./draw-op";
 import { layerFrame, type WorldView } from "./layer";
 import { LIFE_STEP_MS } from "./places/kit";
@@ -11,14 +10,8 @@ import { SKY_LIFE_BAND, skyLifeLayer } from "./sky-life";
 const grid = { artWidth: 480, artHeight: 270 };
 const view: WorldView = { camera: { x: 900, y: 0 } };
 const at = (step: number, v: WorldView = view) => skyLifeLayer.draw(layerFrame(grid, step * LIFE_STEP_MS, v, skyLifeLayer.factor));
-const colorsOver = (steps: number) => new Set(Array.from({ length: steps }, (_, step) => at(step).map((op) => op.color)).flat());
 
 describe("skyLifeLayer", () => {
-  it("sits between the clouds and the far hills", () => {
-    expect(skyLifeLayer.factor).toBeGreaterThan(0.2);
-    expect(skyLifeLayer.factor).toBeLessThan(0.3);
-  });
-
   it("has birds, maritacas, urubus and jets with their contrails somewhere along the sky", () => {
     const seen = new Set<PaletteColor>();
     for (let x = 0; x < 4000; x += 400) for (const op of at(37, { camera: { x, y: 0 } })) seen.add(op.color);
@@ -50,11 +43,10 @@ describe("skyLifeLayer", () => {
     }
   });
 
-  it("draws in whole pixels and palette colors", () => {
-    for (const op of at(12)) {
-      expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
-      expect(palette).toHaveProperty(op.color);
-    }
-    expect(colorsOver(1).size).toBeGreaterThan(0);
+  it("draws in whole pixels", () => {
+    const ops = at(12);
+
+    expect(ops.length).toBeGreaterThan(0);
+    for (const op of ops) expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
   });
 });

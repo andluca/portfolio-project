@@ -14,6 +14,23 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
+/*
+ * Pixel art drawn in HTML (PixelArt): --cols × --rows art pixels of --px CSS px each, rounded to
+ * whole device pixels where CSS can round. --dpr comes from the first script in <body>, before the
+ * first paint.
+ */
+.pixel-art {
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows) * var(--px));
+}
+@supports (width: round(1.5px, 1px)) {
+  .pixel-art {
+    --snapped: calc(max(1px, round(calc(var(--px) * var(--dpr, 1)), 1px)) / var(--dpr, 1));
+    width: calc(var(--cols) * var(--snapped));
+    height: calc(var(--rows) * var(--snapped));
+  }
+}
+
 /* Nearest-neighbor scaling for pixel art; crisp-edges first for browsers without pixelated. */
 @utility pixelated {
   image-rendering: crisp-edges;

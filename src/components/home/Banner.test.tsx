@@ -32,6 +32,6 @@ describe("Banner", () => {
 
     expect(heading).toHaveAccessibleName(profile.name);
     expect(art).toHaveAttribute("aria-hidden", "true");
-    expect(art?.querySelectorAll("rect").length).toBeGreaterThan(0);
+    expect(art?.querySelectorAll("path").length).toBeGreaterThan(0);
   });
 });

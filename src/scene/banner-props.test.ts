@@ -51,6 +51,11 @@ describe("the banner hill", () => {
     expect(flat.slice(12)).toEqual(flat.slice(0, 12));
   });
 
+  it("draws nothing once the walk has left the hill behind, off screen", () => {
+    const farOn: WorldView = { camera: { x: 2000, y: 0 }, walker: { x: 2160, mode: "walking", facing: "right" } };
+    expect(at(0, farOn)).toEqual([]);
+  });
+
   it("leaves the laptop on the grass once he's up and walking, still glowing", () => {
     const seen = colors(0, walking);
     expect(seen.has("skin")).toBe(false);

@@ -64,11 +64,3 @@ export function pixelLayout({ cssWidth, cssHeight, dpr }: Viewport): PixelLayout
     top: (deviceHeight - backingHeight) / dpr,
   };
 }
-
-/**
- * The CSS size of one art pixel for pixel art drawn in HTML at about `cssSize` px, rounded so it
- * covers a whole number of device pixels (at least one) and stays crisp under any zoom.
- */
-export function snappedPixelSize(cssSize: number, dpr: number): number {
-  return Math.max(1, Math.round(cssSize * dpr)) / dpr;
-}

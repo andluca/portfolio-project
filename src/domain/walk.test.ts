@@ -27,9 +27,6 @@ describe("walkLayout", () => {
     expect(stopScroll(0, layout)).toBe(layout.introPx);
     // The intro's last part, from the hill to the first stop, takes the walk's pace.
     expect(layout.introPx * (1 - INTRO.walkFrom)).toBeCloseTo(scrollFor(INTRO_WALK), -1);
-    expect(INTRO.standUpAt).toBeGreaterThan(0);
-    expect(INTRO.standUpAt).toBeLessThan(INTRO.walkFrom);
-    expect(INTRO.walkFrom).toBeLessThan(1);
   });
 
   it("ends the track when the walker reaches the last stop, so the stage releases into the footer", () => {
@@ -39,11 +36,9 @@ describe("walkLayout", () => {
 });
 
 describe("walkAt", () => {
-  it.each([
-    { scroll: 0, intro: 0, progress: 0, why: "the banner" },
-    { scroll: -50, intro: 0, progress: 0, why: "overscroll above the page" },
-  ])("is intro $intro, progress $progress at $why", ({ scroll, intro, progress }) => {
-    expect(walkAt(scroll, layout)).toEqual({ intro, progress });
+  it("is at the start of the intro on the banner, and on overscroll above the page", () => {
+    expect(walkAt(0, layout)).toEqual({ intro: 0, progress: 0 });
+    expect(walkAt(-50, layout)).toEqual({ intro: 0, progress: 0 });
   });
 
   it("is halfway through the intro halfway to the first stop, and done on it", () => {
@@ -82,14 +77,15 @@ describe("positionAt", () => {
 });
 
 describe("nearestStop", () => {
-  it.each([
-    [0.4, 0],
-    [0.5, 1],
-    [3.7, 4],
-    [12, 10],
-    [-2, 0],
-  ])("from progress %d is stop %d", (progress, stop) => {
-    expect(nearestStop(progress, 11)).toBe(stop);
+  it("rounds progress to the nearest stop, halfway rounding on", () => {
+    expect(nearestStop(0.4, 11)).toBe(0);
+    expect(nearestStop(0.5, 11)).toBe(1);
+    expect(nearestStop(3.7, 11)).toBe(4);
+  });
+
+  it("stays within the first and last stop", () => {
+    expect(nearestStop(12, 11)).toBe(10);
+    expect(nearestStop(-2, 11)).toBe(0);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_HEIGHT, FLOAT_NOISE, MAX_ART_HEIGHT, pixelLayout, snappedPixelSize } from "./pixel-scale";
+import { ART_HEIGHT, FLOAT_NOISE, MAX_ART_HEIGHT, pixelLayout } from "./pixel-scale";
 
 // Issue 004, step 1.
 // pixelLayout turns the viewport (CSS size + devicePixelRatio) into everything the canvas needs:
@@ -80,66 +80,51 @@ describe("pixelLayout", () => {
       ),
     );
 
-    it.each(viewports)("$cssWidth×$cssHeight at DPR $dpr holds the pixel rules", (viewport) => {
-      const layout = pixelLayout(viewport);
-      const { dpr } = viewport;
-      // The viewport in device pixels. Under zoom it can be a hair off a whole number,
-      // so the comparisons below allow FLOAT_NOISE.
-      const deviceWidth = viewport.cssWidth * dpr;
-      const deviceHeight = viewport.cssHeight * dpr;
+    it("holds the pixel rules on every viewport", () => {
+      for (const viewport of viewports) {
+        const layout = pixelLayout(viewport);
+        const { dpr } = viewport;
+        const at = `${viewport.cssWidth}×${viewport.cssHeight} at DPR ${dpr}`;
+        // The viewport in device pixels. Under zoom it can be a hair off a whole number,
+        // so the comparisons below allow FLOAT_NOISE.
+        const deviceWidth = viewport.cssWidth * dpr;
+        const deviceHeight = viewport.cssHeight * dpr;
 
-      // One whole-number scale for both axes, so art pixels stay square and crisp: the largest
-      // at which all 270 rows fit, or 1 when even that doesn't.
-      const fits = (scale: number) => ART_HEIGHT * scale <= deviceHeight + FLOAT_NOISE;
-      expect(Number.isInteger(layout.scale)).toBe(true);
-      expect(layout.scale === 1 || fits(layout.scale)).toBe(true);
-      expect(fits(layout.scale + 1)).toBe(false);
-      expect(layout.artHeight).toBeGreaterThanOrEqual(ART_HEIGHT);
-      expect(layout.artHeight).toBeLessThanOrEqual(MAX_ART_HEIGHT);
+        // One whole-number scale for both axes, so art pixels stay square and crisp: the largest
+        // at which all 270 rows fit, or 1 when even that doesn't.
+        const fits = (scale: number) => ART_HEIGHT * scale <= deviceHeight + FLOAT_NOISE;
+        expect(Number.isInteger(layout.scale), at).toBe(true);
+        expect(layout.scale === 1 || fits(layout.scale), at).toBe(true);
+        expect(fits(layout.scale + 1), at).toBe(false);
+        expect(layout.artHeight, at).toBeGreaterThanOrEqual(ART_HEIGHT);
+        expect(layout.artHeight, at).toBeLessThanOrEqual(MAX_ART_HEIGHT);
 
-      // The backing store is the art grid at that scale, shown 1:1 on device pixels.
-      expect(layout.backingWidth).toBe(layout.artWidth * layout.scale);
-      expect(layout.backingHeight).toBe(layout.artHeight * layout.scale);
-      expect(layout.cssWidth * dpr).toBeCloseTo(layout.backingWidth);
-      expect(layout.cssHeight * dpr).toBeCloseTo(layout.backingHeight);
+        // The backing store is the art grid at that scale, shown 1:1 on device pixels.
+        expect(layout.backingWidth, at).toBe(layout.artWidth * layout.scale);
+        expect(layout.backingHeight, at).toBe(layout.artHeight * layout.scale);
+        expect(layout.cssWidth * dpr, at).toBeCloseTo(layout.backingWidth);
+        expect(layout.cssHeight * dpr, at).toBeCloseTo(layout.backingHeight);
 
-      // The canvas starts on a whole device pixel, so no art pixel straddles two.
-      expect(layout.left * dpr).toBeCloseTo(Math.round(layout.left * dpr));
-      expect(layout.top * dpr).toBeCloseTo(Math.round(layout.top * dpr));
+        // The canvas starts on a whole device pixel, so no art pixel straddles two.
+        expect(layout.left * dpr, at).toBeCloseTo(Math.round(layout.left * dpr));
+        expect(layout.top * dpr, at).toBeCloseTo(Math.round(layout.top * dpr));
 
-      // Horizontally: less than one art pixel left over, centered to within a device pixel,
-      // and nothing past either edge.
-      const leftover = deviceWidth - layout.backingWidth;
-      const leftMargin = layout.left * dpr;
-      expect(leftover).toBeGreaterThanOrEqual(-FLOAT_NOISE);
-      expect(leftover).toBeLessThan(layout.scale);
-      expect(leftMargin).toBeGreaterThanOrEqual(0);
-      expect(leftMargin).toBeLessThanOrEqual(leftover + FLOAT_NOISE);
-      expect(Math.abs(leftMargin - leftover / 2)).toBeLessThan(1);
+        // Horizontally: less than one art pixel left over, centered to within a device pixel,
+        // and nothing past either edge.
+        const leftover = deviceWidth - layout.backingWidth;
+        const leftMargin = layout.left * dpr;
+        expect(leftover, at).toBeGreaterThanOrEqual(-FLOAT_NOISE);
+        expect(leftover, at).toBeLessThan(layout.scale);
+        expect(leftMargin, at).toBeGreaterThanOrEqual(0);
+        expect(leftMargin, at).toBeLessThanOrEqual(leftover + FLOAT_NOISE);
+        expect(Math.abs(leftMargin - leftover / 2), at).toBeLessThan(1);
 
-      // Vertically: the ground sits on the bottom edge, never past it and less than a device
-      // pixel above it.
-      const bottomMargin = deviceHeight - (layout.top * dpr + layout.backingHeight);
-      expect(bottomMargin).toBeGreaterThanOrEqual(-FLOAT_NOISE);
-      expect(bottomMargin).toBeLessThan(1);
+        // Vertically: the ground sits on the bottom edge, never past it and less than a device
+        // pixel above it.
+        const bottomMargin = deviceHeight - (layout.top * dpr + layout.backingHeight);
+        expect(bottomMargin, at).toBeGreaterThanOrEqual(-FLOAT_NOISE);
+        expect(bottomMargin, at).toBeLessThan(1);
+      }
     });
-  });
-});
-
-describe("snappedPixelSize", () => {
-  // Issue 010: HTML pixel art (the wordmark) has its own size, but each of its pixels must still
-  // cover a whole number of device pixels.
-  it.each([
-    { dpr: 1, devicePixels: 3 },
-    { dpr: 2, devicePixels: 6 },
-    { dpr: 1.25, devicePixels: 4 },
-    { dpr: 1.5, devicePixels: 5 },
-    { dpr: 0.8999999761581421, devicePixels: 3 },
-  ])("rounds a 3 px art pixel to $devicePixels device pixels at DPR $dpr", ({ dpr, devicePixels }) => {
-    expect(snappedPixelSize(3, dpr) * dpr).toBeCloseTo(devicePixels, 6);
-  });
-
-  it("never goes below one device pixel", () => {
-    expect(snappedPixelSize(3, 0.25) * 0.25).toBeCloseTo(1, 6);
   });
 });

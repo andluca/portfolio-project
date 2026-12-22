@@ -26,8 +26,10 @@ export function mountPixelCanvas({
   const context = canvas.getContext("2d");
   if (!context) return () => {};
 
-  // Until the first frame (and always with reduced motion), the scene is drawn at time 0: one still moment.
-  let lastFrameTime = 0;
+  // The first paint is already at the scene clock's time, so the first frame finds nothing new to
+  // draw. With reduced motion the scene holds one still moment: time 0.
+  const isStill = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  let lastFrameTime = isStill ? 0 : sceneNow();
   let painted: readonly DrawOp[] | undefined;
   // The layout carries the scale, so it doubles as the painter's view without a per-frame object.
   // A scene that hands back the ops it gave last time has nothing new to show: skip the frame.
@@ -57,9 +59,12 @@ export function mountPixelCanvas({
   });
 
   surface.start();
-  if (!window.matchMedia(REDUCED_MOTION_QUERY).matches) loop.start();
+  if (!isStill) loop.start();
   return () => {
     loop.stop();
     surface.stop();
+    // Give the bitmap's memory back: a stopped canvas is off screen, or gone.
+    canvas.width = 0;
+    canvas.height = 0;
   };
 }

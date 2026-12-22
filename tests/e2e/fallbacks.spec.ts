@@ -14,7 +14,16 @@ const stage = (page: Page) => page.getByRole("region", { name: t.hud.region });
 /** The HUD's counter; at Next the email's copy button has a status region of its own. */
 const counter = (page: Page) => stage(page).getByRole("status").filter({ hasText: /\d+ \/ \d+/ });
 const pathStops = (page: Page) => page.locator("#horizon").getByRole("list", { name: t.stops.title }).locator(":scope > li");
-const canvasesPainted = (page: Page) => page.waitForFunction(() => [...document.querySelectorAll("canvas")].every((canvas) => canvas.style.width !== ""));
+/** The canvases on screen have been sized and painted; ones further down wake up as they near it. */
+const canvasesPainted = (page: Page) =>
+  page.waitForFunction(() =>
+    [...document.querySelectorAll("canvas")]
+      .filter((canvas) => {
+        const box = canvas.parentElement!.getBoundingClientRect();
+        return box.bottom > 0 && box.top < window.innerHeight;
+      })
+      .every((canvas) => canvas.style.width !== ""),
+  );
 
 /** Whether the focused element draws a focus indicator. */
 const hasFocusRing = (locator: Locator) =>
@@ -51,7 +60,7 @@ test.describe("with reduced motion, on desktop", () => {
     const banner = page.locator("canvas").first();
     const before = await banner.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
 
-    // With motion, the fireflies blink every 400 ms.
+    // With motion, the scene moves on every 100 ms (clouds, birds, the cities).
     await page.waitForTimeout(1_200);
 
     expect(await banner.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).toBe(before);

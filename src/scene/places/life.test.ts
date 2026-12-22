@@ -18,26 +18,28 @@ const places: { name: string; life: (step: number) => RectOp[]; stretch: [number
   { name: "the highway's cars", life: (step) => highwayLife(100, 900, BASE, step), stretch: [100, 900] },
 ];
 
-describe.each(places)("$name", ({ life, stretch: [from, to] }) => {
+describe("each city's life", () => {
   it("moves as time passes", () => {
-    expect(life(5)).not.toEqual(life(0));
+    for (const { name, life } of places) expect(life(5), name).not.toEqual(life(0));
   });
 
   it("stays in its own stretch, above the ground line, in whole non-empty rects", () => {
-    for (let step = 0; step < LIFE_LOOP_STEPS; step += 7) {
-      for (const op of life(step)) {
-        expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
-        expect(op.width).toBeGreaterThan(0);
-        expect(op.height).toBeGreaterThan(0);
-        expect(op.x).toBeGreaterThanOrEqual(from);
-        expect(op.x + op.width).toBeLessThanOrEqual(to);
-        expect(op.y + op.height).toBeLessThanOrEqual(BASE);
+    for (const { name, life, stretch: [from, to] } of places) {
+      for (let step = 0; step < LIFE_LOOP_STEPS; step += 7) {
+        for (const op of life(step)) {
+          expect([op.x, op.y, op.width, op.height].every(Number.isInteger), name).toBe(true);
+          expect(op.width, name).toBeGreaterThan(0);
+          expect(op.height, name).toBeGreaterThan(0);
+          expect(op.x, name).toBeGreaterThanOrEqual(from);
+          expect(op.x + op.width, name).toBeLessThanOrEqual(to);
+          expect(op.y + op.height, name).toBeLessThanOrEqual(BASE);
+        }
       }
     }
   });
 
   it("loops like a GIF: a minute later it looks the same", () => {
-    for (const step of [0, 37, 211]) expect(life(step + LIFE_LOOP_STEPS)).toEqual(life(step));
+    for (const { name, life } of places) for (const step of [0, 37, 211]) expect(life(step + LIFE_LOOP_STEPS), name).toEqual(life(step));
   });
 });
 

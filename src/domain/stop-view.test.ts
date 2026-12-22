@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ui } from "@/content/ui";
 import { makeStop } from "@/test/factories";
-import { stopCounter, stopView } from "./stop-view";
+import { stopView } from "./stop-view";
 
 // Issue 008, step 1. Spec §3.2: the dialog and the HTML list show identical text, so both render
 // from one view of each stop.
@@ -49,15 +49,5 @@ describe("stopView", () => {
 
   it("falls back to the role for a stop without an organization", () => {
     expect(stopView(makeStop({ org: undefined, role: { en: "research", pt: "pesquisa" } }), "en").name).toBe("research");
-  });
-});
-
-describe("stopCounter", () => {
-  it.each([
-    { n: 1, total: 11, locale: "en", text: "STOP 01 / 11" },
-    { n: 5, total: 11, locale: "pt", text: "PARADA 05 / 11" },
-    { n: 12, total: 120, locale: "en", text: "STOP 12 / 120" },
-  ] as const)("reads $text", ({ n, total, locale, text }) => {
-    expect(stopCounter(n, total, locale)).toBe(text);
   });
 });

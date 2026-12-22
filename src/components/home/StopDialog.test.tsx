@@ -56,21 +56,27 @@ describe("StopDialog", () => {
     expect(more()).toHaveFocus();
   });
 
-  it.each(["ArrowUp", "e", "E", "Enter"])("expands on %s", (key) => {
-    show();
+  it("expands on ↑, E (either case) or Enter", () => {
+    for (const key of ["ArrowUp", "e", "E", "Enter"]) {
+      const { unmount } = show();
 
-    fireEvent.keyDown(window, { key });
+      fireEvent.keyDown(window, { key });
 
-    expect(details()).toBeInTheDocument();
+      expect(details(), key).toBeInTheDocument();
+      unmount();
+    }
   });
 
-  it.each(["Escape", "ArrowDown"])("collapses on %s", (key) => {
-    show();
-    fireEvent.click(more());
+  it("collapses on Esc or ↓", () => {
+    for (const key of ["Escape", "ArrowDown"]) {
+      const { unmount } = show();
+      fireEvent.click(more());
 
-    fireEvent.keyDown(window, { key });
+      fireEvent.keyDown(window, { key });
 
-    expect(details()).toBeNull();
+      expect(details(), key).toBeNull();
+      unmount();
+    }
   });
 
   it("leaves Enter to the control it's on: a focused button acts itself, nothing expands", () => {
@@ -156,12 +162,14 @@ describe("StopDialog", () => {
     expect(screen.queryByRole("button", { name: t.more })).toBeNull();
   });
 
-  it.each(["ArrowUp", "e", "Enter"])("has nothing to expand at Next: %s is left alone", (key) => {
+  it("has nothing to expand at Next: ↑, E and Enter are left alone", () => {
     show({ view: view({ id: "next", kind: "next", name: ui.en.next.title, stats: [], tags: [] }) });
 
-    const isHandled = !fireEvent.keyDown(window, { key });
+    for (const key of ["ArrowUp", "e", "Enter"]) {
+      const isHandled = !fireEvent.keyDown(window, { key });
 
-    expect(isHandled).toBe(false);
-    expect(details()).toBeNull();
+      expect(isHandled, key).toBe(false);
+      expect(details(), key).toBeNull();
+    }
   });
 });

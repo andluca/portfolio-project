@@ -52,9 +52,10 @@ export function createWorld(buildings: readonly Building[]): World {
     { name: "walker", factor: 1, draw: drawWalker },
   ];
 
-  function draw(grid: Grid, time: number, view: WorldView): DrawOp[] {
-    // The walker snaps to whole art pixels once, so every layer that places it agrees (pixel-craft).
-    const snapped = view.walker ? { ...view, walker: { ...view.walker, x: Math.round(view.walker.x) } } : view;
+  function draw(grid: Grid, time: number, { camera, walker }: WorldView): DrawOp[] {
+    // The camera and the walker snap to whole art pixels once, before any layer moves, so every
+    // layer agrees and a slow layer never steps while the ground holds still (pixel-craft).
+    const snapped: WorldView = { camera: { x: Math.round(camera.x), y: Math.round(camera.y) }, walker: walker && { ...walker, x: Math.round(walker.x) } };
     return layers.flatMap((layer) => layer.draw(layerFrame(grid, time, snapped, layer.factor)));
   }
 
@@ -67,12 +68,14 @@ export function createWorld(buildings: readonly Building[]): World {
       const step = walkStep(walker, time);
       // The cities are alive (issue 010): the scene moves on once per life step.
       const life = lifeStep(time);
+      // Compared as drawn: snapped to whole art pixels, so a fraction of scroll doesn't repaint.
+      const [cameraX, cameraY, walkerX] = [Math.round(camera.x), Math.round(camera.y), walker ? Math.round(walker.x) : NO_WALKER];
       const isSame =
         grid.artWidth === last.artWidth &&
         grid.artHeight === last.artHeight &&
-        camera.x === last.cameraX &&
-        camera.y === last.cameraY &&
-        (walker?.x ?? NO_WALKER) === last.walkerX &&
+        cameraX === last.cameraX &&
+        cameraY === last.cameraY &&
+        walkerX === last.walkerX &&
         (walker?.mode ?? "") === last.mode &&
         (walker?.facing ?? "") === last.facing &&
         step === last.step &&
@@ -81,9 +84,9 @@ export function createWorld(buildings: readonly Building[]): World {
       Object.assign(last, {
         artWidth: grid.artWidth,
         artHeight: grid.artHeight,
-        cameraX: camera.x,
-        cameraY: camera.y,
-        walkerX: walker?.x ?? NO_WALKER,
+        cameraX,
+        cameraY,
+        walkerX,
         mode: walker?.mode ?? "",
         facing: walker?.facing ?? "",
         step,
