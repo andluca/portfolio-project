@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ui } from "../../src/content/ui";
 
 // Issue 006. Spec §3.2 (world, parallax, avatar), §3.3 (building families).
 
@@ -14,7 +15,8 @@ test.describe("the walk's stage (desktop)", () => {
 
   test("draws the world on one canvas sized to whole device pixels, hidden from assistive tech", async ({ page }) => {
     await page.goto("/");
-    const canvas = page.locator("[data-state] canvas");
+    // The stage, not the fallback path that the server renders first (it has a canvas per stop).
+    const canvas = page.getByRole("region", { name: ui.en.hud.region }).locator("canvas");
     await expect(canvas).toHaveAttribute("aria-hidden", "true");
 
     const size = await canvas.evaluate((element: HTMLCanvasElement) => ({

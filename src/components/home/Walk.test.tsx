@@ -35,13 +35,17 @@ afterEach(() => {
 });
 
 describe("Walk", () => {
-  it("keeps the banner and the horizon as two static sections on small screens or with reduced motion", () => {
+  it("keeps the banner, then the horizon as a vertical path, on small screens or with reduced motion", () => {
     allowScrollWalk(false);
     const { container } = render(<Walk {...props} />);
+    const horizon = container.querySelector("#horizon");
 
     expect(screen.getByRole("heading", { name: "André Lucas" })).toBeInTheDocument();
-    expect(container.querySelectorAll("canvas")).toHaveLength(2);
-    expect(container.querySelector("section#horizon canvas")).not.toBeNull();
+    // The banner's world, then the world at each stop of the path.
+    expect(container.querySelectorAll("canvas")).toHaveLength(1 + stops.length);
+    expect(horizon?.querySelectorAll("canvas")).toHaveLength(stops.length);
+    expect(horizon).toContainElement(screen.getByRole("list", { name: ui.en.stops.title }));
+    expect(horizon).toHaveAttribute("data-state", "idle");
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
@@ -70,7 +74,7 @@ describe("Walk", () => {
     expect(container.querySelector("[data-state]")).toHaveAttribute("data-state", "idle");
   });
 
-  it("lists every stop as visible HTML after the horizon when there's no scroll walk", () => {
+  it("lists every stop as visible HTML when there's no scroll walk", () => {
     allowScrollWalk(false);
     render(<Walk {...props} />);
     const list = screen.getByRole("list", { name: ui.en.stops.title });

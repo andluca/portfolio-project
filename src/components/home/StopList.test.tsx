@@ -45,4 +45,13 @@ describe("StopList", () => {
     // Hidden beside the walk, so nothing in it may take focus: an invisible tab stop.
     expect(container.querySelectorAll("a, button, input, [tabindex]")).toHaveLength(0);
   });
+
+  it("draws each stop's art above its text when given it: the vertical path (spec §3.5)", () => {
+    const { container } = render(<StopList views={views} locale="en" art={(index) => <div data-testid={`art-${index}`} />} />);
+
+    for (const [index, item] of items(container).entries()) {
+      const art = within(item).getByTestId(`art-${index}`);
+      expect(art.compareDocumentPosition(within(item).getByRole("heading")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
 });

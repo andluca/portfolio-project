@@ -32,7 +32,7 @@ type Props = {
 /**
  * The banner and the walk (spec §3.1, §3.2). With room and motion, one sticky stage carries the
  * world while the banner text scrolls away over it and scroll drives the camera and the walk.
- * Otherwise, and on the server, they're two plain sections, as before the walk existed.
+ * Otherwise, and on the server, the banner is followed by the vertical path (spec §3.5).
  */
 export function Walk(props: Props) {
   return useWalkMode() === "scroll" ? <ScrollStage {...props} /> : <StaticSections {...props} />;
@@ -47,12 +47,10 @@ function StaticSections({ stops, banner, locale }: Props) {
         </div>
         {banner}
       </div>
-      <section id="horizon" className="relative h-svh bg-ink">
-        <div className="absolute inset-0">
-          <HorizonCanvas buildings={stops} />
-        </div>
-      </section>
-      <StopList views={stops.map((stop) => stop.view)} locale={locale} />
+      {/* The vertical path (spec §3.5): each stop with the world drawn above its text. The walker rests. */}
+      <div id="horizon" data-state="idle" className="scroll-mt-16">
+        <StopList views={stops.map((stop) => stop.view)} locale={locale} art={(at) => <HorizonCanvas buildings={stops} at={at} />} />
+      </div>
     </>
   );
 }

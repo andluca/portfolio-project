@@ -27,3 +27,15 @@
     scroll-behavior: smooth;
   }
 }
+
+/*
+ * Keyboard focus is always visible (spec §5, phase 8): the outline takes the element's own text
+ * color, so it shows on light and dark alike. A base style, so `outline-none` on programmatic focus
+ * targets (the stage, the dialog's details) still wins. Its look is tuned in the design pass.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}

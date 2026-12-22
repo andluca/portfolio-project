@@ -11,12 +11,12 @@ Last updated: 2026-12-22
 - [x] 006-build-horizon-scene.md — completed (PR #7, merged)
 - [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
 - [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
-- [ ] 009-add-fallbacks.md — pending
+- [x] 009-add-fallbacks.md — completed (PR #9)
 - [ ] 010-run-design-pass.md — pending (hands-on)
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 8 · In progress: 0 · Pending: 3 · Failed: 0
+Total: 11 · Completed: 9 · In progress: 0 · Pending: 2 · Failed: 0
 
 ## Dependency graph
 ```
@@ -56,6 +56,8 @@ Total: 11 · Completed: 8 · In progress: 0 · Pending: 3 · Failed: 0
 - 2026-12-21 — 007 completed. Tests: 693 unit (+ walk domain incl. snapping, stepStop and settle; stageView; walk store; StopNav; Walk modes and reading order) and 177 e2e (+ 33 walk: pin holds and releases without a jump, scroll and dots in step, snapping, keys incl. rapid presses and ← on the banner, dot jump, building click through the stops between, banner button with focus, resize keeps the stop, nothing pinned below 1024px). Shipped: one sticky stage for banner and walk (CSS sticky, ScrollTrigger for progress and snap, GSAP loaded only in scroll mode), the camera drop and stand-up, scroll-driven walk with `data-state`, keys, dots, building clicks. Refactor: the adapter split into trigger, tween and keys; the pure `stepStop` and `settle`; a cached stage view; the store ignores sub-pixel jitter and refresh measurements. Horizon snapshots re-baselined (stage with dots). Deferred: per-stop snapshots to 008, static-mode `data-state` and focus to 009, GSAP weight to 011.
 - 2026-12-21 — 008 planned: 6 test files, 6 steps. One text source (`stopView`) for dialog and list; the HUD is the counter and hint, the header already carrying the links.
 - 2026-12-22 — 008 completed. Tests: 742 unit (+ stopView and stopCounter, `hasWalked`, StopDialog incl. keys and focus, Hud, StopList parity, Walk composition) and 258 e2e (+ dialog: expand and collapse by click and keys with focus, focus kept on a dot, walking away collapses, the hint, dialog vs list text incl. stats, Next actions and release into the footer, every stop at 1× and 2× in three browsers; the 007 horizon snapshots replaced). Shipped: the short and expanded stop dialog, the HUD counter and hint, the hidden HTML stop list, the Next stop as the contact invitation. Refactor: one text source and shared stop markup for dialog and list, `useExpandable` and `useScrollWalk`, the engine's `isOnStage`, a `data-walk="ready"` signal, a store catch-up after refreshes. Spec: the hint hides after the first walk between stops (André to confirm). Known: a rare Firefox flake on the banner Walk click (about 1 in 80 under load).
+- 2026-12-22 — 009 planned on `feat/009-fallbacks` (block 3, off PR #8): 4 test files, 5 steps. One static layout (banner + vertical path, the world framed at each stop) for small screens, reduced motion and no JS; still frames under reduced motion; a global focus outline.
+- 2026-12-22 — 009 completed. Tests: 745 unit (+ still frames with reduced motion, the path's art slot, the static layout) and 282 e2e (+ fallbacks: reduced motion without a pin and with still art, the 390px path, no JS, a focus ring on every dot and Tab stop, the path snapshot at 2×). Shipped: one static layout (banner + vertical path) for phones, reduced motion and no JS; still frames under reduced motion; a global focus outline. Known: the rare Firefox flake from 008 again (walk.spec, banner Walk button). /build stops here: 010 is the hands-on design pass.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
