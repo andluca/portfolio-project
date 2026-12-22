@@ -1,6 +1,6 @@
 # Spec: Portfolio v1 — Pixel Horizon
 
-Status: approved · Last updated: 2026-12-21
+Status: approved · Last updated: 2026-12-22 (amended: building pages, clock sky, wordmark)
 
 ## Summary
 
@@ -55,6 +55,8 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 | `/pt` | Same, PT |
 | `/quick` | Quick view (EN) |
 | `/pt/quick` | Quick view (PT) |
+| `/stops/[id]` | A building's own page (EN), §3.6 (amended 2026-12-22) |
+| `/pt/stops/[id]` | Same, PT |
 
 - Route files are thin and render shared components with a `locale` prop.
 - `/engine-test` (and `/engine-test/buildings`, every building family lit and dark) are internal pages for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
@@ -107,9 +109,10 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 
 ### 3.1 Banner
 - First screen, full viewport.
-- Shows André's name, the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
+- Shows André's name as a pixel wordmark (see below), the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
 - A language toggle, the Quick view link and a Contact link stay visible in a header. Contact is a plain `#contact` link to the page footer, so it works without JS.
-- **Variant: maximal.** A full dusk scene: stepped sky, sun, far mountains, a Campinas skyline, the avatar sitting with a laptop on a hill, fireflies. Art and colors are tuned hands-on.
+- **Wordmark (amended 2026-12-22).** The name is pixel art after André's 3D block-letter drawing: ANDRÉ over LUCAS, lime letters with red-orange depth toward the bottom left and an ink outline. It is an SVG of rects inside the `h1`, decorative (`aria-hidden`), with the name as real text beside it; never drawn on the canvas. Each of its pixels covers whole device pixels.
+- **Variant: maximal (amended 2026-12-22).** A bright, blocky scene: blue sky, yellow sun, green ground. The opening town is inspired by André's hometown (Severínia): low houses with terracotta roofs, the church, a soccer field, rows of orange groves on the hills, a small lake. The site doesn't name the town. The avatar sits with a laptop on a hill. The sky follows the visitor's clock (§3.7). Art and colors are tuned hands-on.
 - **Same world as the horizon.** The banner is the opening camera position over the horizon world, not a separate picture. Its ground line *is* the walk's ground line, drawn by the same engine with the same pixel rules.
 - **Transition, step by step:**
   1. Scrolling from the banner moves the camera down and toward the ground line, with the sky layers lagging behind as parallax.
@@ -205,6 +208,27 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 - **No JS:** banner text, the stop list and the quick view are all server-rendered HTML.
 - **Contact:** reachable from every screen (header or HUD) and in the footer. The footer (`#contact`) exists from the banner phase on: the email with a copy button, LinkedIn and the resume. The Next stop later releases the pin into it. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.
 
+### 3.6 Building pages (amended 2026-12-22)
+- Every stop with a building has its own page, `/stops/[id]` and `/pt/stops/[id]`. The Next stop is the open horizon, not a building, so it has none.
+- **Getting in:** the stop's dialog has a "go inside" link, a real `<a href>`, so it works without JS and opens in a new tab like any link. On the walk, following it plays a short transition (the avatar walks through the door) before the page loads; with reduced motion there's no transition.
+- **Inside:** the building's interior as pixel art at the top, then HTML:
+  - a long write-up (problem → what André did → result), EN and PT;
+  - stack, role, dates and team size;
+  - links: repos, live demos, papers or posts. Only public ones, and each organization or project still goes through the disclosure allowlist;
+  - screenshots, with alt text.
+- **Getting out:** a link back to the walk at the same stop (`/#stop-id`), and the browser's Back does the same. Prev/next links move between buildings in walk order.
+- Interiors reuse a few room types (classroom, office, lab, workshop) dressed per stop.
+- Pages are static, indexed, and in the sitemap, with their own title, description and Open Graph image.
+- Copy and links start as placeholders and are written with André, stop by stop.
+
+### 3.7 Sky follows the visitor's clock (amended 2026-12-22)
+- The world's sky has four states by the visitor's local hour: night (19:00–05:00), dawn (05:00–07:00), day (07:00–17:00), dusk (17:00–19:00). Night shows the moon, stars and lit windows; day shows the yellow sun.
+- Fixed hours, not real sunrise and sunset: that would need the visitor's location.
+- A tiny inline script sets the state before first paint, so there's no flash. The server renders day; without JS the page stays day.
+- The state is read once per page load; it doesn't change while the page is open.
+- The wordmark and all text stay readable in every state.
+- Tests and visual snapshots pin the clock.
+
 ---
 
 ## 4. Validation gates
@@ -238,8 +262,9 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 6 | Horizon scene | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
 | 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, sticky pin with ScrollTrigger progress and snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
 | 8 | Fallbacks | Reduced motion, vertical mobile path, no-JS checks, focus and keyboard pass. | pending | 7 |
-| 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Not run by /build. | pending | 3, 5, 8 |
-| 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9 |
+| 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Includes the wordmark, the bright palette, the clock sky (§3.7), the hometown banner town and one design per building. Not run by /build. | pending | 3, 5, 8 |
+| 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9, 11 |
+| 11 | Building pages (amended 2026-12-22) | `/stops/[id]` in EN and PT, the dialog's go-inside link and door transition, interior room types, long write-up, stack, links and screenshots in the content model, with placeholders. | pending | 9 |
 
 ---
 
@@ -271,7 +296,10 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Build order | Whole structure first with placeholders (phases 1–8), then a hands-on design pass (9), then launch (10) | Designing each part as it's built | André wants the mechanics running end to end before spending effort on looks and wording. Design decisions are better made on a working site than on isolated parts. |
 | Banner variant | Maximal | Minimal | A strong first impression, and its landscape continues straight into the horizon walk. |
 | Banner → horizon | One world: the camera drops from the banner onto the walk's ground line | Two separate sections with normal scroll | Makes the site feel like one place instead of a page with a widget. The banner becomes the first frame of the walk. |
-| Building interaction | Click walks there; Enter/↑ expands the dialog (details + tags) | Walk only; no interaction | Gives depth on demand without leaving the walk. The expanded dialog is the slot for v2 case-study links. |
+| Building interaction | Click walks there; Enter/↑ expands the dialog (details + tags); the dialog links into the building's own page (amended 2026-12-22) | Walk only; no interaction | Gives depth on demand without leaving the walk. |
+| Building pages (2026-12-22) | Each building is its own page (`/stops/[id]`), entered through its door | An interior opened over the walk; both | Shareable links, works without JS, indexed by search engines. Back returns to the same stop, so the walk isn't lost. |
+| Sky (2026-12-22) | Follows the visitor's local clock: night, dawn, day, dusk at fixed hours | A fixed dusk sky; a fixed day sky | André's call: if it's day for the visitor it's day on the site, and the same at night. Fixed hours avoid asking for location. |
+| Name on the banner (2026-12-22) | Pixel wordmark as an SVG in the `h1`, name kept as text | Name set in the pixel font; wordmark drawn on the canvas | André wanted his drawing, not a font. SVG keeps it out of the canvas, crisp, and visible without JS; the text keeps it accessible and indexable. |
 | End of the walk | The Next stop is a contact call to action on an open horizon | A status line ("open to roles") | Turns the end of the walk into an invitation instead of a dead end. The visitor's next step is contacting André. |
 | Spec scope | Structure and mechanics; copy and styling refined hands-on | Specify final copy and colors upfront | André tunes wording and look by building it, point by point. Locking them in the spec would make every tweak a spec change. |
 
@@ -281,11 +309,12 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 
 | # | Question | Blocks |
 |---|---|---|
-| OQ4 | Should clicking a building open a case study page (`/work/[slug]`)? If yes, which stops get one; that becomes a v2 spec. | Nothing in v1 |
 | OQ5 | Personal traces and likes to place in the world (props, posters, objects) | Art polish, hands-on |
 | OQ8 | Custom domain: buy one, and which? | Phase 10 (optional) |
 | OQ9 | Ambient sound (synthesized footsteps and wind, muted by default) in v1 or later? | Nothing in v1 unless added |
 | OQ10 | LinkedIn and GitHub URLs; resume PDFs in EN and PT | Phase 3 (placeholders until then) |
+
+OQ4 (case study pages) was answered on 2026-12-22: every building gets its own page in v1 (§3.6).
 
 **Refined hands-on, not blocking:**
 - avatar likeness (hair, glasses, clothes); a placeholder sprite until then;

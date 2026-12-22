@@ -12,11 +12,12 @@ Last updated: 2026-12-22
 - [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
 - [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
 - [x] 009-add-fallbacks.md — completed (PR #9)
-- [ ] 010-run-design-pass.md — pending (hands-on)
-- [ ] 011-launch-site.md — pending
+- [ ] 010-run-design-pass.md — in progress (hands-on): wordmark done
+- [ ] 011-launch-site.md — pending (now also after 012)
+- [ ] 012 building pages — to break from spec §3.6 (amendment 2026-12-22), after 010
 
 ## Summary
-Total: 11 · Completed: 9 · In progress: 0 · Pending: 2 · Failed: 0
+Total: 12 · Completed: 9 · In progress: 1 · Pending: 2 · Failed: 0
 
 ## Dependency graph
 ```
