@@ -5,6 +5,7 @@ import { localePath } from "@/domain/locale";
 import { resolveQuickStats, timeline } from "@/domain/quick";
 import { walkStops } from "@/domain/stops";
 import { LocaleToggle } from "../LocaleToggle";
+import { PtHint } from "../PtHint";
 import { PixelStrip } from "./PixelStrip";
 import { QuickActions } from "./QuickActions";
 import { StatTiles } from "./StatTiles";
@@ -21,7 +22,10 @@ export function QuickView({ locale }: { locale: Locale }) {
           <span aria-hidden="true">▶ </span>
           {t.walk}
         </a>
-        <LocaleToggle locale={locale} page="quick" />
+        <span className="flex flex-wrap items-center justify-end gap-4">
+          <PtHint locale={locale} page="quick" />
+          <LocaleToggle locale={locale} page="quick" />
+        </span>
       </header>
       <main className="flex flex-col gap-10">
         <section className="flex flex-col gap-4">

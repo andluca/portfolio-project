@@ -1,21 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Stop } from "@/content/schema";
+import { makeStop } from "@/test/factories";
 import { chronological, formatWhen, walkStops } from "./stops";
-
-function makeStop(overrides: Partial<Stop> = {}): Stop {
-  const t = { en: "x", pt: "x" };
-  return {
-    id: "s",
-    kind: "work",
-    emphasis: "regular",
-    start: "2024-01",
-    role: t,
-    summary: t,
-    details: t,
-    tags: [],
-    ...overrides,
-  };
-}
 
 describe("chronological", () => {
   it("orders stops by start date", () => {

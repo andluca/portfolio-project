@@ -1,0 +1,52 @@
+import type { Avatar } from "@/domain/avatar";
+import type { PixelLayout } from "@/domain/pixel-scale";
+import type { DrawOp } from "./draw-op";
+
+/** The art grid a scene draws into. */
+export type Grid = Pick<PixelLayout, "artWidth" | "artHeight">;
+
+/** The world position at the top-left of the walk view, in art pixels; negative y looks higher. */
+export type Camera = { x: number; y: number };
+
+/** The avatar on the walk: where it stands (world x) and what it's doing. */
+export type Walker = Avatar & { x: number };
+
+/** Where the camera looks at the world, and the walker, once the walk has begun. */
+export type WorldView = { camera: Camera; walker?: Walker };
+
+/** Rows of earth below the ground line when the camera is at walk height. */
+export const GROUND_DEPTH = 54;
+
+/** What one layer needs to draw a frame, already moved by its parallax. */
+export type LayerFrame = Grid & {
+  time: number;
+  /** The world x at the grid's left edge, for this layer. */
+  left: number;
+  /** The row of this layer's horizon: the ground line, for the nearest layer. */
+  horizon: number;
+  /** The walker, if the walk has begun; the banner has none. */
+  walker?: Walker;
+};
+
+export type Layer = {
+  name: string;
+  /** How much of the camera's movement this layer follows: 1 moves with the ground, less lags. */
+  factor: number;
+  draw: (frame: LayerFrame) => DrawOp[];
+};
+
+/**
+ * Where a layer sits for this camera. The offset snaps to whole art pixels per layer, so slow
+ * layers move in visible steps (pixel-craft). Everything is measured from the bottom row, so any
+ * height from 270 to 337 rows works.
+ */
+export function layerFrame({ artWidth, artHeight }: Grid, time: number, { camera, walker }: WorldView, factor: number): LayerFrame {
+  return {
+    artWidth,
+    artHeight,
+    time,
+    left: Math.round(camera.x * factor),
+    horizon: artHeight - GROUND_DEPTH - Math.round(camera.y * factor),
+    walker,
+  };
+}

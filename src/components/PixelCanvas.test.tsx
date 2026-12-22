@@ -1,51 +1,30 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rect } from "@/scene/draw-op";
+import { stubCanvasEnvironment } from "@/test/canvas-env";
 import { PixelCanvas } from "./PixelCanvas";
 
 const scene = () => [rect(0, 0, 4, 4, "ink")];
 
-let fills = 0;
-let containerSize = { width: 960, height: 540 };
-const resizeCallbacks = new Set<() => void>();
+let canvasEnv: ReturnType<typeof stubCanvasEnvironment>;
 
 beforeEach(() => {
-  fills = 0;
-  containerSize = { width: 960, height: 540 };
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
-  // jsdom has no canvas drawing, no layout and no ResizeObserver; these stand in for the browser.
-  const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => fills++ };
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => containerSize as DOMRect);
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      private readonly callback: () => void;
-      constructor(callback: () => void) {
-        this.callback = callback;
-      }
-      observe() {
-        resizeCallbacks.add(this.callback);
-      }
-      disconnect() {
-        resizeCallbacks.delete(this.callback);
-      }
-    },
-  );
-  vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
+  canvasEnv = stubCanvasEnvironment({ width: 960, height: 540 });
 });
 
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  resizeCallbacks.clear();
   setTabHidden(false);
 });
 
-function resizeContainer(width: number, height: number) {
-  containerSize = { width, height };
-  act(() => resizeCallbacks.forEach((callback) => callback()));
+/** Fills painted while `run` runs. */
+function fillsDuring(run: () => void): number {
+  const before = canvasEnv.fills();
+  run();
+  return canvasEnv.fills() - before;
 }
 
 function setTabHidden(isHidden: boolean) {
@@ -76,17 +55,14 @@ describe("PixelCanvas", () => {
   it("paints the scene on every frame while mounted", () => {
     render(<PixelCanvas scene={scene} />);
 
-    nextFrames();
-
-    expect(fills).toBeGreaterThan(1);
+    expect(fillsDuring(() => nextFrames())).toBeGreaterThan(1);
   });
 
   it("repaints as soon as its container resizes, without waiting for a frame", () => {
     const { container } = render(<PixelCanvas scene={scene} />);
     nextFrames();
-    fills = 0;
 
-    resizeContainer(800, 500);
+    const fills = fillsDuring(() => canvasEnv.resizeContainer(800, 500));
 
     expect(container.querySelector("canvas")?.width).toBe(800);
     expect(fills).toBeGreaterThan(0);
@@ -97,14 +73,30 @@ describe("PixelCanvas", () => {
     nextFrames();
 
     setTabHidden(true);
-    fills = 0;
-    nextFrames();
-    const fillsWhileHidden = fills;
+    const fillsWhileHidden = fillsDuring(() => nextFrames());
     setTabHidden(false);
-    nextFrames();
 
     expect(fillsWhileHidden).toBe(0);
-    expect(fills).toBeGreaterThan(0);
+    expect(fillsDuring(() => nextFrames())).toBeGreaterThan(0);
+  });
+
+  describe("with a scene that hands back the same ops", () => {
+    const ops = [rect(0, 0, 4, 4, "ink")];
+    const stillScene = () => ops;
+
+    it("skips repainting frames that would draw the same thing", () => {
+      render(<PixelCanvas scene={stillScene} />);
+      nextFrames();
+
+      expect(fillsDuring(() => nextFrames())).toBe(0);
+    });
+
+    it("still repaints on resize, which may have cleared the canvas", () => {
+      render(<PixelCanvas scene={stillScene} />);
+      nextFrames();
+
+      expect(fillsDuring(() => canvasEnv.resizeContainer(800, 500))).toBeGreaterThan(0);
+    });
   });
 
   it("stops the loop when unmounted", () => {
@@ -112,9 +104,7 @@ describe("PixelCanvas", () => {
     nextFrames();
 
     unmount();
-    fills = 0;
-    nextFrames();
 
-    expect(fills).toBe(0);
+    expect(fillsDuring(() => nextFrames())).toBe(0);
   });
 });

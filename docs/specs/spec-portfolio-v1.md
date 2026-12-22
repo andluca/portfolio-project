@@ -57,7 +57,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 | `/pt/quick` | Quick view (PT) |
 
 - Route files are thin and render shared components with a `locale` prop.
-- `/engine-test` is an internal page for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
+- `/engine-test` (and `/engine-test/buildings`, every building family lit and dark) are internal pages for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
 - No middleware and no i18n library: two locales and static pages don't need one.
 - Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
 - A language toggle links to the same page in the other locale.
@@ -108,7 +108,7 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 ### 3.1 Banner
 - First screen, full viewport.
 - Shows André's name, the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
-- A language toggle and the Quick view link stay visible in a header.
+- A language toggle, the Quick view link and a Contact link stay visible in a header. Contact is a plain `#contact` link to the page footer, so it works without JS.
 - **Variant: maximal.** A full dusk scene: stepped sky, sun, far mountains, a Campinas skyline, the avatar sitting with a laptop on a hill, fireflies. Art and colors are tuned hands-on.
 - **Same world as the horizon.** The banner is the opening camera position over the horizon world, not a separate picture. Its ground line *is* the walk's ground line, drawn by the same engine with the same pixel rules.
 - **Transition, step by step:**
@@ -203,7 +203,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
   - the horizon becomes a vertical path, one stop per screen-height section with its building drawn above the text;
   - swipe isn't required.
 - **No JS:** banner text, the stop list and the quick view are all server-rendered HTML.
-- **Contact:** reachable from every screen (header or HUD) and in the footer. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.
+- **Contact:** reachable from every screen (header or HUD) and in the footer. The footer (`#contact`) exists from the banner phase on: the email with a copy button, LinkedIn and the resume. The Next stop later releases the pin into it. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.
 
 ---
 
@@ -264,7 +264,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Disclosure control | Allowlist plus a content test | Blocklist | A blocklist in the repo would itself disclose the names. |
 | Versioning | Keep a Changelog + SemVer, 0.x until launch, v1.0.0 = public launch | No changelog | Keeps a readable history of what shipped. The issue workflow writes entries as it goes. |
 | Hosting | Vercel, `*.vercel.app` for now | Buy a domain upfront | Free and zero-config for Next.js. The domain can be added at any time without code changes. |
-| Git workflow | One branch + PR per issue, with CI and a Vercel preview | Commit straight to main; one PR per phase | Main is production. A preview link lets André review visual work on a real URL before it goes live. Small PRs keep reviews to one sitting. |
+| Git workflow | One branch + PR per coherent block of issues (e.g. banner + horizon scene), with CI and a Vercel preview (changed 2026-12-21) | Commit straight to main; one PR per issue (the first plan) | Main is production. A preview link lets André review visual work on a real URL before it goes live. Grouping issues that only make sense together keeps the number of reviews down without making any one of them sprawl. |
 | Stop ordering | Strict chronology by start date, personal and professional mixed; professional stops emphasized in design | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
 | Building variety | Buildings chosen by kind + emphasis | A hand-drawn unique building per stop | New stops cost no scene code. Unique art can still override a stop later, hands-on. |
 | Engine authorship | Claude builds the engine phases (4, 6) test-first, and André reviews each PR (changed 2026-12-21) | Pair mode, with André writing the implementation (the first plan) | André can no longer drive pairing sessions. Reviewing every PR keeps him in control of what goes into the engine. |

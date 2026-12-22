@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Pixel-art rendering for the upcoming banner and horizon: every art pixel lands on whole screen pixels at any window size, display density and browser zoom, so the art stays sharp. It pauses in background tabs.
+- The home page opens on a pixel-art banner: André's name and role over a dusk scene with the Campinas skyline. It has buttons to walk the horizon or open the quick view, and a header with Quick view, Contact and the language toggle. Contact leads to a footer with the email (copy button), LinkedIn and the resume, and works without JavaScript. Browsers that prefer Portuguese are offered the Portuguese version once.
+- Below the banner, the horizon: every stop of André's career is a building along the ground line, in date order. Schools, offices, the observatory and project stalls each have their own shape. The bigger roles are tall landmarks, and buildings light up once reached. Clouds, mountains and the skyline drift at their own depths. The avatar waits at the first stop for now: walking arrives next.
 
 ## [0.1.0] - 2026-12-21
 

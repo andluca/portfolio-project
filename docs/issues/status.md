@@ -6,9 +6,9 @@ Last updated: 2026-12-21
 - [x] 001-bootstrap-project.md — completed
 - [x] 002-model-content.md — completed
 - [x] 003-build-quick-view.md — completed
-- [x] 004-build-pixel-engine.md — completed (PR #6, awaiting André's review)
-- [ ] 005-build-banner.md — pending
-- [ ] 006-build-horizon-scene.md — pending
+- [x] 004-build-pixel-engine.md — completed (PR #6, merged)
+- [x] 005-build-banner.md — completed (PR #7, with 006)
+- [x] 006-build-horizon-scene.md — completed (PR #7, with 005)
 - [ ] 007-wire-horizon-walk.md — pending
 - [ ] 008-build-stop-dialog.md — pending
 - [ ] 009-add-fallbacks.md — pending
@@ -16,7 +16,7 @@ Last updated: 2026-12-21
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 4 · In progress: 0 · Pending: 7 · Failed: 0
+Total: 11 · Completed: 6 · In progress: 0 · Pending: 5 · Failed: 0
 
 ## Dependency graph
 ```
@@ -46,6 +46,12 @@ Total: 11 · Completed: 4 · In progress: 0 · Pending: 7 · Failed: 0
 - 2026-12-21 — 003 completed: released as v0.1.0. The tag is on the release commit `131743c`, which is merged into main together with PR #5 (TalkToStellar on the allowlist). Release gate on main: lint, typecheck, 66 unit, build, 45 e2e (Docker, 3 browsers). Production redeploy from main waits on a Vercel CLI login; production already serves the quick view from an earlier manual deploy.
 - 2026-12-21 — Pair mode dropped (André): Claude implements 004 and 006 test-first, and André reviews each PR. Spec §2.5 and Decisions updated.
 - 2026-12-21 — 004 implemented. Tests: 310 unit (+ pixelLayout incl. DPR 1/1.25/2/3 and zoom float noise, test scene, loop, surface, viewport, painter, PixelCanvas) and 84 e2e (+ 39 on `/engine-test`: canvas sizing, palette-only pixels, snapshots at 1×, 2×, 90% and 110% zoom in three browsers). Shipped: domain scaling, scene `DrawOp`, engine loop/surface/viewport/painter/mount, `PixelCanvas`, noindex `/engine-test`. Refactor: the surface split from its browser viewport (container measured, not `innerWidth`), `rect()` moved next to `DrawOp`, the store moved to 007. Review: no blank frame on resize, `watchResolution` extracted, 270–337 rule in spec and pixel-craft. CI green on PR #6; merge waits on André's review.
+- 2026-12-21 — 004 merged (PR #6), after review: the `pixelLayout` tests now check rules over many viewports instead of derived numbers, and the snapshots stay.
+- 2026-12-21 — /build of 005–009 started (André). PRs come in blocks: 005 + 006 (the world), 007 + 008 (the walk), 009 (fallbacks); each block branches off the previous one. Header Contact → `#contact` footer, built in 005 (André). Spec updated.
+- 2026-12-21 — 005 planned: 9 test files, 8 steps. One world drawn by `drawWorld(layout, time, view)` with per-layer parallax; the banner is its opening view.
+- 2026-12-21 — 005 completed. Tests: 452 unit (+ sprite, world incl. horizontal and vertical parallax per layer, scene cache, pt-hint, PtHint, LocaleToggle, SiteHeader, ContactFooter, Banner, skipped repaints) and 129 e2e (+ 45 banner: elements in EN and PT, Walk/Quick view/Contact, no-JS contact, PT hint flows, snapshots at 1×, 2× and phone in three browsers). Shipped: the banner over the dusk world (sky, ridge, skyline, hill with the sitting avatar, fireflies), a fixed header, the `#contact` footer, the once-only PT hint. Refactor: one world drawn as parallax layers by `drawWorld`, the painter's camera removed (each layer snaps its own offset), the engine skips repainting identical ops, `EmailCopy`/`ActionLink` shared, canvas stubs shared. Deferred: smooth-scroll and header margin to 007, reduced-motion fireflies to 009.
+- 2026-12-21 — 006 planned: 6 test files, 7 steps. The world view gains a walker; buildings come from kind × emphasis via `buildingsLayer(placeStops(stops))`; a noindex building catalog for snapshots.
+- 2026-12-21 — 006 completed. Tests: 613 unit (+ placeStops, nextAvatar, walk cycle and walker, buildings for every content stop and every kind × emphasis, catalog, walk line, the walk view, cache) and 144 e2e (+ 15 horizon: canvas sizing, horizon snapshots at 1× and 2×, building catalog at 1× and 2×, three browsers). Shipped: building families by kind and emphasis (lit and dark), clouds, the walk line, the walker sprite and state machine, the horizon section at the first stop, the noindex `/engine-test/buildings`. Refactor: `createWorld(buildings)` with plain building data from the server (stop content stays out of the browser bundle), an allocation-free frame cache where each animated layer owns its step, the walker snapped once per frame, the first stop moved to 760. Banner snapshots re-baselined (clouds). Deferred to 007: `data-state`, one stage for both canvases, smooth scroll vs ScrollTrigger, header scroll margin.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
