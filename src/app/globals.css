@@ -17,8 +17,12 @@
   image-rendering: pixelated;
 }
 
-/* "Walk my horizon" glides down to the walk, unless the visitor asked for less motion. */
-@media (prefers-reduced-motion: no-preference) {
+/*
+ * Small screens keep plain sections, so in-page links (the banner's Walk button) glide there.
+ * Never on desktop with motion: there the walk scrolls the page itself, and a smooth scroll
+ * behavior would turn every one of its scrolls into a second animation.
+ */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }

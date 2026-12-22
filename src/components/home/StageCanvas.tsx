@@ -1,0 +1,62 @@
+"use client";
+
+import { useMemo, type MouseEvent } from "react";
+import type { WalkStore } from "@/engine/walk-store";
+import type { Building } from "@/scene/buildings";
+import type { Scene } from "@/scene/draw-op";
+import type { Grid, WorldView } from "@/scene/layer";
+import { stageView, stopAtScreenX } from "@/scene/walk-view";
+import { createWorld } from "@/scene/world";
+import { PixelCanvas } from "../PixelCanvas";
+
+/** The grid of the last frame drawn: a click maps through it. */
+type LastGrid = { current?: Grid };
+
+/**
+ * The stage's scene: the world as the walk store says, remembering the grid for clicks. The view
+ * is rebuilt only when the walk or the grid changes, so an idle stage allocates nothing per frame.
+ */
+function stageScene(buildings: readonly Building[], stopXs: readonly number[], store: WalkStore): { scene: Scene; last: LastGrid } {
+  const last: LastGrid = {};
+  let seen = { width: NaN, intro: NaN, progress: NaN, avatar: undefined as unknown };
+  let view: WorldView;
+  const scene = createWorld(buildings).scene((grid, time) => {
+    last.current = grid;
+    const walk = store.state(time);
+    if (grid.artWidth !== seen.width || walk.intro !== seen.intro || walk.progress !== seen.progress || walk.avatar !== seen.avatar) {
+      seen = { width: grid.artWidth, intro: walk.intro, progress: walk.progress, avatar: walk.avatar };
+      view = stageView(walk, grid, stopXs);
+    }
+    return view;
+  });
+  return { scene, last };
+}
+
+type Props = { buildings: readonly Building[]; store: WalkStore; onPickStop: (stop: number) => void };
+
+/**
+ * The one canvas on the desktop stage. A click on a building walks there (spec §3.2); keyboard
+ * users have the arrow keys and the dots, which do the same.
+ */
+export function StageCanvas({ buildings, store, onPickStop }: Props) {
+  const stopXs = useMemo(() => buildings.map((building) => building.x), [buildings]);
+  // Memoized: the canvas remounts the engine whenever its scene function changes.
+  const { scene, last } = useMemo(() => stageScene(buildings, stopXs, store), [buildings, stopXs, store]);
+
+  function pick(event: MouseEvent<HTMLDivElement>) {
+    const canvas = event.currentTarget.querySelector("canvas");
+    if (!canvas || !last.current) return;
+    const box = canvas.getBoundingClientRect();
+    const column = Math.floor(((event.clientX - box.left) / box.width) * last.current.artWidth);
+    // The view as the store has it now, not as the last frame drew it: frames can lag a scroll.
+    const view = stageView(store.state(performance.now()), last.current, stopXs);
+    const stop = stopAtScreenX(column, view, stopXs);
+    if (stop >= 0) onPickStop(stop);
+  }
+
+  return (
+    <div className="absolute inset-0" onClick={pick}>
+      <PixelCanvas scene={scene} />
+    </div>
+  );
+}

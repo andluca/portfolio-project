@@ -9,12 +9,12 @@ async function freeze(page: Page) {
   await page.clock.pauseAt(60_000);
 }
 
-test.describe("the horizon section", () => {
+test.describe("the walk's stage (desktop)", () => {
   test.use({ viewport: { width: 1280, height: 720 } });
 
-  test("draws the world on a canvas sized to whole device pixels, hidden from assistive tech", async ({ page }) => {
+  test("draws the world on one canvas sized to whole device pixels, hidden from assistive tech", async ({ page }) => {
     await page.goto("/");
-    const canvas = page.locator("#horizon canvas");
+    const canvas = page.locator("[data-state] canvas");
     await expect(canvas).toHaveAttribute("aria-hidden", "true");
 
     const size = await canvas.evaluate((element: HTMLCanvasElement) => ({
@@ -34,10 +34,16 @@ for (const screen of [
     test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: screen.deviceScaleFactor, locale: "en-US" });
 
     test("matches its snapshot at the first stop", async ({ page }) => {
-      await page.clock.install({ time: 0 });
       await page.goto("/");
-      await page.evaluate(() => document.getElementById("horizon")?.scrollIntoView({ behavior: "instant" }));
-      await freeze(page);
+      await page.locator("[data-state]").waitFor();
+      // The walk starts one viewport down (the camera has dropped): a snap point, so nothing moves.
+      await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: "instant" }));
+      // Once the walker is idle nothing here changes over time (the fireflies are off screen), so
+      // no frozen clock is needed; freezing one makes ScrollTrigger catch up on its timers.
+      // The stage starts idle too, so first see the walk arrive, then settle.
+      await expect(page.locator("[data-state]")).toHaveAttribute("data-state", "arrived");
+      await expect(page.locator("[data-state]")).toHaveAttribute("data-state", "idle", { timeout: 10_000 });
+      await page.evaluate(() => document.fonts.ready);
 
       await expect(page).toHaveScreenshot(`horizon-${screen.name}.png`, { scale: "device" });
     });

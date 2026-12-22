@@ -4,7 +4,7 @@ import { walkStops } from "@/domain/stops";
 import { placeStops, STOP_SPACING } from "@/domain/world";
 import { palette } from "@/styles/tokens";
 import { makeStop } from "@/test/factories";
-import { BUILDING_KINDS, buildingsFrom, buildingsLayer, drawStop } from "./buildings";
+import { BUILDING_KINDS, BUILDING_REACH, buildingsFrom, buildingsLayer, drawStop } from "./buildings";
 import type { DrawOp, PaletteColor } from "./draw-op";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
@@ -47,6 +47,13 @@ describe("drawStop", () => {
         expect(palette).toHaveProperty(op.color);
       }
       expect(bounds(ops).bottom).toBe(HORIZON);
+    });
+
+    it("stays within its click reach", () => {
+      const { left, right } = bounds(draw(stop, true));
+
+      expect(left).toBeGreaterThanOrEqual(X - BUILDING_REACH);
+      expect(right).toBeLessThanOrEqual(X + BUILDING_REACH + 1);
     });
 
     it("leaves open ground on both sides, so neighbors never touch", () => {

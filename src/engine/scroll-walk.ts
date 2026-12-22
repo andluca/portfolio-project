@@ -1,0 +1,140 @@
+import { gsap } from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { snapScroll, stepStop, stopScroll, walkLayout } from "@/domain/walk";
+import type { WalkStore } from "./walk-store";
+
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+/** Walking from one stop to the next takes this long, for keys and building clicks (spec §3.2). */
+export const STOP_WALK_MS = 700;
+/** A dot jumps to its stop in this long, however far (spec §3.2). */
+export const JUMP_MS = 450;
+/** A walk never takes less than this, even for a short hop. */
+const MIN_WALK_MS = 300;
+/** Snapping a released scroll: how long the settle takes, and how long to wait for the release. */
+const SNAP_SECONDS = { min: 0.15, max: 0.5 };
+const SNAP_DELAY_SECONDS = 0.12;
+
+/** `walk`: at walking speed, through the stops between. `jump`: a quick move, however far. */
+export type Pace = "walk" | "jump";
+
+export type ScrollWalk = {
+  /** Moves to a stop by scrolling there, so scroll stays the walk's one source of truth. */
+  walkTo: (stop: number, pace: Pace) => void;
+  destroy: () => void;
+};
+
+const now = () => performance.now();
+
+/**
+ * Reports the track's scroll to the store and snaps a released scroll to the nearest stop. Scroll
+ * positions a refresh reports while measuring aren't the visitor walking, so they're skipped.
+ */
+function createWalkTrigger(track: HTMLElement, store: WalkStore) {
+  let isRefreshing = false;
+  const onRefreshInit = () => (isRefreshing = true);
+  const onRefresh = () => (isRefreshing = false);
+  ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
+  ScrollTrigger.addEventListener("refresh", onRefresh);
+
+  const trigger = ScrollTrigger.create({
+    trigger: track,
+    start: "top top",
+    end: "bottom bottom",
+    onUpdate(self) {
+      if (!isRefreshing) store.setScroll(self.scroll() - self.start, now());
+    },
+    snap: {
+      snapTo: (share: number) => {
+        const range = trigger.end - trigger.start;
+        return range > 0 ? snapScroll(share * range, store.layout()) / range : share;
+      },
+      // The stop nearest to where the scroll was released, not where its speed would carry it.
+      inertia: false,
+      duration: SNAP_SECONDS,
+      delay: SNAP_DELAY_SECONDS,
+      ease: "power1.inOut",
+    },
+  });
+  store.setScroll(trigger.scroll() - trigger.start, now());
+
+  return {
+    trigger,
+    destroy() {
+      ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
+      trigger.kill();
+    },
+  };
+}
+
+/** Tweens the window to a stop's scroll; remembers the stop it's heading for until it gets there. */
+function createWalkTween(store: WalkStore, trigger: ScrollTrigger) {
+  let heading: number | undefined;
+  return {
+    /** The stop under way, or the current one. */
+    from: () => heading ?? store.getStop(),
+    walkTo(stop: number, pace: Pace) {
+      const target = trigger.start + stopScroll(stop, store.layout());
+      const stops = Math.abs(target - window.scrollY) / store.layout().perStopPx;
+      const ms = pace === "jump" ? JUMP_MS : Math.max(MIN_WALK_MS, stops * STOP_WALK_MS);
+      // Overwriting the previous tween interrupts it synchronously; only clear its own heading.
+      const arrive = () => heading === stop && (heading = undefined);
+      gsap.to(window, { scrollTo: { y: target, autoKill: true }, duration: ms / 1000, ease: "none", overwrite: true, onComplete: arrive, onInterrupt: arrive });
+      heading = stop;
+    },
+    destroy: () => gsap.killTweensOf(window),
+  };
+}
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+const KEY_DIRECTIONS: Record<string, 1 | -1> = { ArrowRight: 1, d: 1, D: 1, ArrowLeft: -1, a: -1, A: -1 };
+
+/**
+ * The desktop walk (spec §3.2): scroll drives it, a released scroll snaps, and ←/→ and A/D walk
+ * one stop while it's on screen. The pin is the track's sticky stage (CSS).
+ */
+export function attachScrollWalk({ track, store }: { track: HTMLElement; store: WalkStore }): ScrollWalk {
+  const sizeTrack = () => {
+    store.setLayout(walkLayout(window.innerHeight, store.layout().stopCount));
+    track.style.height = `${store.layout().trackPx}px`;
+  };
+  sizeTrack();
+  const walk = createWalkTrigger(track, store);
+  const tween = createWalkTween(store, walk.trigger);
+
+  function onKey(event: KeyboardEvent) {
+    const direction = KEY_DIRECTIONS[event.key];
+    if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target)) return;
+    const local = window.scrollY - walk.trigger.start;
+    if (local < 0 || local > walk.trigger.end - walk.trigger.start) return;
+    const from = tween.from();
+    const to = stepStop(from, direction, store.layout().stopCount);
+    if (to === from) return;
+    event.preventDefault();
+    tween.walkTo(to, "walk");
+  }
+
+  /** A resize changes the track: keep the walk at the same place in stops. */
+  function onResize() {
+    sizeTrack();
+    const local = store.localScroll();
+    ScrollTrigger.refresh();
+    window.scrollTo({ top: walk.trigger.start + local, behavior: "instant" });
+  }
+
+  window.addEventListener("keydown", onKey);
+  window.addEventListener("resize", onResize);
+  return {
+    walkTo: tween.walkTo,
+    destroy() {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      tween.destroy();
+      walk.destroy();
+      track.style.height = "";
+    },
+  };
+}

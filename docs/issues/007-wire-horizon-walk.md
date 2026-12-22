@@ -117,3 +117,46 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 The acceptance gate above passes, plus:
 - `data-state` reflects the avatar in e2e;
 - below 1024px the page is unchanged from 006.
+
+## Refactor findings
+- **Step 1, `domain/walk.ts`:** pure functions for the track layout, scroll → (intro, progress), the walker's x, snapping and the avatar's timed events. No class: everything that touches scroll or time takes it as a number. The state machine gained `halt` (walking → idle between stops).
+- **Step 2, `stageView`:** a pure function of (intro, progress, avatar). The intro interpolates the camera from `BANNER_VIEW` to the walk at the first stop. Past `STAND_UP_AT` the walker leaves the hill. It takes the stop xs, not the buildings, so it doesn't rebuild an array every frame.
+- **Step 3, store and adapter:**
+  - **store:** it holds one walk object, mutated in place, and notifies React only when the stop changes. Avatar changes go to their own listeners, which set `data-state` on the stage directly;
+  - **checked in the browser:** the negative bottom margin that overlaid the banner gave the sticky stage zero height in the layout, so it never released into the footer. The banner and the `#horizon` anchor are now absolutely positioned over an in-flow stage;
+  - **e2e stability:** each of these found a real case, and each is fixed in the app:
+    - one settle event per frame left the avatar stuck mid-step after a long gap (a background tab), so `settle` catches up in one go;
+    - half-pixel scroll jitter at 2× counted as walking, so moves under 1 CSS px are ignored;
+    - a ScrollTrigger refresh reported measuring positions as scroll, so updates during a refresh are skipped;
+    - the track only reached its full height in an effect, so a restored scroll got clamped. It now has its full height from the first render.
+  - **ScrollTrigger:** it doesn't snap for its first 0.5 s (its startup flag), so the snap e2e test retries the release.
+- **Step 4, components:** `Walk` renders either the static sections (server, no JS, <1024px, reduced motion) or the stage, chosen by `useWalkMode` (`useSyncExternalStore`, server snapshot `static`). `StageCanvas` builds its scene in a module-level function, and keeps the grid in a memoized holder instead of a ref, because the React Compiler lint forbids reading refs during render.
+- **Review fixes (code-review-partner):**
+  - **critical:**
+    - a key press lost its target when the next tween overwrote the previous one: GSAP fires `onInterrupt` synchronously, which cleared the new heading. Now a tween only clears its own heading, and three quick → presses walk three stops (e2e);
+    - the stage came before the H1 in reading order. The banner is now first, and the Walk link moves focus to the stage (a labelled region), so the next Tab reaches the dots (e2e);
+    - the dots showed on the banner, where they couldn't be clicked and one sat under the scroll hint. They appear once the walk begins;
+    - dots now jump (450 ms, however far), as spec §3.2 says. Keys and building clicks walk at walking speed;
+    - `attachScrollWalk` (94 lines) is split into `createWalkTrigger`, `createWalkTween` and the key and resize wiring. The key rule is the pure `stepStop`, so ← on the banner no longer walks forward.
+  - **warnings:**
+    - GSAP (about 48 KB gzip) loads with a dynamic `import()` in scroll mode only;
+    - the `onRefresh` write that mixed the old scroll with a new layout is gone, and a resize e2e test checks the stop is kept;
+    - the refreshing flag comes from ScrollTrigger's typed events, not a cast;
+    - `stageView` is cached per (width, intro, progress, avatar), so an idle stage allocates nothing;
+    - `settle` is extracted, and `createWalkStore` is under 50 lines;
+    - `stopLabel` lives in the domain;
+    - three stale spec lines are fixed (summary, §2.3, §5).
+  - **notes taken:**
+    - the banner link is intercepted in `Walk`, not the engine;
+    - the avatar listener subscribes before the walk attaches;
+    - one `WalkStop` list (building and label) replaces two parallel lists;
+    - smooth scrolling is back for small screens only.
+  - **found while fixing:** on a cold load, a click on the Walk link could come before GSAP arrived and did nothing. Until the walk has loaded, the link now jumps to `#horizon` as it would without JS.
+- **Snapshots:**
+  - the horizon snapshots now show the desktop stage at the first stop, with the dots;
+  - the test waits for the walker to arrive and then idle, instead of freezing the clock. Jumping a frozen clock fired ScrollTrigger's timers, and idle was also the starting state, so the wait passed at once;
+  - the banner snapshots came out unchanged, because the dots stay hidden on the banner.
+- **Deferred:**
+  - per-stop snapshots, to 008 (they're meaningful once each stop has its dialog);
+  - `data-state` and focus styling for the static sections, to 009;
+  - the 48 KB GSAP cost against the launch budget, to 011.

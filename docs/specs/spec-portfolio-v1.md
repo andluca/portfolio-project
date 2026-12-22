@@ -4,7 +4,7 @@ Status: approved · Last updated: 2026-12-21
 
 ## Summary
 
-A bilingual (EN/PT) personal portfolio for André Lucas with its own visual identity. Visitors land on a pixel-art banner. Scrolling down pins a horizon scene where an avatar walks a line through André's career in strict chronological order. Every school, job, research line and personal project is a stop, and each is a building that lights up and opens a short dialog. Professional stops stand out as landmarks. The walk ends at an open horizon that invites the visitor to get in touch. A Quick view at `/quick` gives the whole story in 30 seconds and is always one click away. The site uses Next.js App Router, TypeScript and Tailwind, with a custom Canvas 2D engine for the scene. All text is HTML over the canvas. GSAP ScrollTrigger handles pinning, Vitest and Playwright handle tests, and it deploys to Vercel.
+A bilingual (EN/PT) personal portfolio for André Lucas with its own visual identity. Visitors land on a pixel-art banner. Scrolling down pins a horizon scene where an avatar walks a line through André's career in strict chronological order. Every school, job, research line and personal project is a stop, and each is a building that lights up and opens a short dialog. Professional stops stand out as landmarks. The walk ends at an open horizon that invites the visitor to get in touch. A Quick view at `/quick` gives the whole story in 30 seconds and is always one click away. The site uses Next.js App Router, TypeScript and Tailwind, with a custom Canvas 2D engine for the scene. All text is HTML over the canvas. CSS sticky pins the walk while GSAP ScrollTrigger tracks scroll and snaps, Vitest and Playwright handle tests, and it deploys to Vercel.
 
 ---
 
@@ -73,7 +73,7 @@ Dependencies point in one direction only: **content → domain → scene → eng
 | Domain | `src/domain/` | Pure functions with no DOM: integer scaling math, scroll progress → position and stop, snapping, the avatar state machine (`idle` / `walking` / `arrived`). |
 | Scene | `src/scene/` | Pure functions turning world state into a list of draw operations (`DrawOp[]`: rects, sprite frames) in art-pixel coordinates. Testable without a canvas. |
 | Engine | `src/engine/` | The only code touching canvas and `requestAnimationFrame`: surface sizing, the frame loop, the painter that executes `DrawOp[]`, input. Clock and surface are injected so tests can drive them. |
-| Components | `src/components/` | React UI: Banner, Horizon (mounts the engine), Dialog, Hud, StopNav, QuickView. |
+| Components | `src/components/` | React UI: Banner, Walk (the stage that mounts the engine), Dialog, Hud, StopNav, QuickView. |
 
 - React and the engine talk through one small external store, read via `useSyncExternalStore`.
 - React re-renders only when the current stop changes, never per frame.
@@ -236,7 +236,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 4 | Pixel engine | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, a test scene. | pending | 1 |
 | 5 | Banner | Maximal banner (placeholder art) as the opening camera position of the shared world, header with toggle, Quick view link and contact. | pending | 2, 4 |
 | 6 | Horizon scene | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
-| 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
+| 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, sticky pin with ScrollTrigger progress and snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
 | 8 | Fallbacks | Reduced motion, vertical mobile path, no-JS checks, focus and keyboard pass. | pending | 7 |
 | 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Not run by /build. | pending | 3, 5, 8 |
 | 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9 |

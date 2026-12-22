@@ -18,6 +18,7 @@ describe("nextAvatar", () => {
     { from: walkingRight, event: { type: "arrive" }, to: arrived, why: "arrives at a stop" },
     { from: arrived, event: walkRight, to: walkingRight, why: "walks on from a stop" },
     { from: arrived, event: { type: "rest" }, to: idle, why: "settles after arriving" },
+    { from: walkingRight, event: { type: "halt" }, to: idle, why: "stops between stops" },
   ] satisfies { from: Avatar; event: AvatarEvent; to: Avatar; why: string }[])("$why", ({ from, event, to }) => {
     expect(nextAvatar(from, event)).toEqual(to);
   });
@@ -28,6 +29,8 @@ describe("nextAvatar", () => {
     { from: walkingRight, event: { type: "rest" } },
     { from: arrived, event: { type: "arrive" } },
     { from: walkingRight, event: walkRight },
+    { from: idle, event: { type: "halt" } },
+    { from: arrived, event: { type: "halt" } },
   ] satisfies { from: Avatar; event: AvatarEvent }[])("changes nothing on $event.type while $from.mode", ({ from, event }) => {
     expect(nextAvatar(from, event)).toBe(from);
   });
