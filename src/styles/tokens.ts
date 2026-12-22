@@ -10,4 +10,9 @@ export const palette = {
   ground: "#3b2f2a",
   amber: "#f2a33a",
   muted: "#8c8496",
+  // The name's wordmark (issue 010): lime letters, red-orange depth. Chosen with André.
+  lime: "#4dff1a",
+  limeLight: "#b2ff8f",
+  redOrange: "#ff4f00",
+  redOrangeDeep: "#b02f00",
 } as const satisfies Record<string, string>;

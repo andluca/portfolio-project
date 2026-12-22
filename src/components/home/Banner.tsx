@@ -3,6 +3,7 @@ import { PAGE_PATHS } from "@/content/pages";
 import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
 import { localePath } from "@/domain/locale";
+import { Wordmark } from "./Wordmark";
 
 /**
  * The first screen's HTML (spec §3.1): the name, role, both buttons and the scroll hint. `Walk`
@@ -15,8 +16,9 @@ export function Banner({ locale }: { locale: Locale }) {
   return (
     <section aria-labelledby="banner-name" className="relative h-svh overflow-hidden text-paper">
       <div className="relative flex flex-col items-start gap-6 px-5 pt-36 sm:px-16 sm:pt-32">
-        <h1 id="banner-name" className="font-pixel text-5xl leading-none sm:text-8xl">
-          {profile.name}
+        <h1 id="banner-name">
+          <span className="sr-only">{profile.name}</span>
+          <Wordmark name={profile.name} />
         </h1>
         <p className="text-base sm:text-lg">{profile.role[locale]}</p>
         <div className="flex flex-wrap gap-4 font-pixel text-sm">

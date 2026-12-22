@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_HEIGHT, FLOAT_NOISE, MAX_ART_HEIGHT, pixelLayout } from "./pixel-scale";
+import { ART_HEIGHT, FLOAT_NOISE, MAX_ART_HEIGHT, pixelLayout, snappedPixelSize } from "./pixel-scale";
 
 // Issue 004, step 1.
 // pixelLayout turns the viewport (CSS size + devicePixelRatio) into everything the canvas needs:
@@ -123,5 +123,23 @@ describe("pixelLayout", () => {
       expect(bottomMargin).toBeGreaterThanOrEqual(-FLOAT_NOISE);
       expect(bottomMargin).toBeLessThan(1);
     });
+  });
+});
+
+describe("snappedPixelSize", () => {
+  // Issue 010: HTML pixel art (the wordmark) has its own size, but each of its pixels must still
+  // cover a whole number of device pixels.
+  it.each([
+    { dpr: 1, devicePixels: 3 },
+    { dpr: 2, devicePixels: 6 },
+    { dpr: 1.25, devicePixels: 4 },
+    { dpr: 1.5, devicePixels: 5 },
+    { dpr: 0.8999999761581421, devicePixels: 3 },
+  ])("rounds a 3 px art pixel to $devicePixels device pixels at DPR $dpr", ({ dpr, devicePixels }) => {
+    expect(snappedPixelSize(3, dpr) * dpr).toBeCloseTo(devicePixels, 6);
+  });
+
+  it("never goes below one device pixel", () => {
+    expect(snappedPixelSize(3, 0.25) * 0.25).toBeCloseTo(1, 6);
   });
 });

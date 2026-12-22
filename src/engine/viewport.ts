@@ -28,7 +28,10 @@ export type ViewportWindow = {
  * without resizing. A `(resolution)` query matches one ratio only, so each change re-arms it at the
  * new ratio.
  */
-function watchResolution(win: ViewportWindow, onChange: () => void): () => void {
+export function watchResolution(
+  win: Pick<ViewportWindow, "devicePixelRatio" | "matchMedia">,
+  onChange: () => void,
+): () => void {
   const matchCurrentRatio = () => win.matchMedia(`(resolution: ${win.devicePixelRatio}dppx)`);
   let query = matchCurrentRatio();
 
