@@ -42,7 +42,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 - TypeScript strict, Tailwind CSS, ESLint.
 - npm.
 - Fonts via `next/font`: Silkscreen for display and pixel UI, JetBrains Mono for body. Both are self-hosted at build time.
-- GSAP + ScrollTrigger, used only to pin and snap the horizon section.
+- GSAP + ScrollTrigger, used only to track scroll progress, snap, and scroll to a stop. The pin itself is CSS sticky.
 - Zod for content schemas.
 - Vitest + Testing Library for unit and component tests; Playwright with chromium, firefox and webkit for e2e and visual snapshots.
 - Vercel: `main` deploys to production, PRs get preview URLs. The `*.vercel.app` domain is used until a custom domain is decided.
@@ -252,7 +252,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Scene structure | Pure scene functions → `DrawOp[]`, executed by a thin painter | Drawing straight to the context from scene code | Scene logic is testable without mocking canvas. The painter is the only part that touches the browser. |
 | Internal resolution | 270 art pixels high (confirmed by André) | 360 high | Exactly 4× on 1080p and 8× on 4K. Chunkier pixels suit the look and mean less art per building. |
 | Viewport that isn't a whole multiple | Extend visible width | Letterbox bars | A horizon looks natural wider. Bars waste the screen. |
-| Scroll pinning | GSAP ScrollTrigger | Hand-rolled scroll math; Framer Motion `useScroll` | Pin entry and exit and snapping are the hard part and are solved there. It's free. It drives an imperative engine without React re-renders. |
+| Scroll pinning | CSS `position: sticky` for the pin, GSAP ScrollTrigger for scroll progress and snapping (changed 2026-12-21) | ScrollTrigger's own `pin`; hand-rolled scroll math; Framer Motion `useScroll` | Sticky never switches the stage to `position: fixed`, so pin entry and exit can't jump. Snapping is the hard part left, and ScrollTrigger solves it. It's free. It drives an imperative engine without React re-renders. |
 | Smooth-scroll library | None | Lenis | Hijacked scroll causes motion discomfort and fights native behavior. Stepped movement is the aesthetic anyway. |
 | Pinned walk scope | ≥1024px only | Pin on all sizes | Horizontal pinned sections fight thumbs on phones. Vertical layout reads better. |
 | First deploy | Quick view before the scene | Ship everything at once | The recruiter safety net exists early. The resume link works from week one. |
