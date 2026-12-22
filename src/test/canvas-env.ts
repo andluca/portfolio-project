@@ -29,6 +29,14 @@ export function stubCanvasEnvironment(size = { width: 960, height: 540 }) {
     },
   );
   vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
+  // Canvases count as on screen: the observer never reports them leaving.
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 
   return {
     /** How many rects have been filled so far. */

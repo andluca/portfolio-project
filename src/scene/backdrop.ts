@@ -2,11 +2,11 @@ import type { Place } from "@/content/schema";
 import { placeSpans, type PlaceSpan } from "@/domain/world";
 import { rect, type DrawOp, type RectOp } from "./draw-op";
 import type { Layer, LayerFrame } from "./layer";
-import { drawCampinas, drawPlane } from "./places/campinas";
-import { drawHometown, HOMETOWN_SPAN } from "./places/hometown";
-import { jitter } from "./places/kit";
-import { drawFarSaoPaulo, drawHighway, SAO_PAULO_VALLEY } from "./places/road";
-import { drawRioPreto, RIO_PRETO_REACH } from "./places/rio-preto";
+import { campinasLife, drawCampinas, drawPlane } from "./places/campinas";
+import { drawHometown, HOMETOWN_SPAN, hometownLife } from "./places/hometown";
+import { along, jitter, LIFE_LOOP_STEPS, lifeStep } from "./places/kit";
+import { drawFarSaoPaulo, drawHighway, highwayLife, SAO_PAULO_VALLEY } from "./places/road";
+import { drawRioPreto, RIO_PRETO_REACH, rioPretoLife } from "./places/rio-preto";
 import { scaleOps } from "./places/scale";
 
 /**
@@ -29,8 +29,8 @@ const HIGHWAY_RUN = 400;
 /** Where São Paulo shows, as a share of the screen, when the walker stands at Next; and its base above the horizon. */
 const SAO_PAULO_AT = 0.62;
 const SAO_PAULO_LIFT = 40;
-/** The plane over Campinas: how far into the city, and how high. */
-const PLANE = { into: 520, lift: 128 };
+/** The plane over Campinas: how high, and how far it flies across the city in a minute. */
+const PLANE = { lift: 128, flight: 700 };
 /** Columns drawn past either screen edge, so pieces that straddle it are kept. */
 const CULL_MARGIN = 80;
 
@@ -126,34 +126,44 @@ function fields(frame: LayerFrame, base: number): DrawOp[] {
   return ops;
 }
 
-type City = { from: number; to: number; draw: () => RectOp[] };
+/** A city on the layer: where it starts and ends, its still art, and its life at a given step. */
+type City = { from: number; to: number; draw: () => RectOp[]; life: (step: number) => RectOp[] };
 
 /** The cities for this screen width, on the layer: where each starts and ends, and how to draw it. */
 function cities(spans: readonly PlaceSpan[], artWidth: number, base: number, horizon: number): City[] {
   const at = (x: number) => onLayer(x, artWidth, BACKDROP_FACTOR);
   const home = Math.floor(artWidth / 2);
-  const list: City[] = [{ from: home + HOMETOWN_SPAN.from, to: home + HOMETOWN_SPAN.to, draw: () => drawHometown(home, base) }];
+  const list: City[] = [
+    { from: home + HOMETOWN_SPAN.from, to: home + HOMETOWN_SPAN.to, draw: () => drawHometown(home, base), life: (step) => hometownLife(home, base, step) },
+  ];
   for (const span of spans) {
     if (span.place === "rio-preto") {
       const center = at((span.from + span.to) / 2);
-      list.push({ from: center - RIO_PRETO_REACH, to: center + RIO_PRETO_REACH, draw: () => drawRioPreto(center, base) });
+      list.push({
+        from: center - RIO_PRETO_REACH,
+        to: center + RIO_PRETO_REACH,
+        draw: () => drawRioPreto(center, base),
+        life: (step) => rioPretoLife(center, base, step),
+      });
     } else if (span.place === "campinas") {
       const from = at(span.from) - CAMPINAS_MARGIN.before;
       const to = at(span.to) + CAMPINAS_MARGIN.after;
       const middle = Math.round((from + to) / 2);
       const wide = (x: number) => middle + (x - middle) / CAMPINAS_SCALE;
+      const scaling = { scale: CAMPINAS_SCALE, anchorX: middle, base };
       list.push({
         from,
         to,
-        draw: () => [
-          ...scaleOps(drawCampinas(wide(from), wide(to), base), { scale: CAMPINAS_SCALE, anchorX: middle, base }),
-          ...drawPlane(from + PLANE.into, horizon - PLANE.lift),
+        draw: () => scaleOps(drawCampinas(wide(from), wide(to), base), scaling),
+        life: (step) => [
+          ...scaleOps(campinasLife(wide(from), wide(to), base, step), scaling),
+          ...drawPlane(from + along(step, LIFE_LOOP_STEPS, PLANE.flight), horizon - PLANE.lift),
         ],
       });
     } else {
       const from = (list.at(-1)?.to ?? at(span.from) - 150) + 6;
       const to = at(span.to) + HIGHWAY_RUN;
-      list.push({ from, to, draw: () => drawHighway(from, to, base) });
+      list.push({ from, to, draw: () => drawHighway(from, to, base), life: (step) => highwayLife(from, to, base, step) });
     }
   }
   return list;
@@ -186,7 +196,9 @@ export function backdropLayer(points: readonly Point[]): Layer {
         ...hillTexture(frame),
         ...groveStretches(list).flatMap(([from, to]) => groves(frame, from, to, base)),
         ...fields(frame, base),
-        ...list.filter((city) => isInView(city.from, city.to, frame)).flatMap((city) => shift(city.draw(), frame.left)),
+        ...list
+          .filter((city) => isInView(city.from, city.to, frame))
+          .flatMap((city) => shift([...city.draw(), ...city.life(lifeStep(frame.time))], frame.left)),
       ];
     },
   };

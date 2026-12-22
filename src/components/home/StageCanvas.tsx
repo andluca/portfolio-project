@@ -8,6 +8,7 @@ import type { Grid, WorldView } from "@/scene/layer";
 import { stageView, stopAtScreenX } from "@/scene/walk-view";
 import { createWorld } from "@/scene/world";
 import { PixelCanvas } from "../PixelCanvas";
+import { sceneNow } from "@/engine/scene-clock";
 
 /** The grid of the last frame drawn: a click maps through it. */
 type LastGrid = { current?: Grid };
@@ -49,7 +50,7 @@ export function StageCanvas({ buildings, store, onPickStop }: Props) {
     const box = canvas.getBoundingClientRect();
     const column = Math.floor(((event.clientX - box.left) / box.width) * last.current.artWidth);
     // The view as the store has it now, not as the last frame drew it: frames can lag a scroll.
-    const view = stageView(store.state(performance.now()), last.current, stopXs);
+    const view = stageView(store.state(sceneNow()), last.current, stopXs);
     const stop = stopAtScreenX(column, view, stopXs);
     if (stop >= 0) onPickStop(stop);
   }

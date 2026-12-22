@@ -1,7 +1,8 @@
 import type { PixelLayout } from "@/domain/pixel-scale";
 import type { DrawOp, Scene } from "@/scene/draw-op";
-import { browserClock, createLoop, documentVisibility } from "./loop";
+import { browserClock, createLoop, documentVisibility, eitherHidden, onScreenVisibility } from "./loop";
 import { paint } from "./painter";
+import { sceneNow } from "./scene-clock";
 import { createSurface } from "./surface";
 import { elementViewport } from "./viewport";
 
@@ -25,6 +26,7 @@ export function mountPixelCanvas({
   const context = canvas.getContext("2d");
   if (!context) return () => {};
 
+  // Until the first frame (and always with reduced motion), the scene is drawn at time 0: one still moment.
   let lastFrameTime = 0;
   let painted: readonly DrawOp[] | undefined;
   // The layout carries the scale, so it doubles as the painter's view without a per-frame object.
@@ -45,9 +47,11 @@ export function mountPixelCanvas({
   });
   const loop = createLoop({
     clock: browserClock(window),
-    visibility: documentVisibility(document),
-    onFrame(time) {
-      lastFrameTime = time;
+    // The art is alive (issue 010), so a canvas pauses in a background tab and when scrolled out of view.
+    visibility: eitherHidden(documentVisibility(document), onScreenVisibility(container, window)),
+    // The frame paces the loop; the scene runs on the scene clock (see scene-clock).
+    onFrame() {
+      lastFrameTime = sceneNow();
       draw(surface.layout(), false);
     },
   });

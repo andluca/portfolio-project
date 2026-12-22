@@ -1,5 +1,5 @@
 import type { PaletteColor, RectOp } from "../draw-op";
-import { drawWith, jitter, palm, roofBand, tower, type Pen } from "./kit";
+import { along, drawWith, jitter, palm, roofBand, tower, type Pen } from "./kit";
 
 /**
  * São José do Rio Preto, behind ETEC and the TCC: the Represa Municipal (its postcard) with the
@@ -53,9 +53,10 @@ function cathedral(pen: Pen, x: number, base: number): void {
   pen(x - 9, base - 34, 6, 1, "ink");
 }
 
-function capybara(pen: Pen, x: number, y: number): void {
+/** A capybara on the shore; `isGrazing` lowers its head. */
+function capybara(pen: Pen, x: number, y: number, isGrazing: boolean): void {
   pen(x, y - 2, 4, 2, "capybara");
-  pen(x + 3, y - 3, 2, 2, "capybara");
+  pen(x + 3, y - (isGrazing ? 2 : 3), 2, 2, "capybara");
   pen(x, y, 1, 1, "capybaraDark");
   pen(x + 3, y, 1, 1, "capybaraDark");
 }
@@ -67,14 +68,35 @@ function heron(pen: Pen, x: number, y: number): void {
   pen(x, y, 1, 1, "ink");
 }
 
-/** The musical fountain's jets over the water. */
-function fountain(pen: Pen, x: number, base: number): void {
-  [6, 11, 15, 11, 6].forEach((height, i) => {
+const JETS = [6, 11, 15, 11, 6];
+/** How far each jet drops below its full height, step by step: the fountain's music. */
+const JET_WAVE = [0, 1, 2, 3, 4, 3, 2, 1];
+/** Even at the bottom of the wave, a jet still shows. */
+const MIN_JET = 2;
+
+/** The musical fountain's jets over the water, rising and falling in a wave. */
+function fountain(pen: Pen, x: number, base: number, step: number): void {
+  JETS.forEach((full, i) => {
+    const height = Math.max(MIN_JET, full - 2 * JET_WAVE[(step + i) % JET_WAVE.length] + 2);
     pen(x + i * 3, base - 6 - height, 1, height, "fountain");
     pen(x + i * 3 - 1, base - 6 - height, 3, 1, "white");
   });
   pen(x - 2, base - 7, 18, 1, "fountainSpray");
 }
+
+const SHIRTS = ["red", "churchTrim", "glassYellow", "glassGreen"] as const;
+/** The walkable stretch of the track, and how long a walker takes to go round it. */
+const TRACK = { offset: -4, length: 150, period: 300 };
+
+/** Someone walking the track, legs swapping every other step. */
+function walker(pen: Pen, x: number, base: number, shirt: (typeof SHIRTS)[number], step: number): void {
+  pen(x, base - 5, 1, 1, "paper");
+  pen(x, base - 4, 1, 2, shirt);
+  pen(x + (step % 4 < 2 ? 0 : 1), base - 2, 1, 1, "ink");
+}
+
+const OVERPASS = { at: 120, width: 44 };
+const CAR = { width: 5, colors: ["red", "paper"] as const };
 
 function overpass(pen: Pen, x: number, width: number, base: number): void {
   pen(x, base - 9, width, 2, "road");
@@ -103,11 +125,7 @@ export function drawRioPreto(center: number, base: number): RectOp[] {
     pen(lakeX + 2, base - 7, 156, 1, "lake");
     for (const [dx, w] of [[10, 22], [54, 30], [104, 18], [130, 22]] as const) pen(lakeX + dx, base - 4 - (dx % 2), w, 1, "lakeLight");
     pen(lakeX - 6, base - 1, 172, 1, "track");
-    fountain(pen, lakeX + 60, base);
     for (const dx of [-4, 20, 96, 150, 166]) palm(pen, lakeX + dx, 12 + (((dx % 4) + 4) % 4), base);
-    capybara(pen, lakeX + 30, base - 1);
-    capybara(pen, lakeX + 36, base - 1);
-    capybara(pen, lakeX + 120, base - 1);
     heron(pen, lakeX + 46, base - 6);
     heron(pen, lakeX + 112, base - 6);
     // ipês in bloom, clear of the lake
@@ -115,7 +133,25 @@ export function drawRioPreto(center: number, base: number): RectOp[] {
       const x = c - 160 + k * 24 + Math.floor(jitter(k + 440) * 10);
       if (Math.abs(x - (c - 30)) > 84) ipe(pen, x, 9 + (k % 3) * 2, k, base);
     }
-    overpass(pen, c + 120, 44, base);
+    overpass(pen, c + OVERPASS.at, OVERPASS.width, base);
+  });
+}
+
+
+/** Rio Preto's life: the fountain's wave, people walking the track, capybaras grazing, cars on the overpass. */
+export function rioPretoLife(center: number, base: number, step: number): RectOp[] {
+  const lakeX = center - 110;
+  return drawWith((pen) => {
+    fountain(pen, lakeX + 60, base, step);
+    SHIRTS.forEach((shirt, k) => {
+      const distance = along(step, TRACK.period, TRACK.length, k / SHIRTS.length);
+      walker(pen, lakeX + TRACK.offset + (k % 2 ? TRACK.length - 1 - distance : distance), base, shirt, step);
+    });
+    [30, 36, 120].forEach((dx, k) => capybara(pen, lakeX + dx, base - 1, (step + k * 5) % 20 < 4));
+    CAR.colors.forEach((color, k) => {
+      const x = center + OVERPASS.at + along(step, 150, OVERPASS.width - CAR.width, k / 2);
+      pen(x, base - 11, CAR.width, 2, color);
+    });
   });
 }
 

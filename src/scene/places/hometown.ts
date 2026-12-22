@@ -1,5 +1,5 @@
 import type { RectOp } from "../draw-op";
-import { drawWith, house, jitter, type Pen } from "./kit";
+import { drawWith, house, jitter, pingpong, type Pen } from "./kit";
 
 /**
  * The hometown on the banner's horizon (spec §3.1): low houses with terracotta roofs, the church,
@@ -7,6 +7,11 @@ import { drawWith, house, jitter, type Pen } from "./kit";
  * Laid out on a 480-column view and centered on `center`.
  */
 const LAYOUT_CENTER = 240;
+const FIELD_X = 332;
+
+/** The soccer field, relative to the hometown's center: the kids play inside it. */
+export const HOMETOWN_FIELD = { from: FIELD_X - LAYOUT_CENTER, to: FIELD_X + 40 - LAYOUT_CENTER };
+const TEAMS = ["red", "churchTrim"] as const;
 
 function smallTree(pen: Pen, x: number, size: number, base: number): void {
   pen(x + Math.floor(size / 2), base - 2, 1, 2, "roofDark");
@@ -70,10 +75,23 @@ export function drawHometown(center: number, base: number): RectOp[] {
     houses(209, 262);
     church(pen, 263 + offset, base);
     houses(284, 330);
-    soccerField(pen, 332 + offset, base);
+    soccerField(pen, FIELD_X + offset, base);
     houses(375, 420);
   });
 }
 
 /** The hometown's extent around its center: the composition sits right of center, as on the banner sketch. */
 export const HOMETOWN_SPAN = { from: 196 - 2 - LAYOUT_CENTER, to: 420 + 2 - LAYOUT_CENTER };
+
+/** Four kids running up and down the pitch, two per team, and a bouncing ball. */
+export function hometownLife(center: number, base: number, step: number): RectOp[] {
+  const field = center + HOMETOWN_FIELD.from;
+  return drawWith((pen) => {
+    for (let k = 0; k < 4; k++) {
+      const x = field + 5 + pingpong(step + k * 11, 30);
+      pen(x, base - 4, 1, 1, "paper");
+      pen(x, base - 3, 1, 2, TEAMS[k % 2]);
+    }
+    pen(field + 6 + pingpong(step + 15, 30), base - 2 - (step % 4 < 2 ? 1 : 0), 1, 1, "white");
+  });
+}

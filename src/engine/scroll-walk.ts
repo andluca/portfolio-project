@@ -3,6 +3,7 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { snapScroll, stepStop, stopScroll, walkLayout } from "@/domain/walk";
 import type { WalkStore } from "./walk-store";
+import { sceneNow } from "./scene-clock";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -27,7 +28,7 @@ export type ScrollWalk = {
   destroy: () => void;
 };
 
-const now = () => performance.now();
+const now = sceneNow;
 
 /**
  * Reports the track's scroll to the store and snaps a released scroll to the nearest stop. Scroll

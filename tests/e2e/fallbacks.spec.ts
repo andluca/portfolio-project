@@ -3,6 +3,7 @@ import { profile } from "../../src/content/profile";
 import { ui } from "../../src/content/ui";
 import { stopView } from "../../src/domain/stop-view";
 import { walkStops } from "../../src/domain/stops";
+import { holdStill, installClock } from "./clock";
 
 // Issue 009. Spec §3.5 (fallbacks) and the phase 8 gate: reduced motion, 390px and no JS, and
 // every stop reachable by keyboard with visible focus.
@@ -88,12 +89,15 @@ test.describe("on a phone (390px)", () => {
     test.use({ deviceScaleFactor: 2 });
 
     test("the path's first stop matches its snapshot", async ({ page }) => {
-      await page.clock.install({ time: 0 });
+      // The same phone layout with the art held still: a canvas that starts off screen is paused until
+      // its observer sees it, and Firefox and WebKit may report that late while the clock is frozen.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await installClock(page);
       await page.goto("/");
       await pathStops(page).first().evaluate((item) => item.scrollIntoView({ behavior: "instant" }));
       await canvasesPainted(page);
       await page.evaluate(() => document.fonts.ready);
-      await page.clock.pauseAt(60_000);
+      await holdStill(page);
 
       await expect(page).toHaveScreenshot("path-first-stop-2x.png", { scale: "device" });
     });

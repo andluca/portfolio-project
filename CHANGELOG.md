@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - André's name on the banner is now a pixel-art logo after his own block-letter drawing: green letters with red-orange depth. The name is still text for screen readers and search.
 - The world is daytime and bright: blue sky, a big yellow sun, green hills with orange groves, and red soil under the grass. The banner opens on André's hometown, small on the horizon.
 - The horizon travels with the career: São José do Rio Preto (the Represa, the Swift chimney, ipês) behind ETEC and the new TCC stop, Campinas and its landmarks (Taquaral's caravel, the cathedral, Estação Cultura and the Maria Fumaça, the stadiums, the Castelo tower) behind every job, and at the end a highway with São Paulo far away. A road of fields lies between the cities.
+- The cities are alive: kids play on the hometown pitch, people walk around Rio Preto's lake while its fountain dances, the Maria Fumaça puffs along in Campinas, a plane crosses the sky and cars run on the highway. It all loops like a GIF, holds still for visitors who prefer reduced motion, and pauses when off screen.
 
 ## [0.1.0] - 2026-12-21
 

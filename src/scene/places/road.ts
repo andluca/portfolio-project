@@ -1,5 +1,5 @@
 import type { PaletteColor, RectOp } from "../draw-op";
-import { drawWith, jitter } from "./kit";
+import { along, drawWith } from "./kit";
 
 /** Fields with a highway past the last city: lanes, overpasses, green signs and a few cars. */
 const CARS: readonly PaletteColor[] = ["red", "paper", "churchTrim", "sun"];
@@ -10,14 +10,6 @@ export function drawHighway(from: number, to: number, base: number): RectOp[] {
     pen(from, y, to - from, 3, "road");
     pen(from, y - 1, to - from, 1, "roadDark");
     for (let x = from; x < to; x += 8) pen(x, y + 1, 4, 1, "white");
-    for (let k = 0; k < 8; k++) {
-      const x = from + 20 + k * ((to - from - 40) / 8) + Math.floor(jitter(k + 500) * 12);
-      const color = CARS[k % CARS.length];
-      pen(x, y - 3, 7, 3, color);
-      pen(x + 5, y - 4, 2, 1, color);
-      pen(x + 1, y, 1, 1, "ink");
-      pen(x + 5, y, 1, 1, "ink");
-    }
     for (const x of [from + 60, to - 90]) {
       pen(x, y - 12, 50, 2, "road");
       pen(x, y - 10, 50, 1, "roadDark");
@@ -30,6 +22,29 @@ export function drawHighway(from: number, to: number, base: number): RectOp[] {
       pen(x - 2, y - 20, 13, 6, "signGreen");
       pen(x, y - 18, 9, 1, "white");
       pen(x, y - 16, 6, 1, "white");
+    }
+  });
+}
+
+const CAR_COUNT = 8;
+const CAR_WIDTH = 7;
+/** Cars keep this far from the highway's ends, and go its length once a minute. */
+const CAR_MARGIN = 20;
+const CAR_PERIOD = 600;
+
+/** Cars on the highway, half heading toward São Paulo and half coming back. */
+export function highwayLife(from: number, to: number, base: number, step: number): RectOp[] {
+  const y = base - 3;
+  const run = to - from - 2 * CAR_MARGIN - CAR_WIDTH;
+  return drawWith((pen) => {
+    for (let k = 0; k < CAR_COUNT; k++) {
+      const distance = along(step, CAR_PERIOD, run, k / CAR_COUNT);
+      const x = from + CAR_MARGIN + (k % 2 ? run - distance : distance);
+      const color = CARS[k % CARS.length];
+      pen(x, y - 3, CAR_WIDTH, 3, color);
+      pen(x + 5, y - 4, 2, 1, color);
+      pen(x + 1, y, 1, 1, "ink");
+      pen(x + 5, y, 1, 1, "ink");
     }
   });
 }

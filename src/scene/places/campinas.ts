@@ -1,5 +1,5 @@
 import type { RectOp } from "../draw-op";
-import { bigTree, drawWith, jitter, lake, palm, roofBand, tower, treeClump, type Pen } from "./kit";
+import { bigTree, drawWith, jitter, lake, palm, pingpong, roofBand, tower, treeClump, type Pen } from "./kit";
 
 /**
  * Campinas, behind every experience from Unicamp on: a dense, green skyline with its landmarks in
@@ -10,8 +10,9 @@ import { bigTree, drawWith, jitter, lake, palm, roofBand, tower, treeClump, type
  * it down so it sits further away.
  */
 
-function caravel(pen: Pen, x: number, base: number): void {
-  const y = base - 4;
+/** Cabral's caravel on the Taquaral lake; `bob` lifts it a pixel on the water. */
+function caravel(pen: Pen, x: number, base: number, bob: number): void {
+  const y = base - 4 - bob;
   pen(x, y - 3, 26, 3, "wood");
   pen(x + 2, y, 22, 1, "wood");
   pen(x - 2, y - 5, 5, 2, "wood");
@@ -80,17 +81,27 @@ function station(pen: Pen, x: number, base: number): void {
   for (let r = 0; r < 4; r++) pen(x + 26 + r, base - 43 + r, 12 - r * 2, 1, "brickDark");
 }
 
-/** The Maria Fumaça, on its rails in front of the station. */
-function steamTrain(pen: Pen, x: number, base: number): void {
+function rails(pen: Pen, x: number, base: number): void {
   pen(x - 30, base - 1, 130, 1, "roadDark");
+}
+
+/** How far the train runs either way along its rails. */
+const TRAIN_RUN = 15;
+const SMOKE_PUFFS = 3;
+const SMOKE_RISE = 12;
+
+/** The Maria Fumaça in front of the station, with puffs of smoke rising from its stack. */
+function steamTrain(pen: Pen, x: number, base: number, step: number): void {
+  for (let k = 0; k < SMOKE_PUFFS; k++) {
+    const age = (step + k * 4) % SMOKE_RISE;
+    const size = 2 + Math.floor(age / 4);
+    pen(x + 2 - Math.floor(age / 2), base - 15 - age, size, size - 1, age < 4 ? "lightGray" : age < 8 ? "offWhite" : "white");
+  }
   pen(x, base - 8, 16, 6, "locomotive");
   pen(x + 2, base - 11, 3, 3, "locomotive");
   pen(x + 1, base - 13, 5, 2, "locomotive");
   pen(x + 12, base - 12, 8, 10, "locomotiveRed");
   pen(x + 13, base - 11, 3, 3, "sun");
-  pen(x - 1, base - 15, 3, 2, "lightGray");
-  pen(x - 5, base - 18, 5, 3, "offWhite");
-  pen(x - 10, base - 20, 4, 2, "white");
   for (const cx of [22, 44]) {
     pen(x + cx, base - 10, 20, 8, "coach");
     pen(x + cx, base - 11, 20, 1, "wood");
@@ -145,9 +156,16 @@ export function drawPlane(x: number, y: number): RectOp[] {
   });
 }
 
+/** Where Campinas' pieces sit, as shares of its stretch. */
+const SPOTS = { taquaral: 0.13, station: 0.455, train: 0.46 };
+
+function spotsOf(from: number, to: number) {
+  return (share: number) => from + Math.round((to - from) * share);
+}
+
 export function drawCampinas(from: number, to: number, base: number): RectOp[] {
   const span = to - from;
-  const at = (share: number) => from + Math.round(span * share);
+  const at = spotsOf(from, to);
   return drawWith((pen) => {
     // the back row: hazy towers along the whole city, taller toward the center
     for (let x = from + 30, k = 0; x < to - 20; k++) {
@@ -166,9 +184,8 @@ export function drawCampinas(from: number, to: number, base: number): RectOp[] {
     }
     for (let k = 0; k < 7; k++) bigTree(pen, at(0) + k * 13 + 4, 14 + (k % 3) * 3, 9, base);
     // Taquaral: the lake, the caravel, the planetarium, palms
-    const taquaral = at(0.13);
+    const taquaral = at(SPOTS.taquaral);
     lake(pen, taquaral, 120, base);
-    caravel(pen, taquaral + 44, base);
     planetarium(pen, taquaral + 96, base);
     for (const dx of [-8, -2, 126, 132]) palm(pen, taquaral + dx, 14 + (dx % 3), base);
     // downtown: dense front towers, the city hall, the cathedral, the station and the steam train
@@ -179,8 +196,8 @@ export function drawCampinas(from: number, to: number, base: number): RectOp[] {
     }
     palacio(pen, at(0.355), base);
     cathedral(pen, at(0.405), base);
-    station(pen, at(0.455), base);
-    steamTrain(pen, at(0.46), base);
+    station(pen, at(SPOTS.station), base);
+    rails(pen, at(SPOTS.train), base);
     // Bosque dos Jequitibás: tall old trees
     for (let k = 0; k < 6; k++) bigTree(pen, at(0.535) + k * 9, 24 + (k % 3) * 5, 11, base);
     // the derby: Guarani's green and white, Ponte Preta's black and white
@@ -202,5 +219,14 @@ export function drawCampinas(from: number, to: number, base: number): RectOp[] {
     sheds(pen, at(0.95), Math.round(span * 0.05), base);
     // trees everywhere in front, like the photos
     for (let x = from, k = 0; x < to; x += 9, k++) if (jitter(k + 690) < 0.35) treeClump(pen, x, 5, base);
+  });
+}
+
+/** Campinas' life: the Maria Fumaça running back and forth puffing smoke, and the caravel bobbing. */
+export function campinasLife(from: number, to: number, base: number, step: number): RectOp[] {
+  const at = spotsOf(from, to);
+  return drawWith((pen) => {
+    caravel(pen, at(SPOTS.taquaral) + 44, base, step % 12 < 6 ? 0 : 1);
+    steamTrain(pen, at(SPOTS.train) - TRAIN_RUN + pingpong(step, 2 * TRAIN_RUN), base, step);
   });
 }

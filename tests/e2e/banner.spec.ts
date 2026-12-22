@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { profile } from "../../src/content/profile";
 import { ui } from "../../src/content/ui";
+import { holdStill, installClock } from "./clock";
 
 // Issue 005. Spec §3.1 (banner), §2.2 (PT hint), §3.5 (contact).
 
@@ -123,7 +124,9 @@ for (const screen of screens) {
     test.use({ viewport: screen.viewport, deviceScaleFactor: screen.deviceScaleFactor, locale: "en-US" });
 
     test("matches its snapshot", async ({ page }) => {
+      await installClock(page);
       await openBanner(page, "/");
+      await holdStill(page);
 
       await expect(page).toHaveScreenshot(`banner-${screen.name}.png`, { scale: "device" });
     });

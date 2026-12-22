@@ -97,3 +97,27 @@ export function lake(pen: Pen, x: number, width: number, base: number): void {
   pen(x + 1, base - 5, width - 2, 1, "lake");
   for (let k = 4; k < width - 8; k += 13) pen(x + k, base - 2 - (k % 2), 6, 1, "lakeLight");
 }
+
+/**
+ * Life on the horizon (issue 010): pre-scripted loops, like a GIF. The scene moves on once per
+ * step, so things move in visible steps, and every loop repeats within a minute.
+ */
+export const LIFE_STEP_MS = 100;
+export const LIFE_LOOP_STEPS = 600;
+
+export function lifeStep(time: number): number {
+  return Math.floor(time / LIFE_STEP_MS);
+}
+
+/** Up to `span` and back down, one per step: a back-and-forth that repeats every 2 × span steps. */
+export function pingpong(step: number, span: number): number {
+  return span - Math.abs((step % (2 * span)) - span);
+}
+
+/**
+ * How far along a stretch of `length` something is, going round it once every `period` steps,
+ * starting `phase` (0–1) of the way in. Whole pixels, so it moves in steps.
+ */
+export function along(step: number, period: number, length: number, phase = 0): number {
+  return Math.floor((((step % period) / period + phase) % 1) * length);
+}

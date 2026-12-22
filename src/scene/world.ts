@@ -1,6 +1,7 @@
 import { drawWalker, walkStep } from "./avatar";
 import { backdropLayer, farHillsLayer } from "./backdrop";
 import { drawBannerProps } from "./banner-props";
+import { lifeStep } from "./places/kit";
 import { buildingsLayer, type Building } from "./buildings";
 import { drawClouds } from "./clouds";
 import type { DrawOp, Scene } from "./draw-op";
@@ -31,7 +32,7 @@ export type World = {
   draw: (grid: Grid, time: number, view: WorldView) => DrawOp[];
   /**
    * A canvas scene, seen from whatever view `getView` returns for the grid and frame time. Between
-   * changes (the grid, the camera, the walker or a walk step) it hands back the
+   * changes (the grid, the camera, the walker, a walk step or a life step) it hands back the
    * same ops without allocating, so the canvas skips repainting: an idle scene costs nothing.
    */
   scene: (getView: (grid: Grid, time: number) => WorldView) => Scene;
@@ -59,10 +60,12 @@ export function createWorld(buildings: readonly Building[]): World {
   function scene(getView: (grid: Grid, time: number) => WorldView): Scene {
     let ops: DrawOp[] = [];
     // What the last drawn frame showed; NaN never equals anything, so the first frame draws.
-    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", step: NaN };
+    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", step: NaN, life: NaN };
     return (grid, time) => {
       const { camera, walker } = getView(grid, time);
       const step = walkStep(walker, time);
+      // The cities are alive (issue 010): the scene moves on once per life step.
+      const life = lifeStep(time);
       const isSame =
         grid.artWidth === last.artWidth &&
         grid.artHeight === last.artHeight &&
@@ -71,7 +74,8 @@ export function createWorld(buildings: readonly Building[]): World {
         (walker?.x ?? NO_WALKER) === last.walkerX &&
         (walker?.mode ?? "") === last.mode &&
         (walker?.facing ?? "") === last.facing &&
-        step === last.step;
+        step === last.step &&
+        life === last.life;
       if (isSame) return ops;
       Object.assign(last, {
         artWidth: grid.artWidth,
@@ -82,6 +86,7 @@ export function createWorld(buildings: readonly Building[]): World {
         mode: walker?.mode ?? "",
         facing: walker?.facing ?? "",
         step,
+        life,
       });
       ops = draw(grid, time, { camera, walker });
       return ops;

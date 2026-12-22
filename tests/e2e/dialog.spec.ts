@@ -4,6 +4,7 @@ import { ui } from "../../src/content/ui";
 import { stopView } from "../../src/domain/stop-view";
 import { walkStops } from "../../src/domain/stops";
 import { stopScroll, walkLayout } from "../../src/domain/walk";
+import { holdStill, installClock } from "./clock";
 
 // Issue 008. Spec §3.2 (dialog, HUD, HTML parity) and §3.3 (the Next stop).
 
@@ -127,11 +128,13 @@ for (const deviceScaleFactor of [1, 2]) {
 
     for (const [stop, entry] of walkStops.entries()) {
       test(`${entry.id} matches its snapshot`, async ({ page }) => {
+        await installClock(page);
         await goTo(page, stop);
         // The stage starts idle too, so first see the walk arrive, then settle.
         await expect(stage(page)).toHaveAttribute("data-state", "arrived");
         await expect(stage(page)).toHaveAttribute("data-state", "idle", { timeout: 10_000 });
         await page.evaluate(() => document.fonts.ready);
+        await holdStill(page);
 
         await expect(page).toHaveScreenshot(`stop-${entry.id}-${deviceScaleFactor}x.png`, { scale: "device" });
       });

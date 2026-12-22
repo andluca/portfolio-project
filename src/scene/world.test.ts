@@ -5,6 +5,7 @@ import { palette } from "@/styles/tokens";
 import { drawWalker, WALK_STEP_MS } from "./avatar";
 import { drawBannerProps } from "./banner-props";
 import { buildingsFrom } from "./buildings";
+import { LIFE_STEP_MS } from "./places/kit";
 import { layerFrame, type Grid, type Walker, type WorldView } from "./layer";
 import { paintGrid } from "./testing";
 import { walkLineLayer } from "./walk-line";
@@ -182,10 +183,19 @@ describe("worldScene", () => {
     expect(scene(layout, 0)).toEqual(drawWorld(layout, 0, walkView(layout, walker)));
   });
 
-  it("hands back the same ops while nothing visible changes, so the canvas can skip the frame", () => {
+  it("hands back the same ops within a life step, so the canvas can skip the frame", () => {
     const scene = worldScene(() => BANNER_VIEW);
 
-    expect(scene(layout, 16)).toBe(scene(layout, 5000));
+    expect(scene(layout, LIFE_STEP_MS + 16)).toBe(scene(layout, 2 * LIFE_STEP_MS - 1));
+  });
+
+  // Issue 010: the cities are alive, so the scene moves on once per life step even when the camera is still.
+  it("moves the life on every step: kids, walkers, the train, the cars", () => {
+    const banner = worldScene(() => BANNER_VIEW);
+    const walk = worldScene((grid) => walkView(grid, { x: FIRST_STOP_X, mode: "idle", facing: "right" }));
+
+    expect(banner(layout, 5 * LIFE_STEP_MS)).not.toEqual(drawWorld(layout, 0, BANNER_VIEW));
+    expect(walk(layout, 5 * LIFE_STEP_MS)).not.toEqual(walk(layout, 0));
   });
 
   it("redraws when the grid or the camera changes", () => {
@@ -214,17 +224,22 @@ describe("worldScene", () => {
     expect(scene(layout, 0)).not.toBe(turned);
   });
 
-  it("holds an idle walk still over time", () => {
+  it("holds an idle walk still within a life step", () => {
     const idle = worldScene((grid) => walkView(grid, { x: FIRST_STOP_X + 2 * STOP_SPACING, mode: "idle", facing: "right" }));
 
-    expect(idle(layout, 0)).toBe(idle(layout, 5000));
+    expect(idle(layout, 0)).toBe(idle(layout, LIFE_STEP_MS - 1));
   });
 
   it("steps the walk cycle while walking, and holds still while idle", () => {
     const walking = worldScene((grid) => walkView(grid, { x: FIRST_STOP_X, mode: "walking", facing: "right" }));
     const idle = worldScene((grid) => walkView(grid, { x: FIRST_STOP_X, mode: "idle", facing: "right" }));
 
-    expect(walking(layout, WALK_STEP_MS)).not.toBe(walking(layout, 2 * WALK_STEP_MS));
-    expect(idle(layout, WALK_STEP_MS)).toBe(idle(layout, 2 * WALK_STEP_MS));
+    // Two moments in the same life step but either side of a walk step.
+    const before = WALK_STEP_MS - 1;
+    const after = WALK_STEP_MS + 1;
+    expect(Math.floor(before / LIFE_STEP_MS)).toBe(Math.floor(after / LIFE_STEP_MS));
+
+    expect(walking(layout, before)).not.toBe(walking(layout, after));
+    expect(idle(layout, before)).toBe(idle(layout, after));
   });
 });

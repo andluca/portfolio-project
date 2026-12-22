@@ -80,3 +80,38 @@ export function documentVisibility(
     },
   };
 }
+
+/** Hidden while any part is: the tab in the background, or the canvas scrolled out of view. */
+export function eitherHidden(...parts: Visibility[]): Visibility {
+  return {
+    isHidden: () => parts.some((part) => part.isHidden()),
+    subscribe(listener) {
+      const unsubscribes = parts.map((part) => part.subscribe(listener));
+      return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+    },
+  };
+}
+
+/** The part of window that watches elements scroll in and out of view. */
+export type ObserverWindow = { IntersectionObserver: typeof IntersectionObserver };
+
+/**
+ * Whether an element is on screen, as an IntersectionObserver sees it. Counts as visible until the
+ * observer says otherwise, and tells its listener only when that changes.
+ */
+export function onScreenVisibility(element: Element, win: ObserverWindow): Visibility {
+  let isOnScreen = true;
+  return {
+    isHidden: () => !isOnScreen,
+    subscribe(listener) {
+      const observer = new win.IntersectionObserver((entries) => {
+        const latest = entries.at(-1);
+        if (!latest || latest.isIntersecting === isOnScreen) return;
+        isOnScreen = latest.isIntersecting;
+        listener();
+      });
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+  };
+}
