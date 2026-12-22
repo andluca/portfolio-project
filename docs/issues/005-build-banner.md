@@ -88,3 +88,13 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 The acceptance gate above passes, plus:
 - the PT hint e2e flows pass;
 - the header Contact reaches the footer email with JS off.
+
+## Refactor findings
+- **Step 1, `spriteOps`:** a pure function in `scene/`. Runs of one color merge into one rect, so a sprite row costs a few fills, not one per pixel. An unknown character throws, so a typo in a grid can't silently drop pixels. `facing` came in now and not in 006, because the cost is one line and the walk needs it next. No structural change.
+- **Step 2, `drawWorld`:**
+  - layers are data (`{ name, factor, draw }`), so `drawWorld` is one `flatMap` and 006 adds buildings and the avatar without touching it;
+  - `layerFrame` lives in `scene/layer.ts`, so `world.ts` and the layer files don't import each other. The test-only re-export from `world.ts` was dropped;
+  - **removed:** the painter's camera (004). Each layer now snaps its own parallax offset, so the painter only scales whole art pixels, and its camera and rounding tests went with it. One camera in two places would have let them drift apart;
+  - a deterministic `hash` (`scene/noise.ts`) scatters stars, windows and fireflies, so the same world position and time always draw the same pixels, which the snapshots need;
+  - `drawGround` sits in `scene/ground.ts` (not in the plan's file list), so 006 has one place to add what stands on the ground line;
+  - tests: the parallax test moves the camera by 45, because with 60 every layer offset came out whole and a missing snap went unnoticed. Mutation check: no snapping, the ridge in screen space instead of world space, unstepped fireflies, fireflies that never blink, the banner at walk height and layers out of order each fail at least one test.

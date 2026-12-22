@@ -34,23 +34,4 @@ describe("paint", () => {
 
     expect(context.fills.map((fill) => fill.color)).toEqual([palette.skyHigh, palette.ink]);
   });
-
-  describe("with a camera", () => {
-    it("shifts every op by the camera position", () => {
-      const context = fakeContext();
-
-      paint(context, [rect(12, 3, 1, 1, "ink")], { scale: 4, camera: { x: 10, y: 2 } });
-
-      expect(context.fills[0]).toMatchObject({ x: 8, y: 4 });
-    });
-
-    it("rounds a fractional camera to whole art pixels before scaling", () => {
-      // x: 10.6 → 11, so 12 − 11 = 1 art pixel → 4 device pixels; y: −0.4 → 0.
-      const context = fakeContext();
-
-      paint(context, [rect(12, 3, 1, 1, "ink")], { scale: 4, camera: { x: 10.6, y: -0.4 } });
-
-      expect(context.fills[0]).toMatchObject({ x: 4, y: 12 });
-    });
-  });
 });
