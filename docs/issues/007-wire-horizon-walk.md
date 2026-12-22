@@ -12,6 +12,9 @@ docs/specs/spec-portfolio-v1.md — §3.1 (transition), §3.2 (desktop scroll, o
 ## Mode
 autonomous
 
+## Notes
+- The React↔engine external store (spec §2.3, `useSyncExternalStore`) is built here, with the walk state as its first content. 004 had no state to share, so it didn't build one.
+
 ## Acceptance
 From the phase 7 gate:
 - The banner → horizon camera transition runs both ways without a jump.

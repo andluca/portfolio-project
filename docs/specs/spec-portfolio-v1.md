@@ -1,6 +1,6 @@
 # Spec: Portfolio v1 — Pixel Horizon
 
-Status: approved · Last updated: 2026-11-17
+Status: approved · Last updated: 2026-12-21
 
 ## Summary
 
@@ -57,6 +57,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 | `/pt/quick` | Quick view (PT) |
 
 - Route files are thin and render shared components with a `locale` prop.
+- `/engine-test` is an internal page for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
 - No middleware and no i18n library: two locales and static pages don't need one.
 - Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
 - A language toggle links to the same page in the other locale.
@@ -80,20 +81,15 @@ Dependencies point in one direction only: **content → domain → scene → eng
 ### 2.4 Rendering
 
 The full rules are in the `pixel-craft` skill. The decisions:
-- Internal height of 270 art pixels and integer scale, computed in device pixels.
+- Internal height of 270 art pixels and integer scale, computed in device pixels from the canvas container's size (the viewport without scrollbars).
+- Tall viewports extend the art upward, so there's more sky and the ground stays on the bottom edge, up to 337 rows. Past that cap, the space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top. Scenes draw for any height from 270 to 337 rows, anchored to the bottom.
 - Width extends to fill the viewport instead of letterboxing.
 - Smoothing off, stepped motion, palette tokens shared by CSS and canvas in `src/styles/tokens.ts`.
 - Canvas is `aria-hidden`; all meaning lives in the HTML.
 
-### 2.5 Pair mode
+### 2.5 Engine authorship
 
-Phases marked **(pair)** are built with André as the driver. For each plan step:
-1. Claude writes the failing test and explains the design reasoning behind it.
-2. André writes the implementation.
-3. Both go through the refactor findings together.
-4. Claude reviews the step before the next one starts.
-
-Claude doesn't write implementation code in these phases unless André asks for it on a specific step. `/build` stops at pair issues instead of running them.
+The engine phases (4 and 6) were first planned in pair mode, with André writing the implementation. On 2026-12-21 André dropped pair mode. Claude now builds every phase test-first, the engine included, and André reviews each issue's pull request before it merges. Phase 9 (design pass) stays hands-on.
 
 ### 2.6 Testing
 - **Domain and scene:** unit tests on inputs and outputs, with no mocks.
@@ -237,10 +233,10 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 1 | Bootstrap | Next.js + TS + Tailwind + ESLint, Vitest, Playwright (3 browsers), fonts, tokens file, the four thin routes, GitHub Actions CI, Vercel. Add a Claude Code `Stop` hook that runs typecheck and tests. | pending | — |
 | 2 | Content model | Zod schemas, `stops.ts`, `profile.ts`, UI strings in EN + PT, parity and allowlist tests. | pending | 1 |
 | 3 | Quick view | Full `/quick` and `/pt/quick` pages, resume links, contact, with draft copy. First release, v0.1.0, on the unadvertised Vercel URL. | pending | 2 |
-| 4 | Pixel engine **(pair)** | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, the React↔engine store, a test scene. | pending | 1 |
+| 4 | Pixel engine | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, a test scene. | pending | 1 |
 | 5 | Banner | Maximal banner (placeholder art) as the opening camera position of the shared world, header with toggle, Quick view link and contact. | pending | 2, 4 |
-| 6 | Horizon scene **(pair)** | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
-| 7 | Walk interaction | Banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
+| 6 | Horizon scene | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
+| 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
 | 8 | Fallbacks | Reduced motion, vertical mobile path, no-JS checks, focus and keyboard pass. | pending | 7 |
 | 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Not run by /build. | pending | 3, 5, 8 |
 | 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9 |
@@ -251,7 +247,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 
 | Decision | Choice | Rejected alternative | Reason |
 |---|---|---|---|
-| Scene renderer | Custom Canvas 2D engine (~300 lines), built in pair mode with André driving (confirmed) | PixiJS, Phaser | About a dozen buildings and a few sprites don't need WebGL. Small bundle. Full control of integer scaling. |
+| Scene renderer | Custom Canvas 2D engine (~300 lines) (confirmed) | PixiJS, Phaser | About a dozen buildings and a few sprites don't need WebGL. Small bundle. Full control of integer scaling. |
 | Where text lives | HTML over the canvas | Text drawn on the canvas | Accessibility, translation, SEO and crisp fonts at any zoom. Canvas-only sites are the main criticism of the genre. |
 | Scene structure | Pure scene functions → `DrawOp[]`, executed by a thin painter | Drawing straight to the context from scene code | Scene logic is testable without mocking canvas. The painter is the only part that touches the browser. |
 | Internal resolution | 270 art pixels high (confirmed by André) | 360 high | Exactly 4× on 1080p and 8× on 4K. Chunkier pixels suit the look and mean less art per building. |
@@ -271,9 +267,8 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Git workflow | One branch + PR per issue, with CI and a Vercel preview | Commit straight to main; one PR per phase | Main is production. A preview link lets André review visual work on a real URL before it goes live. Small PRs keep reviews to one sitting. |
 | Stop ordering | Strict chronology by start date, personal and professional mixed; professional stops emphasized in design | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
 | Building variety | Buildings chosen by kind + emphasis | A hand-drawn unique building per stop | New stops cost no scene code. Unique art can still override a stop later, hands-on. |
-| Engine authorship | Engine phases (4, 6) are built in pair mode, with André co-writing | Claude builds the engine autonomously | André wants to own the engine. It's the most personal and technical piece of the site. |
+| Engine authorship | Claude builds the engine phases (4, 6) test-first, and André reviews each PR (changed 2026-12-21) | Pair mode, with André writing the implementation (the first plan) | André can no longer drive pairing sessions. Reviewing every PR keeps him in control of what goes into the engine. |
 | Build order | Whole structure first with placeholders (phases 1–8), then a hands-on design pass (9), then launch (10) | Designing each part as it's built | André wants the mechanics running end to end before spending effort on looks and wording. Design decisions are better made on a working site than on isolated parts. |
-| Pairing split | André drives (writes the implementation), Claude navigates (tests, design reasoning, review) | Ping-pong; Claude drafts and André reshapes | Authoring every line gives the deepest ownership of the engine. Writing tests first keeps the TDD discipline. |
 | Banner variant | Maximal | Minimal | A strong first impression, and its landscape continues straight into the horizon walk. |
 | Banner → horizon | One world: the camera drops from the banner onto the walk's ground line | Two separate sections with normal scroll | Makes the site feel like one place instead of a page with a widget. The banner becomes the first frame of the walk. |
 | Building interaction | Click walks there; Enter/↑ expands the dialog (details + tags) | Walk only; no interaction | Gives depth on demand without leaving the walk. The expanded dialog is the slot for v2 case-study links. |

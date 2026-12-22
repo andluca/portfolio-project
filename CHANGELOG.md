@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Pixel-art rendering for the upcoming banner and horizon: every art pixel lands on whole screen pixels at any window size, display density and browser zoom, so the art stays sharp. It pauses in background tabs.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

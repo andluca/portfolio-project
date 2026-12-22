@@ -6,7 +6,8 @@ description: Pixel-perfect rendering and pixel-art rules for this site's canvas 
 The look depends on every art pixel landing on a whole number of device pixels. One blurred or uneven pixel reads as broken, so these rules hold everywhere art is drawn.
 
 # Resolution and scaling
-- Internal height is 270 art pixels. Scale = the largest whole number such that 270 × scale fits the viewport height in **device** pixels (CSS px × devicePixelRatio). 270 is 4× on 1080p and 8× on 4K.
+- Internal height is 270 art pixels. Scale = the largest whole number such that 270 × scale fits the viewport height in **device** pixels (CSS px × devicePixelRatio). 270 is 4× on 1080p and 8× on 4K. The viewport is the canvas container, so a scrollbar isn't counted.
+- Leftover height becomes more sky: the art grows upward to at most 337 rows, and the ground stays on the bottom edge. Past the cap, the space above the canvas shows the sky color. Draw every scene for any height from 270 to 337 rows, anchored to the bottom row.
 - Width isn't fixed: render as many art pixels wide as the viewport allows (`floor(deviceWidth / scale)`), so wide or odd screens show more horizon instead of black bars. Center any leftover device pixels.
 - Backing store = art size × scale; CSS size = backing size / devicePixelRatio. Recompute on resize and when devicePixelRatio changes (browser zoom).
 - Never scale art with non-integer CSS transforms.

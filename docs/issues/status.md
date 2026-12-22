@@ -1,14 +1,14 @@
 # Status — Portfolio v1 (Pixel Horizon)
 
-Last updated: 2026-11-17
+Last updated: 2026-12-21
 
 ## Issues
 - [x] 001-bootstrap-project.md — completed
 - [x] 002-model-content.md — completed
-- [ ] 003-build-quick-view.md — in_progress (waiting on merge + v0.1.0 release)
-- [ ] 004-build-pixel-engine.md — pending (pair)
+- [x] 003-build-quick-view.md — completed
+- [x] 004-build-pixel-engine.md — completed (PR #6, awaiting André's review)
 - [ ] 005-build-banner.md — pending
-- [ ] 006-build-horizon-scene.md — pending (pair)
+- [ ] 006-build-horizon-scene.md — pending
 - [ ] 007-wire-horizon-walk.md — pending
 - [ ] 008-build-stop-dialog.md — pending
 - [ ] 009-add-fallbacks.md — pending
@@ -16,7 +16,7 @@ Last updated: 2026-11-17
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 2 · In progress: 1 · Pending: 8 · Failed: 0
+Total: 11 · Completed: 4 · In progress: 0 · Pending: 7 · Failed: 0
 
 ## Dependency graph
 ```
@@ -24,8 +24,8 @@ Total: 11 · Completed: 2 · In progress: 1 · Pending: 8 · Failed: 0
 ├── 002 content
 │   ├── 003 quick view (v0.1.0) ─────────────┐
 │   ├── 005 banner ◄── also 004              │
-│   └── 006 horizon scene (pair) ◄── also 004│
-└── 004 pixel engine (pair)                  │
+│   └── 006 horizon scene ◄── also 004       │
+└── 004 pixel engine                         │
                                              │
 005 + 006 ── 007 walk ── 008 dialog/HUD ── 009 fallbacks
                                              │
@@ -41,11 +41,17 @@ Total: 11 · Completed: 2 · In progress: 1 · Pending: 8 · Failed: 0
 - 2026-11-17 — 002 completed. Tests: 45 unit (schema, monthIndex, profile, stat refs, chronological, formatWhen, walkStops, parity, free-text allowlist scan); e2e 24 unchanged. Shipped: Zod schemas, 11 stops, profile, all UI strings in EN + PT. Refactor: walk order moved to domain (`walkStops`), `monthIndex` replaced string date comparison, build-time `satisfies` + `assertStatRefs`. Review: lockfile regenerated on Node 24 (mise pin), vendor names removed from Advolve, Next stop rewritten as an invitation. Deferred to André: see Notes.
 - 2026-11-17 — 003 planned: 4 test files + Lighthouse script, 7 steps. v0.1.0 release waits on André merging PRs #1–#3.
 - 2026-11-17 — 003 implemented. Tests: 66 unit (+ quick domain, EmailCopy, QuickView per locale, ActionLink), 45 e2e (+ 1440/390, no-JS, copy). Lighthouse mobile: 100 in all four categories on both pages. Refactor: shared LocaleToggle, quiet clipboard failure with a status region, integer-scale strip. Not completed yet: the "Released as v0.1.0" gate needs PRs #1–#4 merged to main, then /release.
+- 2026-11-18 — 004 planned (pair): 7 test files, 8 steps. Vertical leftover: the art extends upward, capped at 337 rows, and the ground stays at the bottom.
+- 2026-12-21 — 003 merged (PRs #1–#4 on main since 2026-11-17); only the v0.1.0 release is left. 004 resumed on `feat/004-build-pixel-engine`: step 1 tests written (191, all red), implementation next.
+- 2026-12-21 — 003 completed: released as v0.1.0. The tag is on the release commit `131743c`, which is merged into main together with PR #5 (TalkToStellar on the allowlist). Release gate on main: lint, typecheck, 66 unit, build, 45 e2e (Docker, 3 browsers). Production redeploy from main waits on a Vercel CLI login; production already serves the quick view from an earlier manual deploy.
+- 2026-12-21 — Pair mode dropped (André): Claude implements 004 and 006 test-first, and André reviews each PR. Spec §2.5 and Decisions updated.
+- 2026-12-21 — 004 implemented. Tests: 310 unit (+ pixelLayout incl. DPR 1/1.25/2/3 and zoom float noise, test scene, loop, surface, viewport, painter, PixelCanvas) and 84 e2e (+ 39 on `/engine-test`: canvas sizing, palette-only pixels, snapshots at 1×, 2×, 90% and 110% zoom in three browsers). Shipped: domain scaling, scene `DrawOp`, engine loop/surface/viewport/painter/mount, `PixelCanvas`, noindex `/engine-test`. Refactor: the surface split from its browser viewport (container measured, not `innerWidth`), `rect()` moved next to `DrawOp`, the store moved to 007. Review: no blank frame on resize, `watchResolution` extracted, 270–337 rule in spec and pixel-craft. CI green on PR #6; merge waits on André's review.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
-- /build stops at 004 and 006 (pair) and 010 (hands-on).
+- /build stops at 010 (hands-on). Pair mode was dropped on 2026-12-21, so 004 and 006 run like any other issue.
 - Vercel production: https://portfolio-project-kappa-peach.vercel.app (the `-andlucas-projects` alias sits behind Vercel Deployment Protection). Git integration is pending: André installs the Vercel GitHub App on andluca/portfolio-project, then `vercel git connect`. Until then, deploys are manual (`vercel deploy --prod`).
+- `/engine-test` (from 004) is noindex and unlinked; keep it out of the sitemap in 011.
 - Unmatched URLs (`/nope`, `/pt/nope`) get Next's default 404 without `lang` or fonts, because two root layouts need `global-not-found` (experimental). Handle in 011 launch.
 - Local e2e: use `npm run test:e2e:docker` (WebKit can't run on Arch). Generate visual snapshots there too.
 - For André (002): Advolve text no longer names Figma/GitHub/Slack. Add them to the allowlist if you want them back. Numbers left out of drafts until confirmed: Symtropy "10+ web apps", Advolve "300%", IlexInventory "14 design decisions". Research has no month (sorts as Jan 2026, before Doctor Assistant).
