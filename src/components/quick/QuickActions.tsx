@@ -1,8 +1,8 @@
 import type { Locale } from "@/content/locales";
 import type { Profile } from "@/content/schema";
 import { ui } from "@/content/ui";
-import { ActionLink } from "./ActionLink";
-import { EmailCopy } from "./EmailCopy";
+import { ActionLink } from "../ActionLink";
+import { EmailCopy } from "../EmailCopy";
 
 export function QuickActions({ profile, locale }: { profile: Profile; locale: Locale }) {
   const t = ui[locale].quick;

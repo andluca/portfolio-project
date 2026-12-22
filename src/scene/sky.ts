@@ -8,11 +8,13 @@ const GLOW_ROWS = 40;
 const STEP_LINES = [3, 7, 12, 18];
 /** One star per this many columns, at a hashed spot. */
 const STAR_CELL = 24;
-/** Stars stay this many rows clear of the glow. */
+/** Stars stay this many rows clear of the glow... */
 const STAR_MARGIN = 16;
+/** ...and scatter over this many rows above that, the tallest sky a 337-row grid can show. */
+const STAR_BAND = 240;
 const SUN_RADIUS = 14;
-/** The sun's centre sits this far above the horizon, so the mountains cut its lower half. */
-const SUN_LIFT = 4;
+/** The sun's center sits this far above the horizon: above most of the ridge, low enough to dip behind its peaks. */
+const SUN_LIFT = 32;
 /** Where the sun sits across the opening (banner) view, as a fraction of its width. */
 const SUN_AT = 0.68;
 
@@ -29,13 +31,13 @@ export function drawSky(frame: LayerFrame): DrawOp[] {
   ];
 }
 
-function stars({ artWidth, left }: LayerFrame, rows: number): DrawOp[] {
-  if (rows <= 0) return [];
+/** Stars hang at fixed heights above the horizon, so the whole field moves as one with the camera. */
+function stars({ artWidth, left }: LayerFrame, bottom: number): DrawOp[] {
   const ops: DrawOp[] = [];
   for (let cell = Math.floor(left / STAR_CELL); cell * STAR_CELL < left + artWidth; cell++) {
     const x = cell * STAR_CELL + Math.floor(hash(cell) * STAR_CELL) - left;
-    const y = Math.floor(hash(cell + 7919) * rows);
-    if (x >= 0 && x < artWidth) ops.push(rect(x, y, 1, 1, hash(cell + 104729) < 0.3 ? "paper" : "muted"));
+    const y = bottom - 1 - Math.floor(hash(cell + 7919) * STAR_BAND);
+    if (x >= 0 && x < artWidth && y >= 0) ops.push(rect(x, y, 1, 1, hash(cell + 104729) < 0.3 ? "paper" : "muted"));
   }
   return ops;
 }

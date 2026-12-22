@@ -14,7 +14,7 @@ export type RectOp = {
   color: PaletteColor;
 };
 
-/** One drawing instruction for the painter. Sprite frames join this union in issue 006. */
+/** One drawing instruction for the painter. Sprites are drawn as rect runs (`spriteOps`). */
 export type DrawOp = RectOp;
 
 export function rect(x: number, y: number, width: number, height: number, color: PaletteColor): RectOp {

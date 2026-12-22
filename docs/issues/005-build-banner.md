@@ -98,3 +98,28 @@ The acceptance gate above passes, plus:
   - a deterministic `hash` (`scene/noise.ts`) scatters stars, windows and fireflies, so the same world position and time always draw the same pixels, which the snapshots need;
   - `drawGround` sits in `scene/ground.ts` (not in the plan's file list), so 006 has one place to add what stands on the ground line;
   - tests: the parallax test moves the camera by 45, because with 60 every layer offset came out whole and a missing snap went unnoticed. Mutation check: no snapping, the ridge in screen space instead of world space, unstepped fireflies, fireflies that never blink, the banner at walk height and layers out of order each fail at least one test.
+- **Step 3, `prefersPortuguese`:** a pure function and the storage key, in `domain/`. No change: the only rule is which of pt and en ranks first, and an 8-case table covers it.
+- **Step 4, `PtHint` and `LocaleToggle`:**
+  - localStorage access sits in `components/pt-hint-memory.ts`. It's browser-only and both components need it, so it doesn't belong in `domain/`;
+  - `LocaleToggle` became a client component only for its `onClick`. The `<a>` itself still works without JS.
+- **Step 5, `ContactFooter`:** `EmailCopy` and `ActionLink` moved from `components/quick/` to `components/`, now that two pages use them. The footer takes `profile` as a prop, like `QuickActions`, so its test can pass real-looking links while the content still has placeholders (OQ10). The footer and the quick view both render LinkedIn and resume links, but each needs a different set (the quick view adds GitHub), so they stay separate.
+- **Step 6, `SiteHeader`:** no structural change. The PT hint went into the quick view's header too, since spec §2.2 covers every EN page.
+- **Step 7, `Banner` and `HomePage`:**
+  - the canvas stubs from `PixelCanvas.test` moved to `src/test/canvas-env.ts`, because the banner test needs them too. `PixelCanvas.test` now counts fills with `fillsDuring()` instead of resetting a shared counter;
+  - `pageMeta.heading` only served `PlaceholderPage`, so it went with it;
+  - **checked in the browser:** at 1280×720 the sun was hidden behind the ridge, so `SUN_LIFT` went from 4 to 32.
+- **Step 8, e2e:** the snapshots need a frozen clock. `page.clock.install` alone keeps time running and the fireflies kept blinking between screenshots, so `pauseAt` freezes it.
+- **Review fixes (code-review-partner, no critical findings):**
+  - skyline windows were seeded by screen row and stars were scaled to the visible rows, so both reshuffled when the camera moved vertically. Both are now anchored to the world, and a vertical-parallax test per layer catches it (the window bug fails it);
+  - on a 120–130-column phone grid, fireflies fell off the right edge. The hill now keeps a margin from the edge, and a test checks that the props stay inside the grid;
+  - the banner props are their own factor-1 layer, so 006 adds buildings and the avatar as layers, not as edits to `drawGround`;
+  - **frame cost:** `worldScene` returns the same ops until the grid, camera or blink step changes, and the engine skips painting when it gets the same ops back. An idle banner now repaints only when a firefly blinks. A resize still always repaints;
+  - **PT hint:** it now shows once, as spec §2.2 says. Showing it marks it done, where before it waited for an answer. It also takes `locale` and decides EN-only itself;
+  - the banner uses `h-svh` (a `dvh` height that follows the mobile address bar would change the scale mid-scroll), and more top padding, so a wrapped header with the PT hint doesn't cover the name on a 360px screen;
+  - the `EmailCopy` border uses `border-current`, so it's visible on the dark footer;
+  - sprite centering derives from the grid's width.
+  - **Left for later:**
+    - 007: smooth scrolling is on page-wide (CSS) and may fight ScrollTrigger and the scrolling 007 drives from keys and dots; also `scroll-margin-top` for the fixed header over `#horizon`.
+    - 009: fireflies blink under reduced motion.
+    - Design pass: `ActionLink`'s hover does nothing on the dark footer; the sun's parallax factor for the walk's end.
+  - **Snapshots:** the banner snapshots were regenerated after the review fixes (window seeds, stars, phone padding). They were new in this branch, with no merged baseline.

@@ -3,7 +3,7 @@ import type { LayerFrame } from "./layer";
 import { hash } from "./noise";
 import { spriteOps, type SpriteColors, type SpriteGrid } from "./sprite";
 
-/** Where the hill stands across the opening (banner) view, as a fraction of its width. */
+/** Where the hill stands across the opening (banner) view, as a fraction of its width... */
 const HILL_AT = 0.8;
 const HILL_ROWS = 12;
 const HILL_HALF_WIDTH = 22;
@@ -21,6 +21,9 @@ const FIREFLIES = [
   [6, -34],
 ] as const;
 
+/** ...but never so close to the right edge that the hill or a firefly falls off a phone screen. */
+const HILL_EDGE_MARGIN = Math.max(HILL_HALF_WIDTH, ...FIREFLIES.map(([dx]) => dx)) + 2;
+
 /** André sitting on the hill with a laptop. Placeholder sprite, redrawn in the design pass. */
 const SITTING: SpriteGrid = [
   "..hhh....",
@@ -37,16 +40,16 @@ const SITTING_COLORS: SpriteColors = { h: "ink", s: "paper", b: "amber", j: "ink
 
 /** The banner's hill: the avatar on top with a laptop, and fireflies blinking around it. */
 export function drawBannerProps({ artWidth, horizon, left, time }: LayerFrame): DrawOp[] {
-  const centerX = Math.round(artWidth * HILL_AT) - left;
+  const centerX = Math.min(Math.round(artWidth * HILL_AT), artWidth - HILL_EDGE_MARGIN) - left;
   const top = horizon - HILL_ROWS;
   const hill = Array.from({ length: HILL_ROWS }, (_, row) => {
     const half = Math.round(HILL_HALF_WIDTH * Math.sqrt((row + 1) / HILL_ROWS));
     return rect(centerX - half, top + row, half * 2, 1, "ground");
   });
-  const avatar = spriteOps(SITTING, SITTING_COLORS, centerX - 4, top - SITTING.length);
+  const avatar = spriteOps(SITTING, SITTING_COLORS, centerX - Math.floor(SITTING[0].length / 2), top - SITTING.length);
   const step = Math.floor(time / BLINK_MS);
   const fireflies = FIREFLIES.flatMap(([dx, dy], i) =>
-    hash(i * 131 + step) < FIREFLY_ODDS ? [rect(centerX + dx, top + dy, 1, 1, i % 2 ? "paper" : "amber")] : [],
+    hash(i * 131 + step) < FIREFLY_ODDS ? [rect(centerX + dx, top + dy, 1, 1, i % 2 === 1 ? "paper" : "amber")] : [],
   );
   return [...hill, ...avatar, ...fireflies];
 }

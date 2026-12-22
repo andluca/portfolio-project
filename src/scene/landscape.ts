@@ -46,12 +46,17 @@ export function drawSkyline({ artWidth, artHeight, horizon, left }: LayerFrame):
   return TOWERS.flatMap(([offset, width, height], tower) => {
     const x = start + offset;
     const top = horizon - height;
-    const windows: DrawOp[] = [];
-    for (let y = top + 2; y < horizon - 2; y += WINDOW_ROW_GAP) {
-      for (let wx = 1; wx < width - 1; wx += 2) {
-        if (hash(tower * 1000 + y * 31 + wx - top) < WINDOW_LIT_ODDS) windows.push(rect(x + wx, y, 1, 1, "amber"));
-      }
-    }
-    return [rect(x, top, width, artHeight - top, "ink"), ...windows];
+    return [rect(x, top, width, artHeight - top, "ink"), ...towerWindows(tower, x, top, width, height)];
   });
+}
+
+/** Lit windows, seeded by their place in the tower, so they never reshuffle as the camera moves. */
+function towerWindows(tower: number, x: number, top: number, width: number, height: number): DrawOp[] {
+  const windows: DrawOp[] = [];
+  for (let row = 2; row < height - 2; row += WINDOW_ROW_GAP) {
+    for (let column = 1; column < width - 1; column += 2) {
+      if (hash(tower * 1000 + row * 31 + column) < WINDOW_LIT_ODDS) windows.push(rect(x + column, top + row, 1, 1, "amber"));
+    }
+  }
+  return windows;
 }

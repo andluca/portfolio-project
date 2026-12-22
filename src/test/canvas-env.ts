@@ -1,0 +1,42 @@
+import { act } from "@testing-library/react";
+import { vi } from "vitest";
+
+/**
+ * jsdom has no canvas drawing, no layout and no ResizeObserver. This stands in for the browser so
+ * components that mount the pixel engine can render in tests. Undo it with `vi.restoreAllMocks()`
+ * and `vi.unstubAllGlobals()`.
+ */
+export function stubCanvasEnvironment(size = { width: 960, height: 540 }) {
+  let fills = 0;
+  let containerSize = size;
+  const resizeCallbacks = new Set<() => void>();
+  const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => fills++ };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => containerSize as DOMRect);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private readonly callback: () => void;
+      constructor(callback: () => void) {
+        this.callback = callback;
+      }
+      observe() {
+        resizeCallbacks.add(this.callback);
+      }
+      disconnect() {
+        resizeCallbacks.delete(this.callback);
+      }
+    },
+  );
+  vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
+
+  return {
+    /** How many rects have been filled so far. */
+    fills: () => fills,
+    /** Resizes the canvas container and notifies its ResizeObservers. */
+    resizeContainer(width: number, height: number) {
+      containerSize = { width, height };
+      act(() => resizeCallbacks.forEach((callback) => callback()));
+    },
+  };
+}

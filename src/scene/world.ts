@@ -1,9 +1,9 @@
-import type { DrawOp } from "./draw-op";
+import { BLINK_MS, drawBannerProps } from "./banner-props";
+import type { DrawOp, Scene } from "./draw-op";
 import { drawGround } from "./ground";
 import { drawMountains, drawSkyline } from "./landscape";
 import { layerFrame, type Camera, type Grid, type Layer } from "./layer";
 import { drawSky } from "./sky";
-
 
 /** Where the camera looks at the world. */
 export type WorldView = { camera: Camera };
@@ -22,9 +22,33 @@ export const WORLD_LAYERS: readonly Layer[] = [
   { name: "mountains", factor: 0.3, draw: drawMountains },
   { name: "skyline", factor: 0.6, draw: drawSkyline },
   { name: "ground", factor: 1, draw: drawGround },
+  { name: "banner props", factor: 1, draw: drawBannerProps },
 ];
 
 /** The whole world for one frame, as seen from the view's camera. */
 export function drawWorld(grid: Grid, time: number, { camera }: WorldView): DrawOp[] {
   return WORLD_LAYERS.flatMap(({ factor, draw }) => draw(layerFrame(grid, time, camera, factor)));
+}
+
+/**
+ * A canvas scene of the world, seen from whatever view `getView` returns at each frame. The world
+ * only changes with the grid, the camera or the blink step, so in between it hands back the same
+ * ops and the canvas can skip repainting: an idle banner costs nothing.
+ */
+export function worldScene(getView: () => WorldView): Scene {
+  let last: { artWidth: number; artHeight: number; x: number; y: number; step: number; ops: DrawOp[] } | undefined;
+  return (grid, time) => {
+    const { camera } = getView();
+    const step = Math.floor(time / BLINK_MS);
+    const isSame =
+      last?.artWidth === grid.artWidth &&
+      last.artHeight === grid.artHeight &&
+      last.x === camera.x &&
+      last.y === camera.y &&
+      last.step === step;
+    if (!isSame || !last) {
+      last = { artWidth: grid.artWidth, artHeight: grid.artHeight, x: camera.x, y: camera.y, step, ops: drawWorld(grid, time, { camera }) };
+    }
+    return last.ops;
+  };
 }

@@ -27,7 +27,7 @@ export function EmailCopy({ email, labels }: { email: string; labels: Labels }) 
     <span className="inline-flex flex-wrap items-center gap-3">
       <span className="font-mono">{email}</span>
       {canCopy && (
-        <button type="button" onClick={copy} className="border border-ink px-2 py-1 font-pixel text-xs">
+        <button type="button" onClick={copy} className="border border-current px-2 py-1 font-pixel text-xs">
           {labels.copyEmail}
         </button>
       )}

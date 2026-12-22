@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { palette } from "@/styles/tokens";
-import { BLINK_MS } from "./banner-props";
+import { BLINK_MS, drawBannerProps } from "./banner-props";
 import { paintGrid } from "./testing";
 import { layerFrame } from "./layer";
-import { BANNER_VIEW, drawWorld, WALK_VIEW, WORLD_LAYERS, type WorldView } from "./world";
+import { BANNER_VIEW, drawWorld, WALK_VIEW, WORLD_LAYERS, worldScene, type WorldView } from "./world";
 
 // Issue 005, step 2. The banner and the walk are one world seen from different camera positions.
 
@@ -82,6 +82,36 @@ describe("drawWorld", () => {
     });
   });
 
+  describe("vertical parallax", () => {
+    const layout = { artWidth: 480, artHeight: 300 };
+    // Looking 45 rows higher, as the banner does: every layer drops, distant ones by less.
+    const cameraY = -45;
+
+    it.each(WORLD_LAYERS)("drops the $name layer by its factor, all of it together", ({ draw, factor }) => {
+      const still = paintGrid(draw(layerFrame(layout, 0, { x: 0, y: 0 }, factor)), layout);
+      const raised = paintGrid(draw(layerFrame(layout, 0, { x: 0, y: cameraY }, factor)), layout);
+      const drop = -Math.round(cameraY * factor);
+
+      for (let y = 0; y + drop < layout.artHeight; y++) {
+        expect(raised[y + drop]).toEqual(still[y]);
+      }
+    });
+  });
+
+  describe("banner props on narrow screens", () => {
+    it.each([120, 130, 480])("keep the hill, avatar and fireflies inside a %i-column grid", (artWidth) => {
+      const frame = layerFrame({ artWidth, artHeight: 281 }, 0, BANNER_VIEW.camera, 1);
+
+      for (const step of [0, 1, 2, 3]) {
+        for (const op of drawBannerProps({ ...frame, time: step * BLINK_MS })) {
+          expect(op.x).toBeGreaterThanOrEqual(0);
+          expect(op.x + op.width).toBeLessThanOrEqual(artWidth);
+          expect(op.y).toBeGreaterThanOrEqual(0);
+        }
+      }
+    });
+  });
+
   describe("fireflies", () => {
     const layout = { artWidth: 480, artHeight: 270 };
 
@@ -95,5 +125,32 @@ describe("drawWorld", () => {
 
       expect(new Set(frames).size).toBeGreaterThan(1);
     });
+  });
+});
+
+describe("worldScene", () => {
+  const layout = { artWidth: 480, artHeight: 270, scale: 4, backingWidth: 1920, backingHeight: 1080, cssWidth: 1920, cssHeight: 1080, left: 0, top: 0 };
+
+  it("draws what drawWorld draws for the current view", () => {
+    const scene = worldScene(() => BANNER_VIEW);
+
+    expect(scene(layout, 0)).toEqual(drawWorld(layout, 0, BANNER_VIEW));
+  });
+
+  it("hands back the same ops while nothing visible changes, so the canvas can skip the frame", () => {
+    const scene = worldScene(() => BANNER_VIEW);
+
+    expect(scene(layout, BLINK_MS + 16)).toBe(scene(layout, BLINK_MS + 300));
+  });
+
+  it("redraws when the blink step, the grid or the camera changes", () => {
+    let view = BANNER_VIEW;
+    const scene = worldScene(() => view);
+    const first = scene(layout, 0);
+
+    expect(scene(layout, BLINK_MS)).not.toBe(first);
+    expect(scene({ ...layout, artWidth: 500 }, BLINK_MS)).not.toBe(first);
+    view = { camera: { x: 10, y: -30 } };
+    expect(scene({ ...layout, artWidth: 500 }, BLINK_MS)).toEqual(drawWorld({ ...layout, artWidth: 500 }, BLINK_MS, view));
   });
 });
