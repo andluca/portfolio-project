@@ -59,7 +59,7 @@ function ScrollStage({ stops, labels, banner, contact, locale }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // Only ever rendered in the browser (the server renders the static sections), so window exists.
-  const [store] = useState(() => createWalkStore(walkLayout(window.innerHeight, stops.length)));
+  const [store] = useState(() => createWalkStore(walkLayout(window.innerHeight, stops.map((stop) => stop.x))));
   const walk = useScrollWalk(store, trackRef);
   const stopLabels = useMemo(() => stops.map((stop) => stop.label), [stops]);
   useAvatarState(store, stageRef);

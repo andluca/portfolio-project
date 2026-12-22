@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { palette } from "@/styles/tokens";
 import { drawWalker, WALK_STEP_MS, walkerFrame } from "./avatar";
+import { hillHeightAt, hillX } from "./banner-props";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
 
@@ -56,5 +57,25 @@ describe("drawWalker", () => {
 
   it("draws nothing when the world has no walker (the banner)", () => {
     expect(drawWalker(layerFrame(grid, 0, { camera: { x: 0, y: 0 } }, 1))).toEqual([]);
+  });
+
+  // Issue 010: the intro walks him down the banner hill, so his feet follow its surface there.
+  describe("on the banner hill", () => {
+    const hill = hillX(grid.artWidth);
+    const at = (x: number, isRising = false) =>
+      layerFrame(grid, 0, { camera: { x: 0, y: 0 }, walker: { x, mode: "idle", facing: "right", ...(isRising && { isRising }) } }, 1);
+    const bottom = (x: number, isRising = false) => Math.max(...drawWalker(at(x, isRising)).map((op) => op.y + op.height));
+    const height = (x: number, isRising = false) => bottom(x, isRising) - Math.min(...drawWalker(at(x, isRising)).map((op) => op.y));
+
+    it("stands on the hill's surface on the hill, and on the ground line past it", () => {
+      expect(hillHeightAt(hill, grid.artWidth)).toBeGreaterThan(0);
+      expect(bottom(hill)).toBe(at(hill).horizon - hillHeightAt(hill, grid.artWidth));
+      expect(bottom(hill + 80)).toBe(at(hill + 80).horizon);
+    });
+
+    it("crouches while rising, shorter than standing", () => {
+      expect(height(hill, true)).toBeLessThan(height(hill));
+      expect(bottom(hill, true)).toBe(bottom(hill));
+    });
   });
 });

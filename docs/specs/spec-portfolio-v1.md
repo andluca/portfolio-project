@@ -112,12 +112,13 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 - Shows André's name as a pixel wordmark (see below), the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
 - A language toggle, the Quick view link and a Contact link stay visible in a header. Contact is a plain `#contact` link to the page footer, so it works without JS.
 - **Wordmark (amended 2026-12-22).** The name is pixel art after André's 3D block-letter drawing: ANDRÉ over LUCAS, lime letters with red-orange depth toward the bottom left and an ink outline. It is an SVG of rects inside the `h1`, decorative (`aria-hidden`), with the name as real text beside it; never drawn on the canvas. Each of its pixels covers whole device pixels.
-- **Variant: maximal (amended 2026-12-22).** A bright, blocky scene: blue sky, yellow sun, green ground. The opening town is inspired by André's hometown (Severínia): low houses with terracotta roofs, the church, a soccer field, rows of orange groves on the hills, a small lake. The site doesn't name the town. The avatar sits with a laptop on a grassy hill on the left. Text is dark on the day sky; the header items sit on light plates so they read over the sky and the dark sections alike. The sky follows the visitor's clock (§3.7). Art and colors are tuned hands-on.
+- **Variant: maximal (amended 2026-12-22).** A bright, blocky scene: blue sky, yellow sun, green ground. The opening town is inspired by André's hometown (Severínia): low houses with terracotta roofs, the church, a soccer field, rows of orange groves on the hills, a small lake. The site doesn't name the town. The avatar sits with a laptop on a grassy hill on the right. Text is dark on the day sky; the header items sit on light plates so they read over the sky and the dark sections alike. The sky follows the visitor's clock (§3.7). Art and colors are tuned hands-on.
 - **Same world as the horizon.** The banner is the opening camera position over the horizon world, not a separate picture. Its ground line *is* the walk's ground line, drawn by the same engine with the same pixel rules.
 - **Transition, step by step:**
-  1. Scrolling from the banner moves the camera down and toward the ground line, with the sky layers lagging behind as parallax.
-  2. The avatar stands up, closes the laptop and steps onto the path at the first stop.
-  3. The horizon section pins and the walk begins.
+  1. Scrolling from the banner moves the camera down toward the ground line while the avatar still sits on the hill, the sky layers lagging behind as parallax.
+  2. The avatar stands up on the hill, rising first.
+  3. He walks down the hill and on to the first stop at the walk's pace, out of the hometown and across the countryside, the camera following (amended 2026-12-22: before, he dashed to the first stop in a fraction of a screen).
+  4. The horizon section pins and the walk begins.
 
   Scrolling back up reverses it. With reduced motion, the banner and horizon are two static sections with no camera move.
 
@@ -135,7 +136,7 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
   Where the place changes, the stops are a road apart (extra ground between them), with fields and orange groves in between. Rio Preto is drawn at full size, Campinas at 70% so it sits further back; scaling happens around each city's own anchor, so a city never slides against its neighbors. Cities are placed from the stops' places, never by hand.
 - **Avatar:** stays near the left third of the screen while the world moves under it. It faces the direction of travel and plays a walk cycle while moving. Its state lives in the domain state machine and is exposed as `data-state` on the horizon element, for tests and styling.
 - **Desktop (≥1024px), scroll-driven:**
-  - The section pins and vertical scroll progress maps to position along the horizon.
+  - The section pins and vertical scroll progress maps to position along the horizon, at one walking pace (amended 2026-12-22): each step's scroll is in proportion to the ground it covers, so the road between cities takes longer than a step within one. Moving by keys, dots or clicks takes the same time the scroll would.
   - Releasing scroll snaps to the nearest stop.
   - Entering and leaving the pin must not jump.
 - **Other controls:**

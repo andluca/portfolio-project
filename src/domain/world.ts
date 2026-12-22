@@ -9,6 +9,12 @@ export const FIRST_STOP_X = 1060;
 export const STOP_SPACING = 150;
 /** Extra ground where the walk moves to another place: the road between cities (issue 010). */
 export const ROAD_GAP = 400;
+/**
+ * How far the walker goes from the banner hill to the first stop, in art pixels. The hill stands at
+ * 80% of the opening view (scene/banner-props), 384 columns in on a 480-column screen; wider screens
+ * walk a little less, at the same scroll.
+ */
+export const INTRO_WALK = FIRST_STOP_X - 384;
 
 /** A stop and where it stands along the ground line. */
 export type PlacedStop = { stop: Stop; x: number };

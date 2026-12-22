@@ -8,8 +8,8 @@ export type Grid = Pick<PixelLayout, "artWidth" | "artHeight">;
 /** The world position at the top-left of the walk view, in art pixels; negative y looks higher. */
 export type Camera = { x: number; y: number };
 
-/** The avatar on the walk: where it stands (world x) and what it's doing. */
-export type Walker = Avatar & { x: number };
+/** The avatar on the walk: where it stands (world x) and what it's doing; `isRising` while he gets up from the hill. */
+export type Walker = Avatar & { x: number; isRising?: boolean };
 
 /** Where the camera looks at the world, and the walker, once the walk has begun. */
 export type WorldView = { camera: Camera; walker?: Walker };

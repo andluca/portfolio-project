@@ -13,6 +13,11 @@ export const STOP_WALK_MS = 700;
 export const JUMP_MS = 450;
 /** A walk never takes less than this, even for a short hop. */
 const MIN_WALK_MS = 300;
+/**
+ * A walk the visitor asked for (the banner button, a key across the road, a far building) never
+ * takes longer than this: past it, it hurries. Scrolling keeps the walking pace (issue 010).
+ */
+export const MAX_WALK_MS = 2500;
 /** Snapping a released scroll: how long the settle takes, and how long to wait for the release. */
 const SNAP_SECONDS = { min: 0.15, max: 0.5 };
 const SNAP_DELAY_SECONDS = 0.12;
@@ -85,8 +90,9 @@ function createWalkTween(store: WalkStore, trigger: ScrollTrigger) {
     from: () => heading ?? store.getStop(),
     walkTo(stop: number, pace: Pace) {
       const target = trigger.start + stopScroll(stop, store.layout());
-      const stops = Math.abs(target - window.scrollY) / store.layout().perStopPx;
-      const ms = pace === "jump" ? JUMP_MS : Math.max(MIN_WALK_MS, stops * STOP_WALK_MS);
+      // Walking takes as long as scrolling the same ground would: one step's time per step of scroll.
+      const stops = Math.abs(target - window.scrollY) / store.layout().stepPx;
+      const ms = pace === "jump" ? JUMP_MS : Math.min(MAX_WALK_MS, Math.max(MIN_WALK_MS, stops * STOP_WALK_MS));
       // Overwriting the previous tween interrupts it synchronously; only clear its own heading.
       const arrive = () => heading === stop && (heading = undefined);
       gsap.to(window, { scrollTo: { y: target, autoKill: true }, duration: ms / 1000, ease: "none", overwrite: true, onComplete: arrive, onInterrupt: arrive });
@@ -106,7 +112,7 @@ const KEY_DIRECTIONS: Record<string, 1 | -1> = { ArrowRight: 1, d: 1, D: 1, Arro
  */
 export function attachScrollWalk({ track, store }: { track: HTMLElement; store: WalkStore }): ScrollWalk {
   const sizeTrack = () => {
-    store.setLayout(walkLayout(window.innerHeight, store.layout().stopCount));
+    store.setLayout(walkLayout(window.innerHeight, store.layout().stopXs));
     track.style.height = `${store.layout().trackPx}px`;
   };
   sizeTrack();

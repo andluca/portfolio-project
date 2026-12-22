@@ -7,7 +7,7 @@ import { placeStops } from "../../src/domain/world";
 // Issue 007. Spec §3.1 (the camera drop) and §3.2 (desktop walk, other controls).
 
 const VIEWPORT = { width: 1280, height: 800 };
-const layout = walkLayout(VIEWPORT.height, walkStops.length);
+const layout = walkLayout(VIEWPORT.height, placeStops(walkStops).map((placed) => placed.x));
 const at = (stop: number) => stopScroll(stop, layout);
 const lastStop = walkStops.length - 1;
 const dot = (page: Page, stop: number) => page.getByRole("navigation", { name: "Stops" }).getByRole("button").nth(stop);
@@ -59,7 +59,7 @@ test.describe("the desktop walk", () => {
     // ScrollTrigger doesn't snap for its first half second after loading, so retry the release.
     await expect(async () => {
       await scrollToStop(page, 2);
-      await page.mouse.wheel(0, layout.perStopPx * 0.7);
+      await page.mouse.wheel(0, (stopScroll(3, layout) - stopScroll(2, layout)) * 0.7);
       await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 3000 }).toBe(at(3));
     }).toPass({ timeout: 10_000 });
     await expect(currentDot(page)).toHaveAccessibleName(dotName(3));
@@ -116,7 +116,7 @@ test.describe("the desktop walk", () => {
 
     await page.setViewportSize({ width: VIEWPORT.width, height: 700 });
 
-    const resized = walkLayout(700, walkStops.length);
+    const resized = walkLayout(700, placeStops(walkStops).map((placed) => placed.x));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(stopScroll(3, resized));
     await expect(currentDot(page)).toHaveAccessibleName(dotName(3));
   });

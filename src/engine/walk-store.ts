@@ -1,5 +1,5 @@
 import { nextAvatar, type Avatar } from "@/domain/avatar";
-import { nearestStop, settle, walkAt, type WalkLayout } from "@/domain/walk";
+import { nearestStop, scrollAt, settle, walkAt, type WalkLayout } from "@/domain/walk";
 import type { WalkState } from "@/scene/walk-view";
 
 /** Progress this close to a whole stop counts as standing on it. */
@@ -83,6 +83,6 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
       layout = next;
     },
     layout: () => layout,
-    localScroll: () => (walk.intro < 1 ? walk.intro * layout.introPx : layout.introPx + walk.progress * layout.perStopPx),
+    localScroll: () => (walk.intro < 1 ? walk.intro * layout.introPx : scrollAt(walk.progress, layout)),
   };
 }

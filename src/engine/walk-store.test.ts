@@ -5,7 +5,10 @@ import { createWalkStore } from "./walk-store";
 // Issue 007, step 3. Spec §2.3: one small store between the walk and React. React reads only the
 // current stop, so it re-renders when the stop changes, never per frame.
 
-const layout = walkLayout(800, 5);
+// Five stops 150 apart, in one place.
+const XS = [1060, 1210, 1360, 1510, 1660];
+const layout = walkLayout(800, XS);
+const step = stopScroll(1, layout) - stopScroll(0, layout);
 const make = () => createWalkStore(layout);
 
 describe("createWalkStore", () => {
@@ -21,7 +24,7 @@ describe("createWalkStore", () => {
   it("follows scroll to the nearest stop", () => {
     const store = make();
 
-    store.setScroll(stopScroll(2, layout) + layout.perStopPx * 0.6, 0);
+    store.setScroll(stopScroll(2, layout) + step * 0.6, 0);
 
     expect(store.getStop()).toBe(3);
   });
@@ -106,7 +109,7 @@ describe("createWalkStore", () => {
 
     it("halts if the scroll settles between stops", () => {
       const store = make();
-      store.setScroll(stopScroll(2, layout) + layout.perStopPx / 2, 0);
+      store.setScroll(stopScroll(2, layout) + step / 2, 0);
 
       expect(store.state(SETTLE_MS).avatar.mode).toBe("idle");
     });
@@ -129,9 +132,9 @@ describe("createWalkStore", () => {
     const store = make();
     store.setScroll(stopScroll(3, layout), 0);
 
-    store.setLayout(walkLayout(600, 5));
+    store.setLayout(walkLayout(600, XS));
 
     expect(store.getStop()).toBe(3);
-    expect(store.layout().introPx).toBe(600);
+    expect(store.layout()).toEqual(walkLayout(600, XS));
   });
 });

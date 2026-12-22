@@ -5,11 +5,12 @@ import { stopView } from "../../src/domain/stop-view";
 import { walkStops } from "../../src/domain/stops";
 import { stopScroll, walkLayout } from "../../src/domain/walk";
 import { holdStill, installClock } from "./clock";
+import { placeStops } from "../../src/domain/world";
 
 // Issue 008. Spec §3.2 (dialog, HUD, HTML parity) and §3.3 (the Next stop).
 
 const VIEWPORT = { width: 1280, height: 720 };
-const layout = walkLayout(VIEWPORT.height, walkStops.length);
+const layout = walkLayout(VIEWPORT.height, placeStops(walkStops).map((placed) => placed.x));
 const last = walkStops.length - 1;
 const EVIDENCEONE = walkStops.findIndex((stop) => stop.id === "evidenceone");
 const counterText = (stop: number) => `STOP ${String(stop + 1).padStart(2, "0")} / ${String(walkStops.length).padStart(2, "0")}`;
