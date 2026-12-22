@@ -1,18 +1,27 @@
 import type { Locale } from "@/content/locales";
 import { profile } from "@/content/profile";
+import { ui } from "@/content/ui";
+import { contactFor } from "../ContactActions";
 import { ContactFooter } from "../ContactFooter";
 import { SiteHeader } from "../SiteHeader";
 import { Banner } from "./Banner";
-import { Horizon } from "./Horizon";
+import { Walk } from "./Walk";
+import { walkStopsFor } from "./walk-buildings";
 
-/** `/` and `/pt`: the banner, the horizon walk below it, and the contact footer. */
+/** `/` and `/pt`: the banner and the horizon walk, then the contact footer. */
 export function HomePage({ locale }: { locale: Locale }) {
+  const { hud } = ui[locale];
   return (
     <>
       <SiteHeader locale={locale} page="home" />
       <main>
-        <Banner locale={locale} />
-        <Horizon />
+        <Walk
+          stops={walkStopsFor(locale)}
+          labels={{ nav: hud.dots, region: hud.region }}
+          banner={<Banner locale={locale} />}
+          contact={contactFor(profile, locale)}
+          locale={locale}
+        />
       </main>
       <ContactFooter profile={profile} locale={locale} />
     </>

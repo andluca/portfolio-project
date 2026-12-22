@@ -4,7 +4,7 @@ Status: approved · Last updated: 2026-12-21
 
 ## Summary
 
-A bilingual (EN/PT) personal portfolio for André Lucas with its own visual identity. Visitors land on a pixel-art banner. Scrolling down pins a horizon scene where an avatar walks a line through André's career in strict chronological order. Every school, job, research line and personal project is a stop, and each is a building that lights up and opens a short dialog. Professional stops stand out as landmarks. The walk ends at an open horizon that invites the visitor to get in touch. A Quick view at `/quick` gives the whole story in 30 seconds and is always one click away. The site uses Next.js App Router, TypeScript and Tailwind, with a custom Canvas 2D engine for the scene. All text is HTML over the canvas. GSAP ScrollTrigger handles pinning, Vitest and Playwright handle tests, and it deploys to Vercel.
+A bilingual (EN/PT) personal portfolio for André Lucas with its own visual identity. Visitors land on a pixel-art banner. Scrolling down pins a horizon scene where an avatar walks a line through André's career in strict chronological order. Every school, job, research line and personal project is a stop, and each is a building that lights up and opens a short dialog. Professional stops stand out as landmarks. The walk ends at an open horizon that invites the visitor to get in touch. A Quick view at `/quick` gives the whole story in 30 seconds and is always one click away. The site uses Next.js App Router, TypeScript and Tailwind, with a custom Canvas 2D engine for the scene. All text is HTML over the canvas. CSS sticky pins the walk while GSAP ScrollTrigger tracks scroll and snaps, Vitest and Playwright handle tests, and it deploys to Vercel.
 
 ---
 
@@ -42,7 +42,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 - TypeScript strict, Tailwind CSS, ESLint.
 - npm.
 - Fonts via `next/font`: Silkscreen for display and pixel UI, JetBrains Mono for body. Both are self-hosted at build time.
-- GSAP + ScrollTrigger, used only to pin and snap the horizon section.
+- GSAP + ScrollTrigger, used only to track scroll progress, snap, and scroll to a stop. The pin itself is CSS sticky.
 - Zod for content schemas.
 - Vitest + Testing Library for unit and component tests; Playwright with chromium, firefox and webkit for e2e and visual snapshots.
 - Vercel: `main` deploys to production, PRs get preview URLs. The `*.vercel.app` domain is used until a custom domain is decided.
@@ -73,7 +73,7 @@ Dependencies point in one direction only: **content → domain → scene → eng
 | Domain | `src/domain/` | Pure functions with no DOM: integer scaling math, scroll progress → position and stop, snapping, the avatar state machine (`idle` / `walking` / `arrived`). |
 | Scene | `src/scene/` | Pure functions turning world state into a list of draw operations (`DrawOp[]`: rects, sprite frames) in art-pixel coordinates. Testable without a canvas. |
 | Engine | `src/engine/` | The only code touching canvas and `requestAnimationFrame`: surface sizing, the frame loop, the painter that executes `DrawOp[]`, input. Clock and surface are injected so tests can drive them. |
-| Components | `src/components/` | React UI: Banner, Horizon (mounts the engine), Dialog, Hud, StopNav, QuickView. |
+| Components | `src/components/` | React UI: Banner, Walk (the stage that mounts the engine), Dialog, Hud, StopNav, QuickView. |
 
 - React and the engine talk through one small external store, read via `useSyncExternalStore`.
 - React re-renders only when the current stop changes, never per frame.
@@ -133,14 +133,14 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
   - All of these drive the same store as scroll, so they stay in sync. On desktop, moving by keys, dots or clicks also updates the scroll position, so scroll and walk never disagree.
 - **Dialog (HTML), two states:**
   - **Short (default):** the current stop's name, dates, role, a 1–2 sentence body, and up to three stats. It must read in about 3 seconds: headline and number first.
-  - **Expanded:** Enter, ↑, E or clicking "more" opens a longer body and tech tags. Esc, ↓ or walking away collapses it. Focus moves into the expanded dialog and returns when it closes. In v2 this is where a case-study link goes.
+  - **Expanded:** Enter, ↑, E or clicking "more" opens a longer body and tech tags. Esc, ↓ or walking away collapses it. Focus moves into the expanded dialog and returns when it closes, unless the visitor has moved it elsewhere (a dot). In v2 this is where a case-study link goes.
 - **HUD:**
   - stop counter ("STOP 05 / 11"), derived from the stop list;
-  - a control hint ("scroll or ← → to walk") until the first interaction;
+  - a control hint ("scroll or ← → to walk") until the visitor first walks from one stop to another;
   - a Quick view link;
   - language toggle;
   - contact links.
-- **HTML parity:** an ordered list of all stops with the same text exists in the DOM as real sections or links. It's visually hidden on desktop and is the layout itself on mobile and without JS.
+- **HTML parity:** an ordered list of all stops with the same text exists in the DOM as real sections or links. It's visually hidden on desktop and is the layout itself on mobile and without JS. Nothing in it takes focus: at Next it says the invitation in words, and the contact footer that follows carries the actions.
 
 ### 3.3 Stops
 
@@ -219,7 +219,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 4 Pixel engine | Scale math unit-tested, including DPR 1, 1.25, 2 and 3. A test scene stays crisp at 90/100/110% zoom in three browsers (visual snapshots). The loop stops when unmounted or the tab is hidden. |
 | 5 Banner | The maximal banner structure renders in the shared world with placeholder art: name, role, both buttons, scroll hint, header. Buttons work. Visual snapshots in three browsers. |
 | 6 Horizon scene | Every stop in content is drawn from its kind and emphasis; adding a stop needs no scene code. Landmark, regular and minor are visibly distinct. with lit and dark states. Parallax works. Avatar walk cycle and state machine are tested. Scene `DrawOp[]` is unit-tested per stop. |
-| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog expands and collapses by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first input. |
+| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog expands and collapses by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first walk between stops. |
 | 8 Fallbacks | Reduced-motion, 390px and no-JS e2e flows pass. Every stop is reachable by keyboard with visible focus. |
 | 9 Design pass | André signs off on colors, art, sprites, motion and EN/PT copy. Visual snapshots are re-baselined on purpose, each with a note in the log. |
 | 10 Launch | OG images per locale. Sitemap and robots. Lighthouse mobile on `/`: Accessibility ≥ 95, Performance ≥ 90. First-load JS on `/` ≤ 150 KB gzip. Released as v1.0.0. |
@@ -236,7 +236,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 4 | Pixel engine | Domain scaling math, surface + loop + painter, `DrawOp` type, injected clock, a test scene. | pending | 1 |
 | 5 | Banner | Maximal banner (placeholder art) as the opening camera position of the shared world, header with toggle, Quick view link and contact. | pending | 2, 4 |
 | 6 | Horizon scene | World layout, building families per kind and emphasis, parallax layers, avatar sprite and state machine, lit/dark states. | pending | 2, 4 |
-| 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, ScrollTrigger pin + snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
+| 7 | Walk interaction | The React↔engine store, banner → horizon camera transition, sticky pin with ScrollTrigger progress and snap (≥1024px), keyboard, dots, click-to-walk, short and expanded dialog, HUD, hidden HTML list. | pending | 5, 6 |
 | 8 | Fallbacks | Reduced motion, vertical mobile path, no-JS checks, focus and keyboard pass. | pending | 7 |
 | 9 | Design pass **(hands-on)** | Colors, art, sprites, motion feel, EN/PT copy, personal traces, refined point by point with André. Not run by /build. | pending | 3, 5, 8 |
 | 10 | Launch | OG images, metadata, sitemap, performance pass, cross-browser pass, v1.0.0. | pending | 9 |
@@ -252,7 +252,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Scene structure | Pure scene functions → `DrawOp[]`, executed by a thin painter | Drawing straight to the context from scene code | Scene logic is testable without mocking canvas. The painter is the only part that touches the browser. |
 | Internal resolution | 270 art pixels high (confirmed by André) | 360 high | Exactly 4× on 1080p and 8× on 4K. Chunkier pixels suit the look and mean less art per building. |
 | Viewport that isn't a whole multiple | Extend visible width | Letterbox bars | A horizon looks natural wider. Bars waste the screen. |
-| Scroll pinning | GSAP ScrollTrigger | Hand-rolled scroll math; Framer Motion `useScroll` | Pin entry and exit and snapping are the hard part and are solved there. It's free. It drives an imperative engine without React re-renders. |
+| Scroll pinning | CSS `position: sticky` for the pin, GSAP ScrollTrigger for scroll progress and snapping (changed 2026-12-21) | ScrollTrigger's own `pin`; hand-rolled scroll math; Framer Motion `useScroll` | Sticky never switches the stage to `position: fixed`, so pin entry and exit can't jump. Snapping is the hard part left, and ScrollTrigger solves it. It's free. It drives an imperative engine without React re-renders. |
 | Smooth-scroll library | None | Lenis | Hijacked scroll causes motion discomfort and fights native behavior. Stepped movement is the aesthetic anyway. |
 | Pinned walk scope | ≥1024px only | Pin on all sizes | Horizontal pinned sections fight thumbs on phones. Vertical layout reads better. |
 | First deploy | Quick view before the scene | Ship everything at once | The recruiter safety net exists early. The resume link works from week one. |

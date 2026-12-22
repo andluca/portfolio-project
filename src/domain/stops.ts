@@ -25,3 +25,8 @@ export function formatWhen(stop: Stop, locale: Locale): string {
   const end = stop.end === "now" ? dates.now : formatDate(stop.end, locale);
   return `${start} – ${end}`;
 }
+
+/** A stop's name for controls and lists: organization and role, or the role alone (Next). */
+export function stopLabel(stop: Stop, locale: Locale): string {
+  return stop.org ? `${stop.org} · ${stop.role[locale]}` : stop.role[locale];
+}

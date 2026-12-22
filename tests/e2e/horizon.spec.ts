@@ -9,12 +9,12 @@ async function freeze(page: Page) {
   await page.clock.pauseAt(60_000);
 }
 
-test.describe("the horizon section", () => {
+test.describe("the walk's stage (desktop)", () => {
   test.use({ viewport: { width: 1280, height: 720 } });
 
-  test("draws the world on a canvas sized to whole device pixels, hidden from assistive tech", async ({ page }) => {
+  test("draws the world on one canvas sized to whole device pixels, hidden from assistive tech", async ({ page }) => {
     await page.goto("/");
-    const canvas = page.locator("#horizon canvas");
+    const canvas = page.locator("[data-state] canvas");
     await expect(canvas).toHaveAttribute("aria-hidden", "true");
 
     const size = await canvas.evaluate((element: HTMLCanvasElement) => ({
@@ -26,23 +26,7 @@ test.describe("the horizon section", () => {
   });
 });
 
-for (const screen of [
-  { name: "1x", deviceScaleFactor: 1 },
-  { name: "2x", deviceScaleFactor: 2 },
-]) {
-  test.describe(`horizon snapshot, ${screen.name}`, () => {
-    test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: screen.deviceScaleFactor, locale: "en-US" });
-
-    test("matches its snapshot at the first stop", async ({ page }) => {
-      await page.clock.install({ time: 0 });
-      await page.goto("/");
-      await page.evaluate(() => document.getElementById("horizon")?.scrollIntoView({ behavior: "instant" }));
-      await freeze(page);
-
-      await expect(page).toHaveScreenshot(`horizon-${screen.name}.png`, { scale: "device" });
-    });
-  });
-}
+// The walk at each stop is snapshotted in dialog.spec.ts (every stop, 1× and 2×).
 
 // 1920×540 at 1× and 960×270 at 2× are both 1920×540 device pixels: scale 2, a 960-column grid.
 for (const screen of [

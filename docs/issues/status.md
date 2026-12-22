@@ -1,22 +1,22 @@
 # Status — Portfolio v1 (Pixel Horizon)
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## Issues
 - [x] 001-bootstrap-project.md — completed
 - [x] 002-model-content.md — completed
 - [x] 003-build-quick-view.md — completed
 - [x] 004-build-pixel-engine.md — completed (PR #6, merged)
-- [x] 005-build-banner.md — completed (PR #7, with 006)
-- [x] 006-build-horizon-scene.md — completed (PR #7, with 005)
-- [ ] 007-wire-horizon-walk.md — pending
-- [ ] 008-build-stop-dialog.md — pending
+- [x] 005-build-banner.md — completed (PR #7, merged)
+- [x] 006-build-horizon-scene.md — completed (PR #7, merged)
+- [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
+- [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
 - [ ] 009-add-fallbacks.md — pending
 - [ ] 010-run-design-pass.md — pending (hands-on)
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 6 · In progress: 0 · Pending: 5 · Failed: 0
+Total: 11 · Completed: 8 · In progress: 0 · Pending: 3 · Failed: 0
 
 ## Dependency graph
 ```
@@ -52,6 +52,10 @@ Total: 11 · Completed: 6 · In progress: 0 · Pending: 5 · Failed: 0
 - 2026-12-21 — 005 completed. Tests: 452 unit (+ sprite, world incl. horizontal and vertical parallax per layer, scene cache, pt-hint, PtHint, LocaleToggle, SiteHeader, ContactFooter, Banner, skipped repaints) and 129 e2e (+ 45 banner: elements in EN and PT, Walk/Quick view/Contact, no-JS contact, PT hint flows, snapshots at 1×, 2× and phone in three browsers). Shipped: the banner over the dusk world (sky, ridge, skyline, hill with the sitting avatar, fireflies), a fixed header, the `#contact` footer, the once-only PT hint. Refactor: one world drawn as parallax layers by `drawWorld`, the painter's camera removed (each layer snaps its own offset), the engine skips repainting identical ops, `EmailCopy`/`ActionLink` shared, canvas stubs shared. Deferred: smooth-scroll and header margin to 007, reduced-motion fireflies to 009.
 - 2026-12-21 — 006 planned: 6 test files, 7 steps. The world view gains a walker; buildings come from kind × emphasis via `buildingsLayer(placeStops(stops))`; a noindex building catalog for snapshots.
 - 2026-12-21 — 006 completed. Tests: 613 unit (+ placeStops, nextAvatar, walk cycle and walker, buildings for every content stop and every kind × emphasis, catalog, walk line, the walk view, cache) and 144 e2e (+ 15 horizon: canvas sizing, horizon snapshots at 1× and 2×, building catalog at 1× and 2×, three browsers). Shipped: building families by kind and emphasis (lit and dark), clouds, the walk line, the walker sprite and state machine, the horizon section at the first stop, the noindex `/engine-test/buildings`. Refactor: `createWorld(buildings)` with plain building data from the server (stop content stays out of the browser bundle), an allocation-free frame cache where each animated layer owns its step, the walker snapped once per frame, the first stop moved to 760. Banner snapshots re-baselined (clouds). Deferred to 007: `data-state`, one stage for both canvases, smooth scroll vs ScrollTrigger, header scroll margin.
+- 2026-12-21 — 007 planned on `feat/007-008-walk` (block 2, off PR #7): 5 test files, 5 steps. One sticky stage for banner and walk (CSS sticky pin, ScrollTrigger for progress and snap); every control scrolls the window, so scroll drives the walk.
+- 2026-12-21 — 007 completed. Tests: 693 unit (+ walk domain incl. snapping, stepStop and settle; stageView; walk store; StopNav; Walk modes and reading order) and 177 e2e (+ 33 walk: pin holds and releases without a jump, scroll and dots in step, snapping, keys incl. rapid presses and ← on the banner, dot jump, building click through the stops between, banner button with focus, resize keeps the stop, nothing pinned below 1024px). Shipped: one sticky stage for banner and walk (CSS sticky, ScrollTrigger for progress and snap, GSAP loaded only in scroll mode), the camera drop and stand-up, scroll-driven walk with `data-state`, keys, dots, building clicks. Refactor: the adapter split into trigger, tween and keys; the pure `stepStop` and `settle`; a cached stage view; the store ignores sub-pixel jitter and refresh measurements. Horizon snapshots re-baselined (stage with dots). Deferred: per-stop snapshots to 008, static-mode `data-state` and focus to 009, GSAP weight to 011.
+- 2026-12-21 — 008 planned: 6 test files, 6 steps. One text source (`stopView`) for dialog and list; the HUD is the counter and hint, the header already carrying the links.
+- 2026-12-22 — 008 completed. Tests: 742 unit (+ stopView and stopCounter, `hasWalked`, StopDialog incl. keys and focus, Hud, StopList parity, Walk composition) and 258 e2e (+ dialog: expand and collapse by click and keys with focus, focus kept on a dot, walking away collapses, the hint, dialog vs list text incl. stats, Next actions and release into the footer, every stop at 1× and 2× in three browsers; the 007 horizon snapshots replaced). Shipped: the short and expanded stop dialog, the HUD counter and hint, the hidden HTML stop list, the Next stop as the contact invitation. Refactor: one text source and shared stop markup for dialog and list, `useExpandable` and `useScrollWalk`, the engine's `isOnStage`, a `data-walk="ready"` signal, a store catch-up after refreshes. Spec: the hint hides after the first walk between stops (André to confirm). Known: a rare Firefox flake on the banner Walk click (about 1 in 80 under load).
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.

@@ -18,6 +18,9 @@ export function buildingsFrom(placed: readonly PlacedStop[]): Building[] {
 /** A building's footprint on screen: its full width, from its top row down to the ground line. */
 type Box = { left: number; top: number; width: number; bottom: number; emphasis: Emphasis; isLit: boolean };
 
+/** How far from its x a building reaches on either side, flag included: a click this close hits it. */
+export const BUILDING_REACH = 26;
+
 /** Emphasis decides weight (spec §3.3): landmarks tall, regular standard, minor small. */
 const SIZES: Record<Emphasis, { width: number; height: number }> = {
   landmark: { width: 40, height: 120 },

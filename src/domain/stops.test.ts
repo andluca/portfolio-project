@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeStop } from "@/test/factories";
-import { chronological, formatWhen, walkStops } from "./stops";
+import { chronological, formatWhen, stopLabel, walkStops } from "./stops";
 
 describe("chronological", () => {
   it("orders stops by start date", () => {
@@ -76,5 +76,18 @@ describe("walkStops", () => {
       "ilexinventory",
       "next",
     ]);
+  });
+});
+
+describe("stopLabel", () => {
+  it("names a stop by its organization and role, so two stops at one place stay apart", () => {
+    const unicamp = makeStop({ org: "Unicamp", role: { en: "BSc computer science", pt: "bacharelado" } });
+
+    expect(stopLabel(unicamp, "en")).toBe("Unicamp · BSc computer science");
+    expect(stopLabel(unicamp, "pt")).toBe("Unicamp · bacharelado");
+  });
+
+  it("uses the role alone for a stop without an organization", () => {
+    expect(stopLabel(makeStop({ org: undefined, role: { en: "the rest of the horizon", pt: "o resto" } }), "en")).toBe("the rest of the horizon");
   });
 });

@@ -30,11 +30,11 @@ export type World = {
   /** The whole world for one frame, as seen from the view. */
   draw: (grid: Grid, time: number, view: WorldView) => DrawOp[];
   /**
-   * A canvas scene, seen from whatever view `getView` returns for the current grid. Between
+   * A canvas scene, seen from whatever view `getView` returns for the grid and frame time. Between
    * changes (the grid, the camera, the walker, a visible blink or a walk step) it hands back the
    * same ops without allocating, so the canvas skips repainting: an idle scene costs nothing.
    */
-  scene: (getView: (grid: Grid) => WorldView) => Scene;
+  scene: (getView: (grid: Grid, time: number) => WorldView) => Scene;
 };
 
 export function createWorld(buildings: readonly Building[]): World {
@@ -56,12 +56,12 @@ export function createWorld(buildings: readonly Building[]): World {
     return layers.flatMap((layer) => layer.draw(layerFrame(grid, time, snapped, layer.factor)));
   }
 
-  function scene(getView: (grid: Grid) => WorldView): Scene {
+  function scene(getView: (grid: Grid, time: number) => WorldView): Scene {
     let ops: DrawOp[] = [];
     // What the last drawn frame showed; NaN never equals anything, so the first frame draws.
     const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", blink: NaN, step: NaN };
     return (grid, time) => {
-      const { camera, walker } = getView(grid);
+      const { camera, walker } = getView(grid, time);
       const blink = fireflyStep(grid.artWidth, camera.x, time);
       const step = walkStep(walker, time);
       const isSame =

@@ -9,6 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pixel-art rendering for the upcoming banner and horizon: every art pixel lands on whole screen pixels at any window size, display density and browser zoom, so the art stays sharp. It pauses in background tabs.
 - The home page opens on a pixel-art banner: André's name and role over a dusk scene with the Campinas skyline. It has buttons to walk the horizon or open the quick view, and a header with Quick view, Contact and the language toggle. Contact leads to a footer with the email (copy button), LinkedIn and the resume, and works without JavaScript. Browsers that prefer Portuguese are offered the Portuguese version once.
 - Below the banner, the horizon: every stop of André's career is a building along the ground line, in date order. Schools, offices, the observatory and project stalls each have their own shape. The bigger roles are tall landmarks, and buildings light up once reached. Clouds, mountains and the skyline drift at their own depths. The avatar waits at the first stop for now: walking arrives next.
+- On wider screens the horizon walks:
+  - scrolling down drops the camera from the banner to the ground line, and the avatar gets up and walks from stop to stop;
+  - a scroll released between stops settles on the nearest one;
+  - ←/→ (or A/D) walk one stop, timeline dots jump to a stop, and clicking a building walks there;
+  - at the end, the page moves on to the contact footer.
+- Each stop on the walk opens a short card: the place, dates, role, a one-line summary and its numbers. "More" (or Enter, ↑, E) expands it with the full story and the tech used, and Esc or ↓ closes it. A counter shows the current stop, and a hint shows how to walk until the first step. The last stop is an invitation to get in touch, with the email, LinkedIn and the resume. Every stop's text is also on the page as plain HTML, for screen readers and search.
 
 ## [0.1.0] - 2026-12-21
 

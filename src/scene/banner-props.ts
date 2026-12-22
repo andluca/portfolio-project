@@ -25,7 +25,7 @@ const FIREFLIES = [
 const HILL_EDGE_MARGIN = Math.max(HILL_HALF_WIDTH, ...FIREFLIES.map(([dx]) => dx)) + 2;
 
 /** The hill's world x, set by the width of the opening (banner) view. */
-function hillX(artWidth: number): number {
+export function hillX(artWidth: number): number {
   return Math.min(Math.round(artWidth * HILL_AT), artWidth - HILL_EDGE_MARGIN);
 }
 

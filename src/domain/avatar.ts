@@ -7,6 +7,8 @@ export type AvatarEvent =
   | { type: "walk"; direction: Facing }
   /** Reached a stop. */
   | { type: "arrive" }
+  /** Stopped walking somewhere between stops. */
+  | { type: "halt" }
   /** Settles after arriving. */
   | { type: "rest" };
 
@@ -20,6 +22,8 @@ export function nextAvatar(avatar: Avatar, event: AvatarEvent): Avatar {
       return avatar.mode === "walking" && avatar.facing === event.direction ? avatar : { mode: "walking", facing: event.direction };
     case "arrive":
       return avatar.mode === "walking" ? { ...avatar, mode: "arrived" } : avatar;
+    case "halt":
+      return avatar.mode === "walking" ? { ...avatar, mode: "idle" } : avatar;
     case "rest":
       return avatar.mode === "arrived" ? { ...avatar, mode: "idle" } : avatar;
   }
