@@ -10,13 +10,13 @@ Last updated: 2026-12-21
 - [x] 005-build-banner.md — completed (PR #7, with 006)
 - [x] 006-build-horizon-scene.md — completed (PR #7, with 005)
 - [x] 007-wire-horizon-walk.md — completed (block PR with 008)
-- [ ] 008-build-stop-dialog.md — pending
+- [ ] 008-build-stop-dialog.md — in_progress
 - [ ] 009-add-fallbacks.md — pending
 - [ ] 010-run-design-pass.md — pending (hands-on)
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 7 · In progress: 0 · Pending: 4 · Failed: 0
+Total: 11 · Completed: 7 · In progress: 1 · Pending: 3 · Failed: 0
 
 ## Dependency graph
 ```
@@ -54,6 +54,7 @@ Total: 11 · Completed: 7 · In progress: 0 · Pending: 4 · Failed: 0
 - 2026-12-21 — 006 completed. Tests: 613 unit (+ placeStops, nextAvatar, walk cycle and walker, buildings for every content stop and every kind × emphasis, catalog, walk line, the walk view, cache) and 144 e2e (+ 15 horizon: canvas sizing, horizon snapshots at 1× and 2×, building catalog at 1× and 2×, three browsers). Shipped: building families by kind and emphasis (lit and dark), clouds, the walk line, the walker sprite and state machine, the horizon section at the first stop, the noindex `/engine-test/buildings`. Refactor: `createWorld(buildings)` with plain building data from the server (stop content stays out of the browser bundle), an allocation-free frame cache where each animated layer owns its step, the walker snapped once per frame, the first stop moved to 760. Banner snapshots re-baselined (clouds). Deferred to 007: `data-state`, one stage for both canvases, smooth scroll vs ScrollTrigger, header scroll margin.
 - 2026-12-21 — 007 planned on `feat/007-008-walk` (block 2, off PR #7): 5 test files, 5 steps. One sticky stage for banner and walk (CSS sticky pin, ScrollTrigger for progress and snap); every control scrolls the window, so scroll drives the walk.
 - 2026-12-21 — 007 completed. Tests: 693 unit (+ walk domain incl. snapping, stepStop and settle; stageView; walk store; StopNav; Walk modes and reading order) and 177 e2e (+ 33 walk: pin holds and releases without a jump, scroll and dots in step, snapping, keys incl. rapid presses and ← on the banner, dot jump, building click through the stops between, banner button with focus, resize keeps the stop, nothing pinned below 1024px). Shipped: one sticky stage for banner and walk (CSS sticky, ScrollTrigger for progress and snap, GSAP loaded only in scroll mode), the camera drop and stand-up, scroll-driven walk with `data-state`, keys, dots, building clicks. Refactor: the adapter split into trigger, tween and keys; the pure `stepStop` and `settle`; a cached stage view; the store ignores sub-pixel jitter and refresh measurements. Horizon snapshots re-baselined (stage with dots). Deferred: per-stop snapshots to 008, static-mode `data-state` and focus to 009, GSAP weight to 011.
+- 2026-12-21 — 008 planned: 6 test files, 6 steps. One text source (`stopView`) for dialog and list; the HUD is the counter and hint, the header already carrying the links.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
