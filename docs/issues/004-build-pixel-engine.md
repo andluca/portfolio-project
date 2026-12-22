@@ -25,11 +25,14 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 ## Plan
 ### Tests first
 - `src/domain/pixel-scale.test.ts`: `pixelLayout({ cssWidth, cssHeight, dpr })`.
-  - Common screens at DPR 1, 1.25, 2 and 3.
-  - Extra height gets extra sky, up to the cap, with the rest above the art.
-  - Tiny viewports keep scale 1 and 270 rows.
-  - Fractional device pixels are floored.
-  - Invariants over a grid of viewports: the scale is a whole number, backing = art × scale, the CSS size maps back to whole device pixels, and the ground stays on the bottom edge.
+  - Common screens at DPR 1, 1.25, 2 and 3, and 90/110% zoom: the scale and art grid a visitor gets.
+  - Extra height gets extra sky, up to the cap.
+  - Tiny viewports keep scale 1 and 270 rows, overflowing at the top.
+  - Rules over a grid of viewports, with fractional device sizes and zoom DPRs:
+    - the scale is the largest whole number at which 270 rows fit;
+    - backing = art × scale, shown 1:1 on device pixels;
+    - the canvas starts on a whole device pixel and is centered to within one;
+    - the ground stays on the bottom edge, and nothing goes past the right or bottom edge.
 - `src/scene/test-scene.test.ts`: the test scene returns `DrawOp[]` in whole art-pixel coordinates, using palette colors only. The ground line sits at the bottom row of any layout.
 - `src/engine/loop.test.ts` (fake clock and fake document visibility): ticks while running; stops on `stop()`; pauses when the tab is hidden and resumes when it's visible again.
 - `src/engine/surface.test.ts` (fake canvas and window): resize applies the layout (backing size, CSS size, position) and turns smoothing off again after every resize; a change in `devicePixelRatio` triggers a resize.
@@ -68,6 +71,7 @@ The acceptance criteria above pass, and so does the general gate.
   - `toDevicePixels` stays private, because callers consume the layout, not device pixels;
   - `Viewport.cssWidth` (the window) and `PixelLayout.cssWidth` (the canvas) share a name; their doc comments keep them apart, and a rename would leak into every caller for little gain;
   - tests: a scale 3 cap case was added, because the scale 1 case alone didn't show the cap applies at every scale.
+  - tests, after André's review of PR #6: three example tests pinned derived numbers (998.4 CSS px, a left of 0.8, which side gets the odd leftover column), so they failed on changes nobody would see and said little about the rules. They're gone. The examples now check only the scale and art grid, and their intent moved into the rules over many viewports: on whole device pixels, centered, never past the right or bottom edge. The viewport grid gained fractional device sizes and zoom DPRs, since before it produced only whole device pixels. Mutation check: rounding device pixels instead of flooring them failed 2 old tests and fails 28 new ones; rounding the left margin up instead of down failed 2 old tests and now passes, as it should.
 - **Step 2, `DrawOp` and `testScene`:**
   - `DrawOp.color` is a palette token name, not a hex string, so "palette colors only" is enforced by the type and the painter is the only code that turns a name into hex;
   - `DrawOp` is a union of one (`RectOp`) with a `kind` tag. Sprite frames join it in 006 without breaking callers, so the tag isn't ceremony;
