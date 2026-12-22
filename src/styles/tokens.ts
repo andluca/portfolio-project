@@ -117,24 +117,18 @@ export const palette = {
   pitch: "#5ccf4a",
   guarani: "#1f9e4a",
 
-  // André: brown skin, dark curly hair, a dark green tee, khaki baggy pants, white sneakers (issue 010)
+  // André: brown skin, dark hair, a dark green tee, khaki cargo pants, grey sneakers (issue 010)
   hair: "#1f140e",
-  hairLight: "#3d2a1d",
   skin: "#a86b45",
-  skinShade: "#8a5233",
   tee: "#2a4d33",
-  teeShade: "#1e3a26",
   khaki: "#b9a27c",
   khakiShade: "#98835f",
   sole: "#9a9a9a",
-  // His laptop: the lid, its screen with code, the base and keys
+  // His laptop from the side: the deck and lid, their dark edge, and the screen's glow as it pulses to white
   laptopLid: "#c3cad2",
   laptopEdge: "#7d8691",
   screen: "#cfe8ff",
-  screenDim: "#7fb3e6",
-  code: "#2f6b3a",
-  laptopBase: "#d9dee4",
-  laptopKey: "#59616c",
+  screenGlow: "#e6f4ff",
 
   // São Paulo, far away in the haze
   spHaze: "#8fb2cf",

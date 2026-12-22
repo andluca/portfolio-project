@@ -331,7 +331,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 OQ4 (case study pages) was answered on 2026-12-22: every building gets its own page in v1 (§3.6).
 
 **Refined hands-on, not blocking:**
-- ~~avatar likeness~~ settled 2026-12-22: brown skin, shoulder-length dark curly hair, no beard, a dark green tee, khaki baggy pants, white sneakers; sitting on the banner hill behind his laptop, typing and now and then looking up;
+- ~~avatar likeness~~ settled 2026-12-22: a small, simple figure with no face (the first walker's size): brown skin, dark hair falling to the shoulder, a dark green tee, hyper-baggy khaki cargo pants; sitting on the banner hill with his laptop on his lap, seen from the side, tapping the keys while its screen's glow pulses; he leaves it on the grass when he stands up;
 - ETEC, LenePresentes and IlexInventory dates;
 - all stop wording;
 - resume claims to settle before they appear in copy (the RabbitMQ workers wording, the "read-only hospital monitoring" item).

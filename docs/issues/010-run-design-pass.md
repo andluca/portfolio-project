@@ -72,3 +72,16 @@ Three preview rounds with André: brown skin, shoulder-length dark curly hair (r
 - The hill's geometry moved to `scene/hill.ts`: the avatar (feet on the slope) and the banner props (drawing it) both need it, and importing each other would be a cycle.
 - Sprites are built from parts at load (`arm(swing)`, `legs(back, front)`, the head and its tilted-up version), so the walk cycle, the arrived pose and the sitting loop share one head and torso.
 - The sitting loop keys on the life step like the cities, so the scene cache already repaints it; the laptop is drawn after him so it covers his hands on the keys.
+
+### 2026-12-22 — the avatar, simple again
+
+André turned down the 16×31 avatar (too big-headed, too big to be simple and too small to be detailed). Seven more preview rounds settled it: back to the first walker's size and simplicity, now him. 10×12 art pixels, no face; brown skin, dark hair falling to the shoulder, a dark green tee, hyper-baggy khaki cargo pants (3 px legs, the far one a shade darker, a pocket on the near thigh), grey sneakers. The head animation went (looking up, then down to the screen, read badly at this size); the laptop is now seen from the side (V1): the lid tipped back with its inner edge lit, a light deck over a dark underside, on his lap. Its glow pulses up to white and back every 1.2 s (S1), and one hand taps the deck in bursts. Standing up, he leaves the laptop on the grass, still glowing.
+
+**Refactor findings:**
+- `legs(back, front)` builds the stand, the four walk frames and the arrived pose from one rule; the old `arm(swing)` went with the arm swing (the arms stay at his sides at this size).
+- The laptop is no longer drawn over him: it goes first and he after, so the tapping hand lands on its deck; nothing else of his overlaps it.
+- Where the laptop sits (`LAPTOP_ON_LAP`) and its width live with the sprite in `avatar.ts`; the banner props only place it, so the grass position is derived from the sprite's width instead of a magic column.
+- Seven avatar and laptop tokens the old sprite needed (hairLight, skinShade, teeShade, laptopBase, laptopKey, screenDim, code) were unused and went; `screenGlow` is new, between `screen` and `white`.
+- The world test that found him by his eye (ink) finds him by his skin now: he has no eyes.
+
+Snapshots re-baselined on purpose (the banner, the first-stop path and every stop, at 1× and 2× in three browsers): the avatar and the laptop changed. A second run matched all 288.

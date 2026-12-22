@@ -1,125 +1,61 @@
 import type { AvatarMode } from "@/domain/avatar";
-import type { DrawOp } from "./draw-op";
+import type { DrawOp, PaletteColor } from "./draw-op";
 import { hillHeightAt } from "./hill";
 import type { LayerFrame, Walker } from "./layer";
 import { spriteOps, type SpriteColors, type SpriteGrid } from "./sprite";
 
 /**
- * André, drawn with him in the design pass (issue 010): brown skin, shoulder-length dark curly
- * hair, no beard, a dark green tee, khaki baggy pants, white sneakers. 16 columns by 31 rows, facing
+ * André, drawn with him in the design pass (issue 010): a small, simple figure with no face. Brown
+ * skin, dark hair falling to his shoulder, a dark green tee, hyper-baggy khaki cargo pants (the far
+ * leg a shade darker, a pocket on the near thigh) and grey sneakers. 10 columns by 12 rows, facing
  * right; "left" mirrors him.
  */
 
 /** One walk-cycle frame lasts this long: stepped motion, never a blend (pixel-craft). */
 export const WALK_STEP_MS = 120;
 
-const COLORS: SpriteColors = {
-  H: "hair",
-  h: "hairLight",
-  S: "skin",
-  s: "skinShade",
-  e: "ink",
-  T: "tee",
-  t: "teeShade",
-  P: "khaki",
-  p: "khakiShade",
-  K: "offWhite",
-  k: "sole",
-};
+const WIDTH = 10;
+const COLORS: SpriteColors = { h: "hair", s: "skin", b: "tee", j: "khaki", J: "khakiShade", k: "sole" };
 
-/** His head, facing right; looking up, the whole head tilts back, chin raised. */
-const HEAD: SpriteGrid = [
-  "......hHHh......",
-  "....hHHhHHHh....",
-  "...HHhHHHhHHh...",
-  "..hHHHHhHHHHHh..",
-  "..HHhHHHHHhHHH..",
-  ".hHHHHHHHSSSSHh.",
-  ".HHhHHHHSSSSSSH.",
-  ".HHHHHHSSSSeSSS.",
-  "hHHhHHHSSSSSSSSS",
-  ".HHHHHHsSSSSSSS.",
-  ".HhHHHHsSSSSSSS.",
-  "..HHHhHsSSSSSSs.",
-  "..hHHHHHsSSSSs..",
-  "...HhHHHsss.....",
-];
-const HEAD_UP: SpriteGrid = [
-  "......hHHh......",
-  "....hHHhHHHh....",
-  "...HHhHHHhHHh...",
-  "..hHHHHhHHHHHh..",
-  "..HHhHHHHSSSHH..",
-  ".hHHHHHHSSSSSSh.",
-  ".HHhHHHSSSSeSSSS",
-  ".HHHHHHSSSSSSSSs",
-  "hHHhHHHSSSSSSSS.",
-  ".HHHHHHsSSSSSSs.",
-  ".HhHHHHsSSSSSs..",
-  "..HHHhHHsSSSs...",
-  "..hHHHHHHsss....",
-  "...HhHHHsss.....",
-];
-const SHOULDERS: SpriteGrid = ["...HHTTTTTTTT...", "...TTTTTTTTTTT..", "..TTTTTTTTTTTTT."];
-const UPPER = [...HEAD, ...SHOULDERS];
+const HEAD: SpriteGrid = ["..hhhh....", ".hhhhhh...", ".hhhsss...", ".hhsss...."];
+/** Shoulders (his hair falls onto the back one), arms at his sides, the tee down to the hip. */
+const TORSO: SpriteGrid = ["..hbbbb...", "..bbbbbb..", "..sbbbbs..", "...bbbb..."];
+/** Arrived: his arm up toward the building. */
+const TORSO_ARRIVED: SpriteGrid = ["..hbbbb.s.", "..bbbbbbs.", "..sbbbb...", "...bbbb..."];
 
-/** His arm at his side: the sleeve, then the forearm and hand, swinging `swing` columns as he walks. */
-function arm(swing: number): SpriteGrid {
-  return Array.from({ length: 6 }, (_, row) => {
-    const chars = [...(row < 5 ? "..TTTTTTTTTTTTT." : "...TTTTTTTTTT...")];
-    const column = 7 + (row >= 2 ? Math.sign(swing) : 0) + (row >= 4 ? swing - Math.sign(swing) : 0);
-    chars[column] = row < 4 ? "t" : "S";
-    return chars.join("");
-  });
-}
+const LEG_WIDTH = 3;
+const BACK_LEG_LEFT = 2;
+const FRONT_LEG_LEFT = BACK_LEG_LEFT + LEG_WIDTH;
 
-/** Baggy legs, the back one and the front one spread by `back` and `front` columns at the feet. */
+/**
+ * His legs: the hip, then thigh, shin and shoe rows. Each foot is `back` or `front` columns from where
+ * it stands, the knee halfway. The far leg is a shade darker and its shoe narrower, so the two read
+ * apart even when they touch.
+ */
 function legs(back: number, front: number): SpriteGrid {
-  const rows = 8;
-  return Array.from({ length: rows }, (_, row) => {
-    const chars = Array<string>(16).fill(".");
-    const share = row / (rows - 1);
-    const backLeft = 3 + Math.round(back * share);
-    const frontLeft = 9 + Math.round(front * share);
-    const isShoe = row >= rows - 2;
-    const shoe = row === rows - 1 ? "k" : "K";
-    for (let c = backLeft; c < backLeft + 6; c++) if (c >= 0 && c < 16) chars[c] = isShoe ? shoe : c === backLeft + 5 ? "p" : "P";
-    for (let c = frontLeft; c < frontLeft + (isShoe ? 7 : 6); c++) if (c >= 0 && c < 16) chars[c] = isShoe ? shoe : c === frontLeft ? "p" : "P";
-    if (row === 0) for (let c = 3; c < 15; c++) chars[c] = "P";
-    return chars.join("");
+  const row = () => Array<string>(WIDTH).fill(".");
+  const hip = row().fill("j", BACK_LEG_LEFT, FRONT_LEG_LEFT + LEG_WIDTH);
+  const lower = [1, 2, 3].map((r) => {
+    const chars = row();
+    const isShoe = r === 3;
+    const backLeft = BACK_LEG_LEFT + Math.round((back * r) / 3);
+    const frontLeft = FRONT_LEG_LEFT + Math.round((front * r) / 3);
+    const paint = (from: number, width: number, char: string) => {
+      for (let c = Math.max(0, from); c < Math.min(WIDTH, from + width); c++) chars[c] = char;
+    };
+    paint(backLeft, isShoe ? LEG_WIDTH - 1 : LEG_WIDTH, isShoe ? "k" : "J");
+    paint(frontLeft, isShoe ? LEG_WIDTH + 1 : LEG_WIDTH, isShoe ? "k" : "j");
+    if (r === 1) paint(frontLeft + 1, 1, "J"); // the cargo pocket
+    return chars;
   });
+  return [hip, ...lower].map((chars) => chars.join(""));
 }
 
-const STANDING = [...UPPER, ...arm(0), ...legs(0, 0)];
-const WALK_CYCLE: readonly SpriteGrid[] = [
-  [...UPPER, ...arm(2), ...legs(-4, 4)],
-  [...UPPER, ...arm(1), ...legs(-2, 1)],
-  [...UPPER, ...arm(-2), ...legs(2, -3)],
-  [...UPPER, ...arm(-1), ...legs(1, -1)],
-];
-/** Arrived: his arm up toward the building, looking at it. */
-const ARRIVED = [
-  ...UPPER,
-  "..TTTTTTtttSSS..",
-  "..TTTTTTTTTTTTT.",
-  "..TTTTTTTTTTTTT.",
-  "..TTTTTTTTTTTTT.",
-  "..TTTTTTTTTTTTT.",
-  "...TTTTTTTTTT...",
-  ...legs(0, 0),
-];
+const STANDING = [...HEAD, ...TORSO, ...legs(0, 0)];
+const WALK_CYCLE: readonly SpriteGrid[] = [legs(-1, 2), legs(0, 1), legs(1, -1), legs(0, 0)].map((stride) => [...HEAD, ...TORSO, ...stride]);
+const ARRIVED = [...HEAD, ...TORSO_ARRIVED, ...legs(0, 0)];
 /** Getting up from the hill: on one knee. */
-const RISING = [
-  ...UPPER,
-  "..TTTTTTTTTTTTT.",
-  "..TTTTTTTtTTTTT.",
-  "...TTTTTTSTTTT..",
-  "...PPPPPPPPPPPP.",
-  "...PPPPPPPPPPPPP",
-  "...PPPPPP.PPPPPP",
-  "...kkkkkk.KKKKKK",
-  "..........kkkkkk",
-];
+const RISING = [...HEAD, ...TORSO, legs(0, 0)[0], ".kJJJjjj.."];
 
 /** The sprite frame for a mode at a time: the walk cycle steps while walking, other modes hold. */
 export function walkerFrame(mode: AvatarMode, time: number): SpriteGrid {
@@ -144,29 +80,24 @@ export function drawWalker({ walker, left, horizon, time, artWidth }: LayerFrame
   return spriteOps(grid, COLORS, x, feet - grid.length, { facing: walker.facing });
 }
 
-// ---- On the banner hill: sitting behind the laptop ----
+// ---- On the banner hill: sitting with his laptop on his lap ----
 
-/** Typing: one hand or the other lifts a pixel over the keys. */
-function sittingArms(hand: 0 | 1 | null): SpriteGrid {
-  return [
-    "..TTTTTTTTTTTTT..",
-    `..TTTTTTTTTTTttS${hand === 0 ? "S" : "."}`,
-    `..TTTTTTTTTTTT..${hand === 1 ? "S" : "."}`,
-    "...TTTTTTTTTT....",
-  ];
-}
-const LAP: SpriteGrid = ["..PPPPPPPPPPPPPPP", ".PPPPPPPPPPPPPPPP", ".KpppppppppppppKK"];
+/** Sitting, legs out in front; the laptop rests on his thighs. The hand is filled in per step. */
+const SITTING_BODY: SpriteGrid = ["..hbbbb...", "..bbbbbb..", "...bbbb...", "...bbbb...", "..jjjjjjj.", "..jJjjjjj.", ".kJJJJJJkk"];
+/** His hand on the deck, and lifted a row between taps: sprite rows and column. */
+const HAND_DOWN_ROW = HEAD.length + 2;
+const HAND_UP_ROW = HEAD.length + 1;
+const HAND_COLUMN = 8;
+/** Life steps per tap, and the bursts: he taps for TAP_BURST steps out of every TAP_CYCLE, then rests. */
+const TAP_STEPS = 2;
+const TAP_CYCLE = 40;
+const TAP_BURST = 28;
 
-/** Life steps between hand swaps while typing, and how often and how long he looks up. */
-const TYPE_STEPS = 3;
-const LOOK_EVERY = 60;
-const LOOK_FOR = 15;
-
-/** Him sitting at a life step: typing, or every so often looking up at the horizon. */
+/** Him sitting at a life step: the head holds still, one hand taps the keys in bursts. */
 export function sittingFrame(step: number): SpriteGrid {
-  const isLookingUp = step % LOOK_EVERY >= LOOK_EVERY - LOOK_FOR;
-  const hand = isLookingUp ? null : (Math.floor(step / TYPE_STEPS) % 2) as 0 | 1;
-  return [...(isLookingUp ? HEAD_UP : HEAD), ...SHOULDERS, ...sittingArms(hand), ...LAP];
+  const isHandUp = Math.floor(step / TAP_STEPS) % 2 === 1 && step % TAP_CYCLE < TAP_BURST;
+  const handRow = isHandUp ? HAND_UP_ROW : HAND_DOWN_ROW;
+  return [...HEAD, ...SITTING_BODY].map((row, r) => (r === handRow ? row.slice(0, HAND_COLUMN) + "s" + row.slice(HAND_COLUMN + 1) : row));
 }
 
 /** The sitting sprite, centered on x with its bottom row on `ground`. */
@@ -175,22 +106,19 @@ export function drawSitting(x: number, ground: number, step: number): DrawOp[] {
   return spriteOps(grid, COLORS, x - Math.floor(grid[0].length / 2), ground - grid.length);
 }
 
-/** His laptop, open toward him: the lid with its screen glowing with code, the base with keys. */
-const LAPTOP: SpriteGrid = [
-  "....aAAAAAa",
-  "....aGGGGGa",
-  "...aGcGgGGa",
-  "...aGGcccGa",
-  "...aGgGGGa.",
-  "..aGcccGGa.",
-  "..aGGGgGa..",
-  ".aBdBdBdBa.",
-  "aBdBdBdBBBa",
-  "aaaaaaaaaaa",
-];
-const LAPTOP_COLORS: SpriteColors = { A: "laptopLid", a: "laptopEdge", G: "screen", g: "screenDim", c: "code", B: "laptopBase", d: "laptopKey" };
+/**
+ * His laptop from the side, hinge on the far end: the lid tipped back with its inner edge lit (G), a
+ * light deck over a dark underside, the near corner rounded.
+ */
+const LAPTOP: SpriteGrid = [".....a", "....Ga", "....Ga", "...Ga.", "AAAAa.", ".aaaa."];
+export const LAPTOP_WIDTH = LAPTOP[0].length;
+/** On his lap: the laptop's left edge this many columns right of his center, its bottom this many rows up from his. */
+export const LAPTOP_ON_LAP = { dx: 2, rise: 3 } as const;
+/** The screen's glow, one tone per life step: it brightens to white and eases back, then rests. */
+const GLOW: readonly PaletteColor[] = ["screen", "screen", "screenGlow", "white", "white", "screenGlow", "screen", "screen", "screen", "screen", "screen", "screen"];
 
-/** The laptop with its left edge at x and its bottom row on `ground`. */
-export function drawLaptop(x: number, ground: number): DrawOp[] {
-  return spriteOps(LAPTOP, LAPTOP_COLORS, x, ground - LAPTOP.length);
+/** The laptop at a life step, with its left edge at x and its bottom row on `ground`. */
+export function drawLaptop(x: number, ground: number, step: number): DrawOp[] {
+  const colors: SpriteColors = { A: "laptopLid", a: "laptopEdge", G: GLOW[step % GLOW.length] };
+  return spriteOps(LAPTOP, colors, x, ground - LAPTOP.length);
 }

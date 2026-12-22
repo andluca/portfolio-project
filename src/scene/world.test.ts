@@ -162,8 +162,8 @@ describe("the walk", () => {
     const sitting = drawBannerProps(layerFrame(grid, 0, { camera: { x: 0, y: 0 } }, 1));
     const empty = drawBannerProps(layerFrame(grid, 0, view, 1));
 
-    expect(sitting.some((op) => op.color === "ink")).toBe(true);
-    expect(empty.some((op) => op.color === "ink")).toBe(false);
+    expect(sitting.some((op) => op.color === "skin")).toBe(true);
+    expect(empty.some((op) => op.color === "skin")).toBe(false);
   });
 });
 
