@@ -6,8 +6,8 @@ Last updated: 2026-12-21
 - [x] 001-bootstrap-project.md — completed
 - [x] 002-model-content.md — completed
 - [x] 003-build-quick-view.md — completed
-- [x] 004-build-pixel-engine.md — completed (PR #6, awaiting André's review)
-- [ ] 005-build-banner.md — pending
+- [x] 004-build-pixel-engine.md — completed (PR #6, merged)
+- [ ] 005-build-banner.md — in_progress
 - [ ] 006-build-horizon-scene.md — pending
 - [ ] 007-wire-horizon-walk.md — pending
 - [ ] 008-build-stop-dialog.md — pending
@@ -16,7 +16,7 @@ Last updated: 2026-12-21
 - [ ] 011-launch-site.md — pending
 
 ## Summary
-Total: 11 · Completed: 4 · In progress: 0 · Pending: 7 · Failed: 0
+Total: 11 · Completed: 4 · In progress: 1 · Pending: 6 · Failed: 0
 
 ## Dependency graph
 ```
@@ -46,6 +46,9 @@ Total: 11 · Completed: 4 · In progress: 0 · Pending: 7 · Failed: 0
 - 2026-12-21 — 003 completed: released as v0.1.0. The tag is on the release commit `131743c`, which is merged into main together with PR #5 (TalkToStellar on the allowlist). Release gate on main: lint, typecheck, 66 unit, build, 45 e2e (Docker, 3 browsers). Production redeploy from main waits on a Vercel CLI login; production already serves the quick view from an earlier manual deploy.
 - 2026-12-21 — Pair mode dropped (André): Claude implements 004 and 006 test-first, and André reviews each PR. Spec §2.5 and Decisions updated.
 - 2026-12-21 — 004 implemented. Tests: 310 unit (+ pixelLayout incl. DPR 1/1.25/2/3 and zoom float noise, test scene, loop, surface, viewport, painter, PixelCanvas) and 84 e2e (+ 39 on `/engine-test`: canvas sizing, palette-only pixels, snapshots at 1×, 2×, 90% and 110% zoom in three browsers). Shipped: domain scaling, scene `DrawOp`, engine loop/surface/viewport/painter/mount, `PixelCanvas`, noindex `/engine-test`. Refactor: the surface split from its browser viewport (container measured, not `innerWidth`), `rect()` moved next to `DrawOp`, the store moved to 007. Review: no blank frame on resize, `watchResolution` extracted, 270–337 rule in spec and pixel-craft. CI green on PR #6; merge waits on André's review.
+- 2026-12-21 — 004 merged (PR #6), after review: the `pixelLayout` tests now check rules over many viewports instead of derived numbers, and the snapshots stay.
+- 2026-12-21 — /build of 005–009 started (André). PRs come in blocks: 005 + 006 (the world), 007 + 008 (the walk), 009 (fallbacks); each block branches off the previous one. Header Contact → `#contact` footer, built in 005 (André). Spec updated.
+- 2026-12-21 — 005 planned: 9 test files, 8 steps. One world drawn by `drawWorld(layout, time, view)` with per-layer parallax; the banner is its opening view.
 
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
