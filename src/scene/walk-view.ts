@@ -1,6 +1,6 @@
 import type { Avatar } from "@/domain/avatar";
 import { INTRO, positionAt } from "@/domain/walk";
-import { hillX } from "./banner-props";
+import { hillX } from "./hill";
 import { BUILDING_REACH } from "./buildings";
 import type { Grid, WorldView } from "./layer";
 import { BANNER_VIEW, walkView } from "./world";

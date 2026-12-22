@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { palette } from "@/styles/tokens";
 import { drawWalker, WALK_STEP_MS, walkerFrame } from "./avatar";
-import { hillHeightAt, hillX } from "./banner-props";
+import { hillHeightAt, hillX } from "./hill";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
 

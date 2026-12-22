@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Avatar } from "@/domain/avatar";
-import { hillX } from "./banner-props";
+import { hillX } from "./hill";
 import { INTRO } from "@/domain/walk";
 import { stageView, stopAtScreenX } from "./walk-view";
 import { BANNER_VIEW, walkView } from "./world";

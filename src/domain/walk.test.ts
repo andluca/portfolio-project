@@ -99,9 +99,11 @@ describe("snapScroll", () => {
     expect(snapScroll(stopScroll(1, layout) + step(1) * 0.7, layout)).toBe(stopScroll(2, layout));
   });
 
-  it("settles on the banner or the first stop during the intro", () => {
-    expect(snapScroll(layout.introPx * 0.3, layout)).toBe(0);
-    expect(snapScroll(layout.introPx * 0.7, layout)).toBe(layout.introPx);
+  // Issue 010: the intro is long now, so once he starts getting up he walks on instead of going back.
+  it("settles back on the banner only while he still sits, else walks on to the first stop", () => {
+    expect(snapScroll(layout.introPx * INTRO.standUpAt * 0.4, layout)).toBe(0);
+    expect(snapScroll(layout.introPx * INTRO.standUpAt * 0.6, layout)).toBe(layout.introPx);
+    expect(snapScroll(layout.introPx * 0.3, layout)).toBe(layout.introPx);
   });
 
   it("leaves the footer alone, past the end of the walk", () => {

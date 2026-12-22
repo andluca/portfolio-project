@@ -63,3 +63,12 @@ André: the avatar goes on the right of the banner; at the start he should stand
 - The intro has three parts with shares derived from the same pace (`INTRO`): the camera drops while he sits, he stands up (rising first), he walks down the hill and on. `stageView` reads them; the camera has no jumps (checked every 0.1% of the intro).
 - The walker's feet follow the hill (`hillHeightAt`), the one function the hill is also drawn from, so he walks down it instead of floating.
 - `INTRO_WALK` (domain/world) is the nominal hill-to-first-stop distance; wider screens walk slightly less ground in the same scroll.
+
+### 2026-12-22 — André's avatar and his laptop
+
+Three preview rounds with André: brown skin, shoulder-length dark curly hair (right from the first round), no beard (a light beard was tried; he has only a little, so none), a dark green tee, khaki baggy pants, white sneakers; 16×31 art pixels, three times the placeholder. On the banner hill he sits behind his laptop (its own prop, twice the size of the first draft, screen lit with code), types, and every few seconds tilts his whole head up to the horizon and back down. Standing up, he rises on one knee and leaves the laptop on the hill. The intro snap now sends him back to the banner only while he still sits; past that he walks on to the first stop (the intro is three screens long now).
+
+**Refactor findings:**
+- The hill's geometry moved to `scene/hill.ts`: the avatar (feet on the slope) and the banner props (drawing it) both need it, and importing each other would be a cycle.
+- Sprites are built from parts at load (`arm(swing)`, `legs(back, front)`, the head and its tilted-up version), so the walk cycle, the arrived pose and the sitting loop share one head and torso.
+- The sitting loop keys on the life step like the cities, so the scene cache already repaints it; the laptop is drawn after him so it covers his hands on the keys.

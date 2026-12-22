@@ -83,13 +83,14 @@ export function nearestStop(progress: number, stopCount: number): number {
 }
 
 /**
- * Where a released scroll settles (spec §3.2): the nearest stop during the walk, the banner or the
- * walk start during the camera drop, and nowhere special past the walk's end.
+ * Where a released scroll settles (spec §3.2): the nearest stop during the walk; during the intro,
+ * the banner if the camera has barely moved, else the first stop; nowhere special past the walk's end.
  */
 export function snapScroll(localScroll: number, layout: WalkLayout): number {
   const lastStop = stopScroll(layout.stopCount - 1, layout);
   if (localScroll > lastStop) return localScroll;
-  if (localScroll < layout.introPx) return localScroll < layout.introPx / 2 ? 0 : layout.introPx;
+  // Back to the banner only while he still sits; once the camera has mostly dropped, he walks on.
+  if (localScroll < layout.introPx) return localScroll < (layout.introPx * INTRO.standUpAt) / 2 ? 0 : layout.introPx;
   return stopScroll(nearestStop(walkAt(localScroll, layout).progress, layout.stopCount), layout);
 }
 
