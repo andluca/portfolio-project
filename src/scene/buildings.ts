@@ -9,11 +9,11 @@ type Emphasis = Stop["emphasis"];
  * What the scene needs to draw a stop: where it stands and its kind and emphasis. Plain data, so
  * server components can hand it to the canvas without shipping the stop content to the browser.
  */
-export type Building = { x: number; kind: Stop["kind"]; emphasis: Emphasis };
+export type Building = { x: number; kind: Stop["kind"]; emphasis: Emphasis; place: Stop["place"] };
 
 /** The buildings for placed stops. */
 export function buildingsFrom(placed: readonly PlacedStop[]): Building[] {
-  return placed.map(({ stop, x }) => ({ x, kind: stop.kind, emphasis: stop.emphasis }));
+  return placed.map(({ stop, x }) => ({ x, kind: stop.kind, emphasis: stop.emphasis, place: stop.place }));
 }
 /** A building's footprint on screen: its full width, from its top row down to the ground line. */
 type Box = { left: number; top: number; width: number; bottom: number; emphasis: Emphasis; isLit: boolean };
@@ -141,7 +141,7 @@ export const BUILDING_KINDS = Object.keys(FAMILIES) as BuildingKind[];
  * once the walker has reached it. The Next stop has no building: the line runs into the horizon.
  */
 export function drawStop(
-  { x, kind, emphasis }: Building,
+  { x, kind, emphasis }: Pick<Building, "x" | "kind" | "emphasis">,
   { left, horizon }: Pick<LayerFrame, "left" | "horizon">,
   { isLit }: { isLit: boolean },
 ): DrawOp[] {

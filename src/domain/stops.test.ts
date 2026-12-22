@@ -65,6 +65,7 @@ describe("walkStops", () => {
   it("walks the career in date order, from ETEC to Next", () => {
     expect(walkStops.map((s) => s.id)).toEqual([
       "etec",
+      "tcc",
       "unicamp",
       "symtropy",
       "advolve",

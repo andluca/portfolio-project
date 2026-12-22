@@ -22,6 +22,9 @@ export const Stat = z.object({ value: Localized, label: Localized }).strict();
 
 export const STOP_KINDS = ["education", "work", "project", "research", "next"] as const;
 export const EMPHASES = ["landmark", "regular", "minor"] as const;
+/** Where a stop happened, which sets the city on the horizon behind it (issue 010). The road leads past the last city. */
+export const PLACES = ["rio-preto", "campinas", "road"] as const;
+export type Place = (typeof PLACES)[number];
 const MAX_STATS = 3;
 const QUICK_STAT_COUNT = 3;
 
@@ -31,6 +34,7 @@ export const StopSchema = z
     org: nonEmpty.optional(),
     kind: z.enum(STOP_KINDS),
     emphasis: z.enum(EMPHASES),
+    place: z.enum(PLACES),
     start: YearMonth,
     end: z.union([YearMonth, z.literal("now")]).optional(),
     isDatePlaceholder: z.boolean().optional(),

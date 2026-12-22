@@ -3,7 +3,7 @@ import { walkStops } from "@/domain/stops";
 import { FIRST_STOP_X, placeStops, STOP_SPACING } from "@/domain/world";
 import { palette } from "@/styles/tokens";
 import { drawWalker, WALK_STEP_MS } from "./avatar";
-import { BLINK_MS, drawBannerProps } from "./banner-props";
+import { drawBannerProps } from "./banner-props";
 import { buildingsFrom } from "./buildings";
 import { layerFrame, type Grid, type Walker, type WorldView } from "./layer";
 import { paintGrid } from "./testing";
@@ -35,10 +35,13 @@ const views: [string, (grid: Grid) => WorldView][] = [
   ["mid-walk", midWalk],
 ];
 
-/** Rows of ground color stacked on the bottom row of a column. */
+/** The soil: red ground with darker clods. */
+const EARTH = new Set(["ground", "groundDark"]);
+
+/** Rows of soil stacked on the bottom row of a column. */
 function earthRows(grid: ReturnType<typeof paintGrid>, x: number): number {
   let rows = 0;
-  while (rows < grid.length && grid[grid.length - 1 - rows][x] === "ground") rows++;
+  while (rows < grid.length && EARTH.has(grid[grid.length - 1 - rows][x] ?? "")) rows++;
   return rows;
 }
 
@@ -56,10 +59,10 @@ describe("drawWorld", () => {
       expect(paintGrid(ops, layout).flat().every((color) => color !== undefined)).toBe(true);
     });
 
-    it.each(views)("keeps the ground along the whole bottom row (%s view)", (_, viewFor) => {
+    it.each(views)("keeps the soil along the whole bottom row (%s view)", (_, viewFor) => {
       const grid = paintGrid(drawWorld(layout, 0, viewFor(layout)), layout);
 
-      expect(grid[layout.artHeight - 1].every((color) => color === "ground")).toBe(true);
+      expect(grid[layout.artHeight - 1].every((color) => EARTH.has(color ?? ""))).toBe(true);
     });
 
     it("sits the ground line lower in the banner than in the walk, so the banner shows more sky", () => {
@@ -114,31 +117,14 @@ describe("drawWorld", () => {
   });
 
   describe("banner props on narrow screens", () => {
-    it.each([120, 130, 480])("keep the hill, avatar and fireflies inside a %i-column grid", (artWidth) => {
+    it.each([120, 130, 480])("keep the hill and avatar inside a %i-column grid", (artWidth) => {
       const frame = layerFrame({ artWidth, artHeight: 281 }, 0, BANNER_VIEW, 1);
 
-      for (const step of [0, 1, 2, 3]) {
-        for (const op of drawBannerProps({ ...frame, time: step * BLINK_MS })) {
-          expect(op.x).toBeGreaterThanOrEqual(0);
-          expect(op.x + op.width).toBeLessThanOrEqual(artWidth);
-          expect(op.y).toBeGreaterThanOrEqual(0);
-        }
+      for (const op of drawBannerProps(frame)) {
+        expect(op.x).toBeGreaterThanOrEqual(0);
+        expect(op.x + op.width).toBeLessThanOrEqual(artWidth);
+        expect(op.y).toBeGreaterThanOrEqual(0);
       }
-    });
-  });
-
-  describe("fireflies", () => {
-    const layout = { artWidth: 480, artHeight: 270 };
-
-    it("blink in steps: the same step always draws the same frame", () => {
-      expect(drawWorld(layout, 1000, BANNER_VIEW)).toEqual(drawWorld(layout, 1000, BANNER_VIEW));
-      expect(drawWorld(layout, 2 * BLINK_MS, BANNER_VIEW)).toEqual(drawWorld(layout, 3 * BLINK_MS - 1, BANNER_VIEW));
-    });
-
-    it("change between steps", () => {
-      const frames = [0, 1, 2, 3].map((step) => JSON.stringify(drawWorld(layout, step * BLINK_MS, BANNER_VIEW)));
-
-      expect(new Set(frames).size).toBeGreaterThan(1);
     });
   });
 });
@@ -199,18 +185,17 @@ describe("worldScene", () => {
   it("hands back the same ops while nothing visible changes, so the canvas can skip the frame", () => {
     const scene = worldScene(() => BANNER_VIEW);
 
-    expect(scene(layout, BLINK_MS + 16)).toBe(scene(layout, BLINK_MS + 300));
+    expect(scene(layout, 16)).toBe(scene(layout, 5000));
   });
 
-  it("redraws when the blink step, the grid or the camera changes", () => {
+  it("redraws when the grid or the camera changes", () => {
     let view = BANNER_VIEW;
     const scene = worldScene(() => view);
     const first = scene(layout, 0);
 
-    expect(scene(layout, BLINK_MS)).not.toBe(first);
-    expect(scene({ ...layout, artWidth: 500 }, BLINK_MS)).not.toBe(first);
+    expect(scene({ ...layout, artWidth: 500 }, 0)).not.toBe(first);
     view = { camera: { x: 10, y: -30 } };
-    expect(scene({ ...layout, artWidth: 500 }, BLINK_MS)).toEqual(drawWorld({ ...layout, artWidth: 500 }, BLINK_MS, view));
+    expect(scene({ ...layout, artWidth: 500 }, 0)).toEqual(drawWorld({ ...layout, artWidth: 500 }, 0, view));
   });
 
   it("redraws when the walker moves, turns or changes mode", () => {
@@ -229,10 +214,10 @@ describe("worldScene", () => {
     expect(scene(layout, 0)).not.toBe(turned);
   });
 
-  it("holds an idle walk still across blink steps once the banner hill is off screen", () => {
+  it("holds an idle walk still over time", () => {
     const idle = worldScene((grid) => walkView(grid, { x: FIRST_STOP_X + 2 * STOP_SPACING, mode: "idle", facing: "right" }));
 
-    expect(idle(layout, 0)).toBe(idle(layout, 5 * BLINK_MS));
+    expect(idle(layout, 0)).toBe(idle(layout, 5000));
   });
 
   it("steps the walk cycle while walking, and holds still while idle", () => {

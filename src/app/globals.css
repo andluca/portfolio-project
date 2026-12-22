@@ -7,6 +7,9 @@
   --color-amber: var(--palette-amber);
   --color-muted: var(--palette-muted);
   --color-sky-high: var(--palette-sky-high);
+  --color-lime: var(--palette-lime);
+  --color-red-orange: var(--palette-red-orange);
+  --color-red-orange-deep: var(--palette-red-orange-deep);
   --font-pixel: var(--font-silkscreen), monospace;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }

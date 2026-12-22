@@ -19,7 +19,7 @@ vi.mock("@/engine/scroll-walk", () => ({
 }));
 
 const view = (i: number) => ({ id: `s${i}`, kind: "work" as const, name: `Stop ${i}`, when: "2024", role: "role", summary: "summary", details: "details", tags: [], stats: [] });
-const stops = [760, 910].map((x, i) => ({ x, kind: "work" as const, emphasis: "regular" as const, label: `Stop ${i}`, view: view(i) }));
+const stops = [760, 910].map((x, i) => ({ x, kind: "work" as const, emphasis: "regular" as const, place: "campinas" as const, label: `Stop ${i}`, view: view(i) }));
 const contact = { email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
 const props = { stops, labels: { nav: "Stops", region: "The walk" }, banner: <h1>André Lucas</h1>, contact, locale: "en" as const };
 

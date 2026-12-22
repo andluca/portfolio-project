@@ -12,7 +12,8 @@ import { PtHint } from "./PtHint";
 export function SiteHeader({ locale, page }: { locale: Locale; page: PageId }) {
   const t = ui[locale].header;
   return (
-    <header className="fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-end gap-x-6 gap-y-2 px-5 py-4 font-pixel text-sm text-paper sm:px-16">
+    // Each item sits on a light plate, so it reads over the sky, the dark stop sections and the footer alike.
+    <header className="fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 px-5 py-4 font-pixel text-sm text-ink *:bg-paper/90 *:px-2 *:py-1 sm:px-16">
       <PtHint locale={locale} page={page} />
       <a href={localePath(locale, PAGE_PATHS.quick)}>
         <span aria-hidden="true">≡ </span>

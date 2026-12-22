@@ -1,17 +1,37 @@
-import type { Stop } from "@/content/schema";
+import type { Place, Stop } from "@/content/schema";
 
 /**
  * World x of the first stop: past the banner's opening view, so the banner shows only its own
- * scene, up to 688 columns (3440×1440). Tunable in the design pass.
+ * scene, up to 688 columns (3440×1440), and a road away from the hometown (issue 010).
  */
-export const FIRST_STOP_X = 760;
+export const FIRST_STOP_X = 1060;
 /** Art pixels between neighboring stops: room for the widest building and some ground. */
 export const STOP_SPACING = 150;
+/** Extra ground where the walk moves to another place: the road between cities (issue 010). */
+export const ROAD_GAP = 400;
 
 /** A stop and where it stands along the ground line. */
 export type PlacedStop = { stop: Stop; x: number };
 
-/** Places stops along the ground line in the order given (walk order), evenly spaced. */
+/** Places stops along the ground line in the order given (walk order): evenly spaced, with a road between places. */
 export function placeStops(stops: readonly Stop[]): PlacedStop[] {
-  return stops.map((stop, i) => ({ stop, x: FIRST_STOP_X + i * STOP_SPACING }));
+  let x = FIRST_STOP_X - STOP_SPACING;
+  return stops.map((stop, i) => {
+    x += STOP_SPACING + (i > 0 && stop.place !== stops[i - 1].place ? ROAD_GAP : 0);
+    return { stop, x };
+  });
+}
+
+/** The stretch of the walk a place covers: from its first stop's x to its last's. */
+export type PlaceSpan = { place: Place; from: number; to: number };
+
+/** Each run of points (stops or their buildings) in one place, in walk order. */
+export function placeSpans(points: readonly { place: Place; x: number }[]): PlaceSpan[] {
+  const spans: PlaceSpan[] = [];
+  for (const { place, x } of points) {
+    const last = spans.at(-1);
+    if (last?.place === place) last.to = x;
+    else spans.push({ place, from: x, to: x });
+  }
+  return spans;
 }

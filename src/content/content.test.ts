@@ -15,6 +15,8 @@ const GLOSSARY = [
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
   "Ciência", "Computação", "André", "Lucas", "Code",
+  // Trabalho de Conclusão de Curso: the generic Brazilian term for a final project, not a name.
+  "TCC",
 ];
 
 type Pair = { en: unknown; pt: unknown };

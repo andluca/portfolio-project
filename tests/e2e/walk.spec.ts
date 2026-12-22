@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { pixelLayout } from "../../src/domain/pixel-scale";
 import { stopScroll, walkLayout } from "../../src/domain/walk";
 import { stopLabel, walkStops } from "../../src/domain/stops";
-import { STOP_SPACING } from "../../src/domain/world";
+import { placeStops } from "../../src/domain/world";
 
 // Issue 007. Spec §3.1 (the camera drop) and §3.2 (desktop walk, other controls).
 
@@ -122,8 +122,11 @@ test.describe("the desktop walk", () => {
   });
 
   test("walks to a clicked building at walking speed, through the stops in between", async ({ page }) => {
+    // Three stops in Campinas, so the clicked building is on screen (no road between them).
+    const from = walkStops.findIndex((stop) => stop.id === "symtropy");
+    const [start, , target] = placeStops(walkStops).slice(from, from + 3);
     await openWalk(page);
-    await scrollToStop(page, 1);
+    await scrollToStop(page, from);
     // Record every stop the dots pass through.
     await page.evaluate(() => {
       const seen: string[] = [];
@@ -134,16 +137,16 @@ test.describe("the desktop walk", () => {
       }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
     });
 
-    // The walker stands at the left third; two stops ahead is 2 × 150 art pixels to the right.
+    // The walker stands at the left third; the target building is its distance in art pixels to the right.
     // The art grid depends on the device pixel ratio (WebKit's profile is 2×), as in the engine.
     const dpr = await page.evaluate(() => devicePixelRatio);
     const { artWidth } = pixelLayout({ cssWidth: VIEWPORT.width, cssHeight: VIEWPORT.height, dpr });
     const box = (await page.locator("[data-state] canvas").boundingBox())!;
-    const column = Math.floor(artWidth / 3) + 2 * STOP_SPACING;
+    const column = Math.floor(artWidth / 3) + (target.x - start.x);
     await page.mouse.click(box.x + ((column + 0.5) * box.width) / artWidth, box.y + box.height - 100);
 
-    await expect(currentDot(page)).toHaveAccessibleName(dotName(3), { timeout: 6000 });
-    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([dotName(2), dotName(3)]);
+    await expect(currentDot(page)).toHaveAccessibleName(dotName(from + 2), { timeout: 6000 });
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([dotName(from + 1), dotName(from + 2)]);
   });
 
   test("starts the walk from the banner's button, and scrolling back up returns the banner", async ({ page }) => {

@@ -9,6 +9,7 @@ function makeStop(overrides: Record<string, unknown> = {}) {
     org: "Acme",
     kind: "work",
     emphasis: "regular",
+    place: "campinas",
     start: "2024-08",
     end: "2025-06",
     role: text("engineer"),
@@ -22,6 +23,11 @@ function makeStop(overrides: Record<string, unknown> = {}) {
 const stat = { value: text("1"), label: text("thing") };
 
 describe("StopSchema", () => {
+  it("rejects a stop without a known place", () => {
+    expect(StopSchema.safeParse(makeStop({ place: undefined })).success).toBe(false);
+    expect(StopSchema.safeParse(makeStop({ place: "sao-paulo" })).success).toBe(false);
+  });
+
   it("accepts a valid stop", () => {
     expect(StopSchema.safeParse(makeStop()).success).toBe(true);
   });

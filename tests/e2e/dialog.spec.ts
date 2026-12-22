@@ -10,6 +10,8 @@ import { stopScroll, walkLayout } from "../../src/domain/walk";
 const VIEWPORT = { width: 1280, height: 720 };
 const layout = walkLayout(VIEWPORT.height, walkStops.length);
 const last = walkStops.length - 1;
+const EVIDENCEONE = walkStops.findIndex((stop) => stop.id === "evidenceone");
+const counterText = (stop: number) => `STOP ${String(stop + 1).padStart(2, "0")} / ${String(walkStops.length).padStart(2, "0")}`;
 const t = ui.en;
 const stage = (page: Page) => page.getByRole("region", { name: t.hud.region });
 
@@ -26,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("expands with 'more' and collapses with 'less', moving focus in and back", async ({ page }) => {
-  await goTo(page, 5);
+  await goTo(page, EVIDENCEONE);
   const more = stage(page).getByRole("button", { name: t.dialog.more });
 
   await more.click();
@@ -40,7 +42,7 @@ test("expands with 'more' and collapses with 'less', moving focus in and back", 
 });
 
 test("expands with E, ↑ or Enter, and collapses with Esc or ↓", async ({ page }) => {
-  await goTo(page, 5);
+  await goTo(page, EVIDENCEONE);
   const details = stage(page).locator("#stop-evidenceone-details");
 
   for (const [open, close] of [["e", "Escape"], ["ArrowUp", "ArrowDown"]]) {
@@ -55,7 +57,7 @@ test("expands with E, ↑ or Enter, and collapses with Esc or ↓", async ({ pag
 });
 
 test("leaves focus on the dot the visitor jumps with, even from an expanded dialog", async ({ page }) => {
-  await goTo(page, 5);
+  await goTo(page, EVIDENCEONE);
   await page.keyboard.press("e");
   const dot = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button").nth(8);
 
@@ -67,7 +69,7 @@ test("leaves focus on the dot the visitor jumps with, even from an expanded dial
 });
 
 test("collapses when the walk moves on", async ({ page }) => {
-  await goTo(page, 5);
+  await goTo(page, EVIDENCEONE);
   await page.keyboard.press("e");
 
   await page.keyboard.press("ArrowRight");
@@ -79,13 +81,13 @@ test("collapses when the walk moves on", async ({ page }) => {
 test("shows the control hint until the walker first moves", async ({ page }) => {
   await page.getByRole("link", { name: t.banner.walk }).click();
   await expect(stage(page).getByText(t.hud.controlHint)).toBeVisible();
-  await expect(stage(page).getByRole("status")).toHaveText("STOP 01 / 11");
+  await expect(stage(page).getByRole("status")).toHaveText(counterText(0));
 
   await page.keyboard.press("ArrowRight");
-  await expect(stage(page).getByRole("status")).toHaveText("STOP 02 / 11");
+  await expect(stage(page).getByRole("status")).toHaveText(counterText(1));
   await page.keyboard.press("ArrowLeft");
 
-  await expect(stage(page).getByRole("status")).toHaveText("STOP 01 / 11");
+  await expect(stage(page).getByRole("status")).toHaveText(counterText(0));
   await expect(stage(page).getByText(t.hud.controlHint)).toHaveCount(0);
 });
 

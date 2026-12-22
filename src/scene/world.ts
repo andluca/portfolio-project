@@ -1,10 +1,10 @@
 import { drawWalker, walkStep } from "./avatar";
-import { drawBannerProps, fireflyStep } from "./banner-props";
+import { backdropLayer, farHillsLayer } from "./backdrop";
+import { drawBannerProps } from "./banner-props";
 import { buildingsLayer, type Building } from "./buildings";
 import { drawClouds } from "./clouds";
 import type { DrawOp, Scene } from "./draw-op";
 import { drawGround } from "./ground";
-import { drawMountains, drawSkyline } from "./landscape";
 import { layerFrame, type Grid, type Layer, type Walker, type WorldView } from "./layer";
 import { drawSky } from "./sky";
 import { walkLineLayer } from "./walk-line";
@@ -31,7 +31,7 @@ export type World = {
   draw: (grid: Grid, time: number, view: WorldView) => DrawOp[];
   /**
    * A canvas scene, seen from whatever view `getView` returns for the grid and frame time. Between
-   * changes (the grid, the camera, the walker, a visible blink or a walk step) it hands back the
+   * changes (the grid, the camera, the walker or a walk step) it hands back the
    * same ops without allocating, so the canvas skips repainting: an idle scene costs nothing.
    */
   scene: (getView: (grid: Grid, time: number) => WorldView) => Scene;
@@ -41,8 +41,8 @@ export function createWorld(buildings: readonly Building[]): World {
   const layers: readonly Layer[] = [
     { name: "sky", factor: 0.1, draw: drawSky },
     { name: "clouds", factor: 0.2, draw: drawClouds },
-    { name: "mountains", factor: 0.3, draw: drawMountains },
-    { name: "skyline", factor: 0.6, draw: drawSkyline },
+    farHillsLayer(buildings),
+    backdropLayer(buildings),
     { name: "ground", factor: 1, draw: drawGround },
     walkLineLayer(buildings),
     buildingsLayer(buildings),
@@ -59,10 +59,9 @@ export function createWorld(buildings: readonly Building[]): World {
   function scene(getView: (grid: Grid, time: number) => WorldView): Scene {
     let ops: DrawOp[] = [];
     // What the last drawn frame showed; NaN never equals anything, so the first frame draws.
-    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", blink: NaN, step: NaN };
+    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", step: NaN };
     return (grid, time) => {
       const { camera, walker } = getView(grid, time);
-      const blink = fireflyStep(grid.artWidth, camera.x, time);
       const step = walkStep(walker, time);
       const isSame =
         grid.artWidth === last.artWidth &&
@@ -72,7 +71,6 @@ export function createWorld(buildings: readonly Building[]): World {
         (walker?.x ?? NO_WALKER) === last.walkerX &&
         (walker?.mode ?? "") === last.mode &&
         (walker?.facing ?? "") === last.facing &&
-        blink === last.blink &&
         step === last.step;
       if (isSame) return ops;
       Object.assign(last, {
@@ -83,7 +81,6 @@ export function createWorld(buildings: readonly Building[]): World {
         walkerX: walker?.x ?? NO_WALKER,
         mode: walker?.mode ?? "",
         facing: walker?.facing ?? "",
-        blink,
         step,
       });
       ops = draw(grid, time, { camera, walker });

@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Each stop on the walk opens a short card: the place, dates, role, a one-line summary and its numbers. "More" (or Enter, ↑, E) expands it with the full story and the tech used, and Esc or ↓ closes it. A counter shows the current stop, and a hint shows how to walk until the first step. The last stop is an invitation to get in touch, with the email, LinkedIn and the resume. Every stop's text is also on the page as plain HTML, for screen readers and search.
 - On phones, with reduced motion, and without JavaScript, the horizon is a vertical path: one screen-tall section per stop, with the world drawn above its text. With reduced motion the pixel art holds still. Keyboard focus is now always visible.
 
+### Changed
+- André's name on the banner is now a pixel-art logo after his own block-letter drawing: green letters with red-orange depth. The name is still text for screen readers and search.
+- The world is daytime and bright: blue sky, a big yellow sun, green hills with orange groves, and red soil under the grass. The banner opens on André's hometown, small on the horizon.
+- The horizon travels with the career: São José do Rio Preto (the Represa, the Swift chimney, ipês) behind ETEC and the new TCC stop, Campinas and its landmarks (Taquaral's caravel, the cathedral, Estação Cultura and the Maria Fumaça, the stadiums, the Castelo tower) behind every job, and at the end a highway with São Paulo far away. A road of fields lies between the cities.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

@@ -124,7 +124,7 @@ test.describe("by keyboard", () => {
       await page.goto("/");
       await expect(page.locator('[data-walk="ready"]')).toBeAttached();
       await page.getByRole("link", { name: t.banner.walk }).click();
-      await expect(counter(page)).toHaveText("STOP 01 / 11");
+      await expect(counter(page)).toHaveText(`STOP 01 / ${String(views.length).padStart(2, "0")}`);
       const dots = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button");
 
       // From the stage: the dialog's toggle, then the dots in walk order.
@@ -134,7 +134,7 @@ test.describe("by keyboard", () => {
         await expect(dots.nth(stop)).toBeFocused();
         expect(await hasFocusRing(dots.nth(stop))).toBe(true);
         await page.keyboard.press("Enter");
-        await expect(counter(page)).toHaveText(`STOP ${String(stop + 1).padStart(2, "0")} / 11`);
+        await expect(counter(page)).toHaveText(`STOP ${String(stop + 1).padStart(2, "0")} / ${String(views.length).padStart(2, "0")}`);
         await page.keyboard.press("Tab");
       }
     });

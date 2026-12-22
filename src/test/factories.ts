@@ -7,6 +7,7 @@ export function makeStop(overrides: Partial<Stop> = {}): Stop {
     id: "s",
     kind: "work",
     emphasis: "regular",
+    place: "campinas",
     start: "2024-01",
     role: t,
     summary: t,

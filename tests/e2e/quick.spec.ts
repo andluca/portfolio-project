@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { walkStops } from "../../src/domain/stops";
 
 const pages = [
   { path: "/quick", title: "The 30-second version", walk: "Walk the horizon", home: "/", timelineName: "Timeline" },
@@ -11,7 +12,7 @@ const pages = [
   },
 ];
 /** Every stop except the Next invitation (11 − 1). */
-const STOPS_BEFORE_NEXT = 10;
+const STOPS_BEFORE_NEXT = walkStops.filter((stop) => stop.kind !== "next").length;
 const EMAIL = "contact.andreloubet@gmail.com";
 
 async function expectEveryElement(page: Page, { title, walk, home, timelineName }: (typeof pages)[number]) {

@@ -1,6 +1,6 @@
 # Spec: Portfolio v1 — Pixel Horizon
 
-Status: approved · Last updated: 2026-12-22 (amended: building pages, clock sky, wordmark)
+Status: approved · Last updated: 2026-12-22 (amended: building pages, clock sky, wordmark, career horizon, TCC stop)
 
 ## Summary
 
@@ -112,7 +112,7 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 - Shows André's name as a pixel wordmark (see below), the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
 - A language toggle, the Quick view link and a Contact link stay visible in a header. Contact is a plain `#contact` link to the page footer, so it works without JS.
 - **Wordmark (amended 2026-12-22).** The name is pixel art after André's 3D block-letter drawing: ANDRÉ over LUCAS, lime letters with red-orange depth toward the bottom left and an ink outline. It is an SVG of rects inside the `h1`, decorative (`aria-hidden`), with the name as real text beside it; never drawn on the canvas. Each of its pixels covers whole device pixels.
-- **Variant: maximal (amended 2026-12-22).** A bright, blocky scene: blue sky, yellow sun, green ground. The opening town is inspired by André's hometown (Severínia): low houses with terracotta roofs, the church, a soccer field, rows of orange groves on the hills, a small lake. The site doesn't name the town. The avatar sits with a laptop on a hill. The sky follows the visitor's clock (§3.7). Art and colors are tuned hands-on.
+- **Variant: maximal (amended 2026-12-22).** A bright, blocky scene: blue sky, yellow sun, green ground. The opening town is inspired by André's hometown (Severínia): low houses with terracotta roofs, the church, a soccer field, rows of orange groves on the hills, a small lake. The site doesn't name the town. The avatar sits with a laptop on a grassy hill on the left. Text is dark on the day sky; the header items sit on light plates so they read over the sky and the dark sections alike. The sky follows the visitor's clock (§3.7). Art and colors are tuned hands-on.
 - **Same world as the horizon.** The banner is the opening camera position over the horizon world, not a separate picture. Its ground line *is* the walk's ground line, drawn by the same engine with the same pixel rules.
 - **Transition, step by step:**
   1. Scrolling from the banner moves the camera down and toward the ground line, with the sky layers lagging behind as parallax.
@@ -124,6 +124,13 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 ### 3.2 Horizon walk
 - **World:** a horizontal ground line. Each stop has a building or landmark along it, in career order. The amber line fills up to the current stop; buildings behind the avatar have lit windows, those ahead are dark.
 - **Parallax:** sky and clouds move slower than the ground.
+- **The horizon follows the career (amended 2026-12-22).** Every stop has a `place`: `rio-preto`, `campinas` or `road`. The backdrop behind a stop is its place's city, so the walk travels:
+  - the banner shows the hometown;
+  - ETEC and the TCC stand in São José do Rio Preto: the Represa Municipal with the musical fountain, capybaras and herons, the Swift complex and its chimney, the modern cathedral and its new tower, ipês in bloom;
+  - every experience from Unicamp on stands in Campinas: Barão Geraldo, Taquaral's lake with the caravel and the planetarium, the Palácio dos Jequitibás, the Metropolitan Cathedral, Estação Cultura with the Maria Fumaça, the Bosque dos Jequitibás, the two stadiums, the Castelo water tower, a plane toward Viracopos;
+  - Next opens onto fields and a highway, with São Paulo small and hazy on the horizon as the next destination.
+
+  Where the place changes, the stops are a road apart (extra ground between them), with fields and orange groves in between. Rio Preto is drawn at full size, Campinas at 70% so it sits further back; scaling happens around each city's own anchor, so a city never slides against its neighbors. Cities are placed from the stops' places, never by hand.
 - **Avatar:** stays near the left third of the screen while the world moves under it. It faces the direction of travel and plays a walk cycle while moving. Its state lives in the domain state machine and is exposed as `data-state` on the horizon element, for tests and styling.
 - **Desktop (≥1024px), scroll-driven:**
   - The section pins and vertical scroll progress maps to position along the horizon.
@@ -157,11 +164,13 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
   - **regular:** a standard building;
   - **minor:** a small structure (stall, shed, sign) with a shorter dialog.
 - **Text fields:** `summary` (the short dialog), `details` (the expanded dialog), `tags` (tech), and `stats` (landmarks only, up to three). All are EN + PT.
-- Adding a stop is a content change only: a new entry with a kind and emphasis, and the scene places it.
+- **Place:** `rio-preto` | `campinas` | `road`: where the stop happened, which sets the city behind it (§3.2). Next is on the road.
+- Adding a stop is a content change only: a new entry with a kind, emphasis and place, and the scene places it.
 
 | Stop | Kind | Emphasis | When | Role (draft) | Stats |
 |---|---|---|---|---|---|
 | ETEC | education | regular | [dates] | technician in systems development | — |
+| TCC (amended 2026-12-22) | project | minor | [date] | final project (TCC) at ETEC, `[TCC topic]` | — |
 | Unicamp | education | regular | Mar 2023 – 2027 | BSc computer science | — |
 | Symtropy | work | regular | Jul 2023 – Aug 2024 | software engineering trainee · full stack | — |
 | Advolve | work | regular | Aug 2024 – Jun 2025 | software engineering intern | — |
@@ -299,6 +308,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Building interaction | Click walks there; Enter/↑ expands the dialog (details + tags); the dialog links into the building's own page (amended 2026-12-22) | Walk only; no interaction | Gives depth on demand without leaving the walk. |
 | Building pages (2026-12-22) | Each building is its own page (`/stops/[id]`), entered through its door | An interior opened over the walk; both | Shareable links, works without JS, indexed by search engines. Back returns to the same stop, so the walk isn't lost. |
 | Sky (2026-12-22) | Follows the visitor's local clock: night, dawn, day, dusk at fixed hours | A fixed dusk sky; a fixed day sky | André's call: if it's day for the visitor it's day on the site, and the same at night. Fixed hours avoid asking for location. |
+| Horizon (2026-12-22) | The backdrop follows the career's places: hometown, Rio Preto, Campinas, the road to São Paulo; stops a road apart where the place changes | One generic skyline along the whole walk | André's call: the walk should travel where he did, with São Paulo ahead as the possible next step. |
 | Name on the banner (2026-12-22) | Pixel wordmark as an SVG in the `h1`, name kept as text | Name set in the pixel font; wordmark drawn on the canvas | André wanted his drawing, not a font. SVG keeps it out of the canvas, crisp, and visible without JS; the text keeps it accessible and indexable. |
 | End of the walk | The Next stop is a contact call to action on an open horizon | A status line ("open to roles") | Turns the end of the walk into an invitation instead of a dead end. The visitor's next step is contacting André. |
 | Spec scope | Structure and mechanics; copy and styling refined hands-on | Specify final copy and colors upfront | André tunes wording and look by building it, point by point. Locking them in the spec would make every tweak a spec change. |
@@ -313,6 +323,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | OQ8 | Custom domain: buy one, and which? | Phase 10 (optional) |
 | OQ9 | Ambient sound (synthesized footsteps and wind, muted by default) in v1 or later? | Nothing in v1 unless added |
 | OQ10 | LinkedIn and GitHub URLs; resume PDFs in EN and PT | Phase 3 (placeholders until then) |
+| OQ11 | The TCC: its topic (described by topic only, unless André allows a name) and its dates | The TCC stop's copy; placeholder `[TCC topic]` until then |
 
 OQ4 (case study pages) was answered on 2026-12-22: every building gets its own page in v1 (§3.6).
 
