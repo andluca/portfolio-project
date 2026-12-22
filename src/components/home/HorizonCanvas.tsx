@@ -7,9 +7,9 @@ import type { Grid, WorldView } from "@/scene/layer";
 import { createWorld, walkView } from "@/scene/world";
 import { PixelCanvas } from "../PixelCanvas";
 
-/** The walk at its start: the walker idle at the first stop. */
-function startScene(buildings: readonly Building[]): Scene {
-  const start = { x: buildings[0]?.x ?? 0, mode: "idle" as const, facing: "right" as const };
+/** The walk paused at a stop: the walker idle beside its building. */
+function restingScene(buildings: readonly Building[], at: number): Scene {
+  const start = { x: buildings[at]?.x ?? 0, mode: "idle" as const, facing: "right" as const };
   // The view only depends on the grid width, so it's built once per width, not every frame.
   let width = NaN;
   let view: WorldView;
@@ -22,9 +22,9 @@ function startScene(buildings: readonly Building[]): Scene {
   });
 }
 
-/** The horizon world at the start of the walk. Issue 007 makes it move. */
-export function HorizonCanvas({ buildings }: { buildings: readonly Building[] }) {
+/** The horizon world seen from one stop, still: a section of the vertical path (spec §3.5). */
+export function HorizonCanvas({ buildings, at }: { buildings: readonly Building[]; at: number }) {
   // Memoized: the canvas remounts the engine whenever its scene function changes.
-  const scene = useMemo(() => startScene(buildings), [buildings]);
+  const scene = useMemo(() => restingScene(buildings, at), [buildings, at]);
   return <PixelCanvas scene={scene} />;
 }
