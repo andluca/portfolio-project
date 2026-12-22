@@ -26,29 +26,7 @@ test.describe("the walk's stage (desktop)", () => {
   });
 });
 
-for (const screen of [
-  { name: "1x", deviceScaleFactor: 1 },
-  { name: "2x", deviceScaleFactor: 2 },
-]) {
-  test.describe(`horizon snapshot, ${screen.name}`, () => {
-    test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: screen.deviceScaleFactor, locale: "en-US" });
-
-    test("matches its snapshot at the first stop", async ({ page }) => {
-      await page.goto("/");
-      await page.locator("[data-state]").waitFor();
-      // The walk starts one viewport down (the camera has dropped): a snap point, so nothing moves.
-      await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: "instant" }));
-      // Once the walker is idle nothing here changes over time (the fireflies are off screen), so
-      // no frozen clock is needed; freezing one makes ScrollTrigger catch up on its timers.
-      // The stage starts idle too, so first see the walk arrive, then settle.
-      await expect(page.locator("[data-state]")).toHaveAttribute("data-state", "arrived");
-      await expect(page.locator("[data-state]")).toHaveAttribute("data-state", "idle", { timeout: 10_000 });
-      await page.evaluate(() => document.fonts.ready);
-
-      await expect(page).toHaveScreenshot(`horizon-${screen.name}.png`, { scale: "device" });
-    });
-  });
-}
+// The walk at each stop is snapshotted in dialog.spec.ts (every stop, 1× and 2×).
 
 // 1920×540 at 1× and 960×270 at 2× are both 1920×540 device pixels: scale 2, a 960-column grid.
 for (const screen of [

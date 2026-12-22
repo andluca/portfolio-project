@@ -1,8 +1,7 @@
 import type { Locale } from "@/content/locales";
 import type { Profile } from "@/content/schema";
 import { ui } from "@/content/ui";
-import { ActionLink } from "./ActionLink";
-import { EmailCopy } from "./EmailCopy";
+import { ContactActions, contactFor } from "./ContactActions";
 
 /**
  * The page footer and the header's `#contact` target (spec §3.5): the email as text with a copy
@@ -15,14 +14,7 @@ export function ContactFooter({ profile, locale }: { profile: Profile; locale: L
       <h2 id="contact-title" className="font-pixel text-2xl">
         {t.footer.contact}
       </h2>
-      <EmailCopy email={profile.email} labels={t.next} />
-      <div className="flex flex-wrap gap-3">
-        <ActionLink {...profile.links.linkedin}>{t.next.linkedin}</ActionLink>
-        <ActionLink {...profile.resume[locale]}>
-          <span aria-hidden="true">↓ </span>
-          {t.next.resume}
-        </ActionLink>
-      </div>
+      <ContactActions contact={contactFor(profile, locale)} locale={locale} />
     </footer>
   );
 }

@@ -133,14 +133,14 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
   - All of these drive the same store as scroll, so they stay in sync. On desktop, moving by keys, dots or clicks also updates the scroll position, so scroll and walk never disagree.
 - **Dialog (HTML), two states:**
   - **Short (default):** the current stop's name, dates, role, a 1–2 sentence body, and up to three stats. It must read in about 3 seconds: headline and number first.
-  - **Expanded:** Enter, ↑, E or clicking "more" opens a longer body and tech tags. Esc, ↓ or walking away collapses it. Focus moves into the expanded dialog and returns when it closes. In v2 this is where a case-study link goes.
+  - **Expanded:** Enter, ↑, E or clicking "more" opens a longer body and tech tags. Esc, ↓ or walking away collapses it. Focus moves into the expanded dialog and returns when it closes, unless the visitor has moved it elsewhere (a dot). In v2 this is where a case-study link goes.
 - **HUD:**
   - stop counter ("STOP 05 / 11"), derived from the stop list;
-  - a control hint ("scroll or ← → to walk") until the first interaction;
+  - a control hint ("scroll or ← → to walk") until the visitor first walks from one stop to another;
   - a Quick view link;
   - language toggle;
   - contact links.
-- **HTML parity:** an ordered list of all stops with the same text exists in the DOM as real sections or links. It's visually hidden on desktop and is the layout itself on mobile and without JS.
+- **HTML parity:** an ordered list of all stops with the same text exists in the DOM as real sections or links. It's visually hidden on desktop and is the layout itself on mobile and without JS. Nothing in it takes focus: at Next it says the invitation in words, and the contact footer that follows carries the actions.
 
 ### 3.3 Stops
 
@@ -219,7 +219,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 4 Pixel engine | Scale math unit-tested, including DPR 1, 1.25, 2 and 3. A test scene stays crisp at 90/100/110% zoom in three browsers (visual snapshots). The loop stops when unmounted or the tab is hidden. |
 | 5 Banner | The maximal banner structure renders in the shared world with placeholder art: name, role, both buttons, scroll hint, header. Buttons work. Visual snapshots in three browsers. |
 | 6 Horizon scene | Every stop in content is drawn from its kind and emphasis; adding a stop needs no scene code. Landmark, regular and minor are visibly distinct. with lit and dark states. Parallax works. Avatar walk cycle and state machine are tested. Scene `DrawOp[]` is unit-tested per stop. |
-| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog expands and collapses by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first input. |
+| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog expands and collapses by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first walk between stops. |
 | 8 Fallbacks | Reduced-motion, 390px and no-JS e2e flows pass. Every stop is reachable by keyboard with visible focus. |
 | 9 Design pass | André signs off on colors, art, sprites, motion and EN/PT copy. Visual snapshots are re-baselined on purpose, each with a note in the log. |
 | 10 Launch | OG images per locale. Sitemap and robots. Lighthouse mobile on `/`: Accessibility ≥ 95, Performance ≥ 90. First-load JS on `/` ≤ 150 KB gzip. Released as v1.0.0. |

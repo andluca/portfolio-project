@@ -16,7 +16,7 @@ const stage = (page: Page) => page.locator("[data-state]");
 
 async function openWalk(page: Page) {
   await page.goto("/");
-  await expect(stage(page)).toBeVisible();
+  await expect(page.locator('[data-walk="ready"]')).toBeAttached();
 }
 
 /** Scrolls instantly and settles; the snap has nothing to do on a stop. */
@@ -153,10 +153,10 @@ test.describe("the desktop walk", () => {
     await page.getByRole("link", { name: "Walk my horizon" }).click();
     await expect(currentDot(page)).toHaveAccessibleName(dotName(0));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(at(0));
-    // Focus moves with the visitor, onto the walk: the next Tab reaches its dots.
+    // Focus moves with the visitor, onto the walk: the next Tab reaches the stop's dialog.
     await expect(page.getByRole("region", { name: "The walk" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("navigation", { name: "Stops" }).getByRole("button").first()).toBeFocused();
+    await expect(page.getByRole("button", { name: "more" })).toBeFocused();
 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();

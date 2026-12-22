@@ -22,6 +22,8 @@ export type Pace = "walk" | "jump";
 export type ScrollWalk = {
   /** Moves to a stop by scrolling there, so scroll stays the walk's one source of truth. */
   walkTo: (stop: number, pace: Pace) => void;
+  /** Whether the walk is on screen: the track spans the window, so its stage is pinned. */
+  isOnStage: () => boolean;
   destroy: () => void;
 };
 
@@ -31,10 +33,15 @@ const now = () => performance.now();
  * Reports the track's scroll to the store and snaps a released scroll to the nearest stop. Scroll
  * positions a refresh reports while measuring aren't the visitor walking, so they're skipped.
  */
-function createWalkTrigger(track: HTMLElement, store: WalkStore) {
+function createWalkTrigger(track: HTMLElement, store: WalkStore, isResizing: () => boolean) {
   let isRefreshing = false;
   const onRefreshInit = () => (isRefreshing = true);
-  const onRefresh = () => (isRefreshing = false);
+  // Updates skipped during a refresh may include the last one (a tween's end), so catch up after
+  // it, unless a resize is under way: that restores the walk's place itself.
+  const onRefresh = () => {
+    isRefreshing = false;
+    if (!isResizing()) store.setScroll(trigger.scroll() - trigger.start, now());
+  };
   ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
   ScrollTrigger.addEventListener("refresh", onRefresh);
 
@@ -102,14 +109,17 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
     track.style.height = `${store.layout().trackPx}px`;
   };
   sizeTrack();
-  const walk = createWalkTrigger(track, store);
+  let isResizing = false;
+  const walk = createWalkTrigger(track, store, () => isResizing);
   const tween = createWalkTween(store, walk.trigger);
+  const isOnStage = () => {
+    const local = window.scrollY - walk.trigger.start;
+    return local >= 0 && local <= walk.trigger.end - walk.trigger.start;
+  };
 
   function onKey(event: KeyboardEvent) {
     const direction = KEY_DIRECTIONS[event.key];
-    if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target)) return;
-    const local = window.scrollY - walk.trigger.start;
-    if (local < 0 || local > walk.trigger.end - walk.trigger.start) return;
+    if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || !isOnStage()) return;
     const from = tween.from();
     const to = stepStop(from, direction, store.layout().stopCount);
     if (to === from) return;
@@ -119,16 +129,19 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
 
   /** A resize changes the track: keep the walk at the same place in stops. */
   function onResize() {
+    isResizing = true;
     sizeTrack();
     const local = store.localScroll();
     ScrollTrigger.refresh();
     window.scrollTo({ top: walk.trigger.start + local, behavior: "instant" });
+    isResizing = false;
   }
 
   window.addEventListener("keydown", onKey);
   window.addEventListener("resize", onResize);
   return {
     walkTo: tween.walkTo,
+    isOnStage,
     destroy() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);

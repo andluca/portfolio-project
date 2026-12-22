@@ -46,6 +46,29 @@ describe("createWalkStore", () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
+  describe("hasWalked (for the control hint)", () => {
+    it("stays false through the camera drop and at the first stop", () => {
+      const store = make();
+      store.setScroll(200, 0);
+      store.setScroll(stopScroll(0, layout), 10);
+
+      expect(store.hasWalked()).toBe(false);
+    });
+
+    it("turns true once the walk moves from one stop to another, telling React", () => {
+      const store = make();
+      store.setScroll(stopScroll(0, layout), 0);
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.setScroll(stopScroll(1, layout), 10);
+      store.setScroll(stopScroll(2, layout), 20);
+
+      expect(store.hasWalked()).toBe(true);
+      expect(listener).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe("the avatar", () => {
     it("walks the way the scroll goes", () => {
       const store = make();

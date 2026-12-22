@@ -60,7 +60,7 @@ for (const { locale, path, quickPath, toggle } of banners) {
 
       await page.getByRole("banner").getByRole("link", { name: t.header.contact }).click();
 
-      await expect(page.getByText(profile.email)).toBeInViewport();
+      await expect(page.locator("footer#contact").getByText(profile.email)).toBeInViewport();
     });
   });
 }
@@ -73,7 +73,7 @@ test.describe("without JS", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: profile.name })).toBeVisible();
     await page.getByRole("banner").getByRole("link", { name: ui.en.header.contact }).click();
-    await expect(page.getByText(profile.email)).toBeInViewport();
+    await expect(page.locator("footer#contact").getByText(profile.email)).toBeInViewport();
   });
 });
 

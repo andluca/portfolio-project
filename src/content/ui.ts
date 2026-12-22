@@ -26,6 +26,7 @@ const en = {
     actions: "Resume and contact",
     longWay: "Want the long way?",
   },
+  stops: { title: "Every stop" },
   footer: { contact: "Get in touch" },
   dates: {
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -61,6 +62,7 @@ const pt: UiStrings = {
     actions: "Currículo e contato",
     longWay: "Prefere a versão completa?",
   },
+  stops: { title: "Todas as paradas" },
   footer: { contact: "Entre em contato" },
   dates: {
     months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],

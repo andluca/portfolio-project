@@ -17,6 +17,8 @@ export type WalkStore = {
   subscribe: (listener: () => void) => () => void;
   /** The stop the walker is at or nearest to; -1 while the camera is still dropping from the banner. */
   getStop: () => number;
+  /** Whether the walk has moved from one stop to another yet (the control hint hides after). */
+  hasWalked: () => boolean;
   /** A scroll update: px from the top of the walk track, and when it happened. */
   setScroll: (localScroll: number, time: number) => void;
   /** The walk for a frame at `time`, with the avatar settled for how long it's been still. */
@@ -39,6 +41,7 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
   let movedAt = -Infinity;
   let lastScroll = 0;
   let stop = -1;
+  let walked = false;
   const stopListeners = new Set<() => void>();
   const avatarListeners = new Set<(avatar: Avatar) => void>();
 
@@ -54,6 +57,7 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
       return () => stopListeners.delete(listener);
     },
     getStop: () => stop,
+    hasWalked: () => walked,
     setScroll(localScroll, time) {
       const moved = localScroll - lastScroll;
       if (Math.abs(moved) < MIN_MOVE_PX) return;
@@ -63,6 +67,7 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
       setAvatar(nextAvatar(walk.avatar, { type: "walk", direction: moved > 0 ? "right" : "left" }));
       const current = walk.intro < 1 ? -1 : nearestStop(walk.progress, layout.stopCount);
       if (current === stop) return;
+      walked ||= stop >= 0 && current >= 0;
       stop = current;
       stopListeners.forEach((listener) => listener());
     },
