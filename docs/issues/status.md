@@ -7,8 +7,8 @@ Last updated: 2026-12-21
 - [x] 002-model-content.md — completed
 - [x] 003-build-quick-view.md — completed
 - [x] 004-build-pixel-engine.md — completed (PR #6, merged)
-- [x] 005-build-banner.md — completed (block PR with 006)
-- [x] 006-build-horizon-scene.md — completed (block PR with 005)
+- [x] 005-build-banner.md — completed (PR #7, with 006)
+- [x] 006-build-horizon-scene.md — completed (PR #7, with 005)
 - [ ] 007-wire-horizon-walk.md — pending
 - [ ] 008-build-stop-dialog.md — pending
 - [ ] 009-add-fallbacks.md — pending
