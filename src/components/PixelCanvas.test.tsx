@@ -107,4 +107,23 @@ describe("PixelCanvas", () => {
 
     expect(fillsDuring(() => nextFrames())).toBe(0);
   });
+
+  describe("with reduced motion (spec §3.5)", () => {
+    // A scene that changes every frame, so only a loop that has stopped shows nothing new.
+    const timedScene = (_: unknown, time: number) => [rect(0, 0, 1 + (Math.floor(time) % 4), 1, "ink")];
+    beforeEach(() => vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), addEventListener() {}, removeEventListener() {} })));
+
+    it("paints one still frame and doesn't animate", () => {
+      const fills = fillsDuring(() => render(<PixelCanvas scene={timedScene} />));
+
+      expect(fills).toBeGreaterThan(0);
+      expect(fillsDuring(() => nextFrames(1_000))).toBe(0);
+    });
+
+    it("repaints the still frame when its container resizes", () => {
+      render(<PixelCanvas scene={timedScene} />);
+
+      expect(fillsDuring(() => canvasEnv.resizeContainer(800, 500))).toBeGreaterThan(0);
+    });
+  });
 });

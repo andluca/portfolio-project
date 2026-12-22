@@ -5,9 +5,13 @@ import { paint } from "./painter";
 import { createSurface } from "./surface";
 import { elementViewport } from "./viewport";
 
+/** Visitors who ask for reduced motion get still art (spec §3.5). */
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
 /**
  * Wires the engine to the browser: sizes the canvas to its container, then paints the scene every
- * frame it changes, until the returned function is called. The only place that asks the canvas for a context.
+ * frame it changes, until the returned function is called. With reduced motion there's no frame
+ * loop: one still frame, painted again on each resize. The only place that asks the canvas for a context.
  */
 export function mountPixelCanvas({
   container,
@@ -49,7 +53,7 @@ export function mountPixelCanvas({
   });
 
   surface.start();
-  loop.start();
+  if (!window.matchMedia(REDUCED_MOTION_QUERY).matches) loop.start();
   return () => {
     loop.stop();
     surface.stop();

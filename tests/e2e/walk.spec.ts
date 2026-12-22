@@ -170,7 +170,9 @@ test.describe("below 1024px", () => {
   test("keeps the banner and the horizon as plain sections, with nothing pinned", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.locator("section#horizon canvas")).toHaveCount(1);
-    await expect(page.locator("[data-state]")).toHaveCount(0);
+    // The vertical path (spec §3.5, fallbacks.spec.ts): the world at each stop, the walker resting.
+    await expect(page.locator("#horizon canvas")).toHaveCount(walkStops.length);
+    await expect(page.locator("[data-state]")).toHaveCount(1);
+    await expect(page.locator("#horizon")).toHaveAttribute("data-state", "idle");
   });
 });

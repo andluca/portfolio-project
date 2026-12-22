@@ -61,3 +61,17 @@ General gate: lint, typecheck, test, test:e2e and build pass, and CI is green.
 
 ## Done when
 The acceptance gate above passes in three browsers.
+
+## Refactor findings
+- **Step 1, still frames:** the engine reads `prefers-reduced-motion` once when a canvas mounts. With reduced motion it starts no frame loop: the surface's first sizing paints frame 0, and each resize paints it again. A preference changed mid-visit applies on the next mount.
+- **Step 2, the path:** `HorizonCanvas` frames the world at any stop (`at`) with the walker resting. `StopList` takes an `art` slot, so the hidden list and the visible path are one component with one text source. Without art it renders as before.
+- **Step 3, `StaticSections`:** the banner, then `#horizon` as the path, with `data-state="idle"` and a top scroll margin for the fixed header. The single horizon section from 006 is gone.
+- **Step 4, focus:** one `:focus-visible` rule in `@layer base`. It must sit in a layer: unlayered CSS would beat Tailwind's `outline-none` on the programmatic focus targets.
+- **e2e:**
+  - the horizon spec found the stage canvas through `[data-state]`, which before hydration also matched the path. It now finds it through the stage region;
+  - in the static layout the stops have no Tab stops of their own (008), so "every stop reachable" is checked on desktop through the dots. Each dot shows a ring, and Enter reaches its stop. On a phone, every Tab stop shows a ring.
+- **Snapshots:** the path's first stop at 390px and 2×, in three browsers (3 new). The banner and stop snapshots are unchanged.
+- **Noted for André:**
+  - ETEC's draft summary and details are the same sentence, so the path shows it twice. That's copy, for 010;
+  - the fixed header has no background, so on the path the stop text scrolls under the header links. That's design, for 010.
+- **Deferred to 011:** pausing the path's canvases while they're off screen. Idle frames repaint nothing (a cache comparison each), so it's only a small cost.
