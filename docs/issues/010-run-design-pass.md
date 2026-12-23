@@ -1,3 +1,15 @@
+### 2026-12-23 — coming back, and the room by hand
+
+André: the way back was "just one button, no animation, and it starts all over again"; it should be the same transition back, at the same stop. And the page inside should show it's there, popping or pulled; then "I should be able to pull it up or down, and control the doll with the arrows; a left arrow pressed is the animation of getting out". The pop "looked like nothing" and went; the pull stayed and became real.
+
+- **Coming back:** the page fills with blocks (`leavingAt`), the walk opens at the stop already standing there (`arriveAt`, before the first paint), and the stage plays `comingOutAt`: the blocks clear, the door opens, he steps out of the shadow, it closes. Going in rewrites the history entry to `/#stop`, so the browser's Back lands there too and plays the same.
+- **Why it "started all over":** the router keeps the walk mounted while he's inside (Next 16, cacheComponents). Hidden, the walk detached and cleared its track's height, so the page shrank and the scroll fell to the banner; and it came back still going in. The track keeps its height now, and a walk shown again after going in plays him coming out.
+- **The sheet:** the room is sticky and the text slides over it as the page scrolls; the lime handle drags it either way, or a tap opens it (handle just under the header, still grabbable) or closes it, to the end it's farther from.
+- **The room by hand:** `RoomAndre` walks him in on arrival and with ←/→ (A/D) while held, a step of the walk's pace per frame (`roomWalk`); out past the door, `WayBack` takes him back, the same way the page's button does.
+- Tests: the timelines, `roomWalk`, the store (`arriveAt`, `comeOut`), `playBlocks` both ways, the doorway flag as a moment, `WayBack`, `RoomAndre`, the handle, the walk opening at a stop and coming out (also when the router shows it again), e2e: the way back through the transition, the browser's Back, walking out with ←, the handle.
+
+**Refactor:** going in and coming out are one `Doorway` in the scene and the store, with a direction. One `playBlocks` runs both reveals. The doorway flag is a moment (a timestamp good for a few seconds) instead of read-and-remove, so React's strict mode, which runs effects twice, still finds it. Two test fixes worth keeping: a walk from the previous test could still attach after `afterEach` (reset before each test instead), and the canvas stubs replace `matchMedia` (stub after them).
+
 ### 2026-12-23 — ETEC: its building, its card and its page
 
 André develops the stops one at a time, all of each: building, card, page. ETEC first.

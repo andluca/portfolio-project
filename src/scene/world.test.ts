@@ -178,7 +178,7 @@ describe("the walk", () => {
 describe("going in", () => {
   const grid = { artWidth: 480, artHeight: 270 };
   const etec = buildings.find((building) => building.id === "etec")!;
-  const at = (elapsed: number): WorldView => ({ ...walkView(grid, { x: etec.x, mode: "arrived", facing: "right" }), goingIn: { x: etec.x, frame: goingInAt(elapsed) } });
+  const at = (elapsed: number): WorldView => ({ ...walkView(grid, { x: etec.x, mode: "arrived", facing: "right" }), doorway: { x: etec.x, frame: goingInAt(elapsed) } });
   const painted = (elapsed: number) => paintGrid(drawWorld(grid, 0, at(elapsed)), grid);
   const frameWhen = (test: (frame: ReturnType<typeof goingInAt>) => boolean) => {
     for (let t = 0; t < GOING_IN_MS; t += GOING_IN_FRAME_MS) if (test(goingInAt(t))) return t;

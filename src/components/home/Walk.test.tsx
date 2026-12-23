@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ui } from "@/content/ui";
 import { stopScroll } from "@/domain/walk";
 import type { WalkStore } from "@/engine/walk-store";
-import { GOING_IN_MS } from "@/scene/going-in";
+import { COMING_OUT_MS, GOING_IN_MS } from "@/scene/going-in";
 import { stubCanvasEnvironment } from "@/test/canvas-env";
-import { takeGoingIn } from "../inside/going-in-flag";
+import { crossedDoorway, markDoorway } from "../inside/doorway-flag";
 import { Walk } from "./Walk";
 
 // Issue 007, step 4. Spec §3.2: the scroll-driven walk is for ≥1024px with motion allowed. Every
@@ -32,9 +33,13 @@ function allowScrollWalk(isAllowed: boolean) {
   vi.stubGlobal("matchMedia", () => ({ matches: isAllowed, addEventListener() {}, removeEventListener() {} }));
 }
 
-beforeEach(() => stubCanvasEnvironment());
-afterEach(() => {
+// Reset before each test, not after: a walk from the test before can still finish attaching while
+// it unmounts, and would leave its own store here.
+beforeEach(() => {
   attached.store = undefined;
+  stubCanvasEnvironment();
+});
+afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -123,7 +128,60 @@ describe("Walk", () => {
     act(() => vi.advanceTimersByTime(GOING_IN_MS));
 
     expect(router.push).toHaveBeenCalledWith("/stops/s1");
-    expect(takeGoingIn()).toBe(true);
+    expect(crossedDoorway("in")).toBe(true);
     vi.useRealTimers();
+  });
+
+  // Coming back from a building (André, 2026-12-23): at the same stop, not from the banner.
+  describe("back from a building", () => {
+    beforeEach(() => {
+      vi.stubGlobal("scrollTo", () => {});
+      window.location.hash = "#s1";
+    });
+    afterEach(() => {
+      window.location.hash = "";
+      sessionStorage.clear();
+    });
+
+    it("opens the walk at the stop the link back names, standing there", () => {
+      allowScrollWalk(true);
+      render(<Walk {...props} />);
+
+      expect(within(screen.getByRole("region", { name: "The walk" })).getByRole("heading", { name: "Stop 1" })).toBeInTheDocument();
+    });
+
+    it("comes out of the door when the walk shows again after he went inside (the browser's Back)", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      allowScrollWalk(true);
+      const inside = { ...props, stops: stops.map((stop, i) => (i === 1 ? { ...stop, view: { ...stop.view, inside: "/stops/s1" } } : stop)) };
+      const shown = (mode: "visible" | "hidden") => (
+        <Activity mode={mode}>
+          <Walk {...inside} />
+        </Activity>
+      );
+      const { rerender } = render(shown("visible"));
+      await vi.waitFor(() => expect(attached.store).toBeDefined());
+      fireEvent.click(screen.getByRole("link", { name: ui.en.dialog.goInside }));
+      // The router keeps the page hidden while he's inside, and shows it again on Back.
+      rerender(shown("hidden"));
+      rerender(shown("visible"));
+
+      expect(attached.store!.doorway()?.way).toBe("out");
+      vi.useRealTimers();
+    });
+
+    it("through the transition, keeps the dialog aside until he has come out of the door", () => {
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      allowScrollWalk(true);
+      markDoorway("out");
+      render(<Walk {...props} />);
+      const dialog = () => within(screen.getByRole("region", { name: "The walk" })).getByRole("heading", { name: "Stop 1" });
+
+      expect(screen.getByRole("region", { name: "The walk" })).toHaveAttribute("data-doorway");
+      act(() => vi.advanceTimersByTime(COMING_OUT_MS));
+      expect(screen.getByRole("region", { name: "The walk" })).not.toHaveAttribute("data-doorway");
+      expect(dialog()).toBeVisible();
+      vi.useRealTimers();
+    });
   });
 });

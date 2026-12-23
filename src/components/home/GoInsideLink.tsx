@@ -1,9 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
-
-/** A click the browser should handle itself: a new tab or window, a download. */
-const opensElsewhere = (event: MouseEvent) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+import { opensElsewhere } from "../opens-elsewhere";
 
 /**
  * The way into a stop's building (spec §3.6): a real link, so it works without JS and opens in a

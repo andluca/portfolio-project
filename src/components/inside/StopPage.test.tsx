@@ -1,10 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ui } from "@/content/ui";
 import { insidePage, insideParams } from "./inside-pages";
 import { StopPage } from "./StopPage";
 
 // Issue 010, per stop (spec §3.6): the page inside ETEC, in the banner's palette.
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }) }));
 
 describe("StopPage", () => {
   it.each(["en", "pt"] as const)("shows where the stop is, its name, role, dates, highlights and story in %s", (locale) => {

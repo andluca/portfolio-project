@@ -161,7 +161,8 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
       window.removeEventListener("resize", onResize);
       tween.destroy();
       walk.destroy();
-      track.style.height = "";
+      // The track keeps its height: React set it, and a page kept hidden by the router (Back
+      // from a building) must come back as tall as it was, or the scroll would drop to the top.
     },
   };
 }

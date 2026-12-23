@@ -146,14 +146,35 @@ describe("createWalkStore", () => {
 
       expect(store.goInside(500)).toBe(true);
       expect(store.goInside(900)).toBe(false);
-      expect(store.goingIn()).toEqual({ stop: 2, since: 500 });
+      expect(store.doorway()).toEqual({ stop: 2, since: 500, way: "in" });
     });
 
     it("goes nowhere from the banner, where there's no stop", () => {
       const store = createWalkStore(layout);
 
       expect(store.goInside(500)).toBe(false);
-      expect(store.goingIn()).toBeNull();
+      expect(store.doorway()).toBeNull();
+    });
+  });
+
+  // Coming back from a building (André, 2026-12-23): at the same stop, out of its door.
+  describe("coming back", () => {
+    it("arrives at a stop already standing there, without walking to it", () => {
+      const store = createWalkStore(layout);
+
+      store.arriveAt(stopScroll(2, layout));
+
+      expect(store.getStop()).toBe(2);
+      expect(store.state(0).avatar.mode).toBe("idle");
+    });
+
+    it("comes out of the building at the stop it arrived at, and can go back in", () => {
+      const store = createWalkStore(layout);
+      store.arriveAt(stopScroll(2, layout));
+
+      store.comeOut(100);
+      expect(store.doorway()).toEqual({ stop: 2, since: 100, way: "out" });
+      expect(store.goInside(5_000)).toBe(true);
     });
   });
 });

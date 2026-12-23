@@ -1,5 +1,5 @@
 import type { Avatar } from "@/domain/avatar";
-import type { GoingInFrame } from "./going-in";
+import type { DoorwayFrame } from "./going-in";
 import type { PixelLayout } from "@/domain/pixel-scale";
 import type { DrawOp } from "./draw-op";
 
@@ -12,11 +12,11 @@ export type Camera = { x: number; y: number };
 /** The avatar on the walk: where it stands (world x) and what it's doing; `isRising` while he gets up from the hill. */
 export type Walker = Avatar & { x: number; isRising?: boolean };
 
-/** André going into a building (spec §3.6): which one, by its world x, and the transition's frame. */
-export type GoingIn = { x: number; frame: GoingInFrame };
+/** André at a building's door (spec §3.6), going in or coming out: which building, by its world x, and the frame. */
+export type Doorway = { x: number; frame: DoorwayFrame };
 
-/** Where the camera looks at the world, the walker once the walk has begun, and him going inside. */
-export type WorldView = { camera: Camera; walker?: Walker; goingIn?: GoingIn };
+/** Where the camera looks at the world, the walker once the walk has begun, and him at a building's door. */
+export type WorldView = { camera: Camera; walker?: Walker; doorway?: Doorway };
 
 /** Rows of earth below the ground line when the camera is at walk height. */
 export const GROUND_DEPTH = 54;
@@ -34,7 +34,7 @@ export type LayerFrame = Grid & {
   horizon: number;
   /** The walker, if the walk has begun; the banner has none. */
   walker?: Walker;
-  goingIn?: GoingIn;
+  doorway?: Doorway;
 };
 
 export type Layer = {
@@ -49,7 +49,7 @@ export type Layer = {
  * layers move in visible steps (pixel-craft). Everything is measured from the bottom row, so any
  * height from 270 to 337 rows works.
  */
-export function layerFrame({ artWidth, artHeight }: Grid, time: number, { camera, walker, goingIn }: WorldView, factor: number): LayerFrame {
+export function layerFrame({ artWidth, artHeight }: Grid, time: number, { camera, walker, doorway }: WorldView, factor: number): LayerFrame {
   return {
     artWidth,
     artHeight,
@@ -57,6 +57,6 @@ export function layerFrame({ artWidth, artHeight }: Grid, time: number, { camera
     left: Math.round(camera.x * factor),
     horizon: artHeight - GROUND_DEPTH - Math.round(camera.y * factor),
     walker,
-    goingIn,
+    doorway,
   };
 }

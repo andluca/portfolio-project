@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { Locale } from "@/content/locales";
 import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
@@ -6,8 +7,14 @@ import type { InsideView } from "@/domain/inside";
 import type { Interior } from "@/scene/interior";
 import { ContactFooter } from "../ContactFooter";
 import { SiteHeader } from "../SiteHeader";
+import { BackToWalk } from "./BackToWalk";
 import { BlockReveal } from "./BlockReveal";
 import { InteriorArt, walkInMs } from "./InteriorArt";
+import { SheetHandle } from "./SheetHandle";
+import { WayBack } from "./WayBack";
+import { COMING_IN_MS } from "@/scene/going-in";
+
+
 
 /** Banner-button looks (spec §3.1): red-orange with its deep edge, or ink outlined in lime. */
 const RED = "bg-red-orange text-ink shadow-[0_4px_0_var(--color-red-orange-deep)]";
@@ -15,20 +22,25 @@ const LIME = "bg-ink text-lime outline-2 outline-lime";
 
 /**
  * The page inside a stop's building (spec §3.6), in the banner's palette (André, issue 010): the
- * room on top, then where the stop is, its name in the wordmark's colors, the role and dates, the
- * highlights, the story, and the way back to the walk or on to the next building.
+ * room stays on top while the text, a sheet, slides over it (André, 2026-12-23: pulled up to read,
+ * down to see the room). The sheet says where the stop is, its name in the wordmark's colors, the
+ * role and dates, the highlights, the story, and the way back to the walk or on to the next building.
  */
 export function StopPage({ view, interior, locale }: { view: InsideView; interior: Interior; locale: Locale }) {
   const t = ui[locale].inside;
+  // Arriving through the transition, the cue waits for the blocks to clear and André to walk in.
+  const arrival = { "--arrive-after": `${COMING_IN_MS + walkInMs(interior)}ms` } as CSSProperties;
   return (
-    <>
+    <WayBack href={view.back}>
       <SiteHeader locale={locale} path={`/stops/${view.id}`} />
       <main className="bg-ink text-paper">
-        {/* The top padding clears the fixed header, which wraps to two rows on phones. */}
-        <div className="flex justify-center border-b-[6px] border-red-orange pt-28 sm:pt-20">
+        {/* The room holds still under the sheet. The top padding clears the fixed header, which wraps to two rows on phones. */}
+        <div className="sticky top-0 flex justify-center border-b-[6px] border-red-orange bg-ink pt-28 sm:pt-20">
           <InteriorArt interior={interior} />
         </div>
-        <article aria-labelledby="inside-name" className="mx-auto flex max-w-[68ch] flex-col px-6 pb-24 pt-14">
+        <article aria-labelledby="inside-name" className="arrive-sheet relative z-10 border-t-[6px] border-lime bg-ink" style={arrival}>
+          <SheetHandle label={t.pull} />
+          <div className="mx-auto flex min-h-svh max-w-[68ch] flex-col px-6 pb-24 pt-14">
           <p className="font-pixel text-xs tracking-widest text-lime">
             {view.counter} · {view.place}
           </p>
@@ -45,6 +57,7 @@ export function StopPage({ view, interior, locale }: { view: InsideView; interio
                 // The first highlight leads, on red-orange; the rest are outlined in lime.
                 <li
                   key={`${value}-${label}`}
+                 
                   className={`flex flex-col gap-2 border-2 p-3.5 ${index === 0 ? "border-red-orange bg-red-orange text-ink shadow-[4px_4px_0_var(--color-red-orange-deep)]" : "border-lime shadow-[4px_4px_0_var(--color-lime)]"}`}
                 >
                   <span className={`font-pixel text-2xl leading-tight ${index === 0 ? "" : "text-white"}`}>{value}</span>
@@ -61,10 +74,10 @@ export function StopPage({ view, interior, locale }: { view: InsideView; interio
             ))}
           </div>
           <nav aria-label={ui[locale].hud.dots} className="mt-14 flex flex-wrap justify-between gap-4 font-pixel text-sm">
-            <Link href={view.back} className={`px-5 py-3 ${RED}`}>
+            <BackToWalk href={view.back} className={`px-5 py-3 ${RED}`}>
               <span aria-hidden="true">◀ </span>
               {t.back}
-            </Link>
+            </BackToWalk>
             {view.next && (
               <Link href={view.next.path} className={`px-5 py-3 ${LIME}`}>
                 {t.next.replace("{name}", view.next.name)}
@@ -72,10 +85,11 @@ export function StopPage({ view, interior, locale }: { view: InsideView; interio
               </Link>
             )}
           </nav>
+          </div>
         </article>
       </main>
       <ContactFooter profile={profile} locale={locale} />
       <BlockReveal walkInMs={walkInMs(interior)} />
-    </>
+    </WayBack>
   );
 }

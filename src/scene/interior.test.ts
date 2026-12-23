@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawInterior, type Interior } from "./interior";
+import { drawInterior, ROOM_STEP, roomWalk, type Interior } from "./interior";
 import { paintGrid } from "./testing";
 
 // Issue 010, per stop (spec §3.6): every building's inside shares one room, its furniture by room
@@ -33,5 +33,27 @@ describe("drawInterior", () => {
     const dressed = paint(makeInterior({ furniture: [40], dress: (pen) => pen(44, 30, 2, 2, "red") }));
 
     expect(dressed[30][44]).toBe("red");
+  });
+});
+
+// André, 2026-12-23: the arrows walk him around the room; out the way he came in, he leaves.
+describe("roomWalk", () => {
+  const bounds = { roomWidth: 120, spriteWidth: 10, exitAt: 6 };
+
+  it("walks one step of the walk's pace either way", () => {
+    expect(roomWalk(40, 1, bounds)).toEqual({ x: 40 + ROOM_STEP, isOut: false });
+    expect(roomWalk(40, -1, bounds)).toEqual({ x: 40 - ROOM_STEP, isOut: false });
+  });
+
+  it("stops at the far wall", () => {
+    let x = 90;
+    for (let step = 0; step < 20; step++) x = roomWalk(x, 1, bounds).x;
+
+    expect(x).toBe(bounds.roomWidth - bounds.spriteWidth);
+  });
+
+  it("leaves through the side he came in from", () => {
+    expect(roomWalk(8, -1, bounds).isOut).toBe(true);
+    expect(roomWalk(30, -1, bounds).isOut).toBe(false);
   });
 });

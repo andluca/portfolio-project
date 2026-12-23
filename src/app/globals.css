@@ -106,35 +106,55 @@ html[data-load="slow"] .canvas-loader {
     --px: calc(max(1px, round(down, calc(min(7px, calc((100vw - 2rem) / var(--cols))) * var(--dpr, 1)), 1px)) / var(--dpr, 1));
   }
 }
-/* Arriving through the walk's transition: once the blocks clear, he walks in from the left in whole steps. */
-.inside-andre-walking {
-  display: none;
+/*
+ * The sheet a building's page is written on (André, 2026-12-23): it slides over the room as the
+ * page scrolls, and arriving, it's pulled up from below, overshoots and settles, then its lime
+ * handle bobs: there's a page to read. Through the door, it waits for André to walk in
+ * (<html data-arriving>, --arrive-after).
+ */
+.arrive-sheet {
+  animation: sheet-pull 720ms steps(9) both;
+  animation-delay: var(--cue-from, 0ms);
 }
-html[data-entering] .inside-andre {
-  animation: walk-into-room var(--walk-ms) steps(var(--walk-steps)) var(--walk-delay) both;
+html[data-arriving] .arrive-sheet {
+  --cue-from: var(--arrive-after);
 }
-html[data-entering] .inside-andre-standing {
-  display: none;
+.arrive-handle {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 72px;
+  height: 24px;
+  margin-left: -36px;
+  background: var(--color-lime);
+  clip-path: polygon(0 100%, 12% 0, 88% 0, 100% 100%);
+  cursor: grab;
+  touch-action: none;
+  animation: handle-bob 480ms steps(2) 4;
+  animation-delay: calc(var(--cue-from, 0ms) + 720ms);
 }
-html[data-entering] .inside-andre-walking {
-  display: inline;
+.arrive-handle:active {
+  cursor: grabbing;
 }
-html[data-entering] .inside-andre-strip {
-  animation: walk-strip var(--strip-ms) steps(var(--strip-frames)) infinite;
-}
-@keyframes walk-into-room {
-  from {
-    transform: translateX(var(--walk-from));
+@keyframes sheet-pull {
+  0% {
+    transform: translateY(70vh);
+  }
+  70% {
+    transform: translateY(-18px);
+  }
+  100% {
+    transform: none;
   }
 }
-@keyframes walk-strip {
-  to {
-    transform: translateX(var(--strip-shift));
+@keyframes handle-bob {
+  50% {
+    transform: translateY(-6px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-entering] .inside-andre,
-  html[data-entering] .inside-andre-strip {
+  .arrive-sheet,
+  .arrive-handle {
     animation: none;
   }
 }

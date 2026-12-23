@@ -4,7 +4,7 @@ import { useMemo, type MouseEvent } from "react";
 import type { WalkStore } from "@/engine/walk-store";
 import { reachOf, type Building } from "@/scene/buildings";
 import type { Scene } from "@/scene/draw-op";
-import { goingInAt } from "@/scene/going-in";
+import { COMING_OUT_MS, comingOutAt, goingInAt } from "@/scene/going-in";
 import { BANNER_GROUND, type Grid, type WorldView } from "@/scene/layer";
 import { stageView, stopAtScreenX } from "@/scene/walk-view";
 import { createWorld } from "@/scene/world";
@@ -30,9 +30,12 @@ function stageScene(buildings: readonly Building[], stopXs: readonly number[], s
       seen = { width: grid.artWidth, intro: walk.intro, progress: walk.progress, avatar: walk.avatar };
       view = stageView(walk, grid, stopXs);
     }
-    // Going inside (spec §3.6): the building's door, his shadow and the blocks, frame by frame.
-    const goingIn = store.goingIn();
-    return goingIn ? { ...view, goingIn: { x: stopXs[goingIn.stop], frame: goingInAt(time - goingIn.since) } } : view;
+    // At a building's door (spec §3.6): its door, his shadow and the blocks, frame by frame, going
+    // in or coming out; once he's out, the walk goes on as before.
+    const doorway = store.doorway();
+    const elapsed = doorway ? time - doorway.since : 0;
+    if (!doorway || (doorway.way === "out" && elapsed >= COMING_OUT_MS)) return view;
+    return { ...view, doorway: { x: stopXs[doorway.stop], frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
   });
   return { scene, last };
 }

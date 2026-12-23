@@ -9,7 +9,8 @@ import { BLOCK_LEVELS } from "./pixel-blocks";
 /** 20% faster than the preview's 100 ms, as André asked. */
 export const GOING_IN_FRAME_MS = 80;
 
-export type GoingInFrame = {
+/** One frame at the doorway, going in or coming out. */
+export type DoorwayFrame = {
   /** The frame's number, from 0: the scene repaints when it changes. */
   step: number;
   /** The entered building's door, from closed (0) to open (1). */
@@ -19,7 +20,7 @@ export type GoingInFrame = {
   blocks: number;
 };
 
-type AtTheDoor = Pick<GoingInFrame, "door" | "walker">;
+type AtTheDoor = Pick<DoorwayFrame, "door" | "walker">;
 const AT_THE_DOOR: readonly AtTheDoor[] = [
   { door: 0, walker: "shown" },
   { door: 0.5, walker: "shown" },
@@ -44,10 +45,32 @@ export const COMING_IN_MS = BLOCK_FRAMES * GOING_IN_FRAME_MS;
 const frameAt = (elapsed: number, frames: number) => Math.max(0, Math.min(frames, Math.floor(elapsed / GOING_IN_FRAME_MS)));
 
 /** The walk's frame `elapsed` ms after "go inside". */
-export function goingInAt(elapsed: number): GoingInFrame {
+export function goingInAt(elapsed: number): DoorwayFrame {
   const step = frameAt(elapsed, GOING_IN_FRAMES);
   if (step < AT_THE_DOOR.length) return { step, ...AT_THE_DOOR[step], blocks: 0 };
   return { step, door: 0, walker: "gone", blocks: Math.min(BLOCK_LEVELS, (step - AT_THE_DOOR.length + 1) * BLOCK_STEP) };
+}
+
+/**
+ * Coming back (André, 2026-12-23): the same transition the other way. The page inside fills with
+ * blocks; on the walk they clear off the building, its door opens, he steps out of the dark and
+ * it closes behind him, at the stop he went in.
+ */
+export const LEAVING_MS = BLOCK_FRAMES * GOING_IN_FRAME_MS;
+const COMING_OUT_FRAMES = BLOCK_FRAMES + AT_THE_DOOR.length;
+export const COMING_OUT_MS = COMING_OUT_FRAMES * GOING_IN_FRAME_MS;
+const OUT_OF_THE_DOOR = [...AT_THE_DOOR].reverse();
+
+/** The block levels over the page inside `elapsed` ms after "back to the horizon". */
+export function leavingAt(elapsed: number): number {
+  return Math.min(BLOCK_LEVELS, (frameAt(elapsed, BLOCK_FRAMES) + 1) * BLOCK_STEP);
+}
+
+/** The walk's frame `elapsed` ms after it opens, coming back from a building. */
+export function comingOutAt(elapsed: number): DoorwayFrame {
+  const step = frameAt(elapsed, COMING_OUT_FRAMES);
+  if (step < BLOCK_FRAMES) return { step, door: 0, walker: "gone", blocks: BLOCK_LEVELS - step * BLOCK_STEP };
+  return { step, ...OUT_OF_THE_DOOR[Math.min(step - BLOCK_FRAMES, OUT_OF_THE_DOOR.length - 1)], blocks: 0 };
 }
 
 /** The block levels still over the room `elapsed` ms after the page inside appears. */

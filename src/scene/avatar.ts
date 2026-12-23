@@ -16,7 +16,7 @@ export const WALK_STEP_MS = 120;
 
 const WIDTH = 10;
 const COLORS: SpriteColors = { h: "hair", s: "skin", b: "tee", j: "khaki", J: "khakiShade", k: "sole" };
-/** In a dark doorway, going inside (spec §3.6): his silhouette. */
+/** In a dark doorway, going in or coming out (spec §3.6): his silhouette. */
 const SHADOW: SpriteColors = Object.fromEntries(Object.keys(COLORS).map((char) => [char, "ink"]));
 
 const HEAD: SpriteGrid = ["..hhhh....", ".hhhhhh...", ".hhhsss...", ".hhsss...."];
@@ -74,8 +74,8 @@ export function walkStep(walker: Walker | undefined, time: number): number {
  * The walker on the ground line (or on the banner hill, while he walks down it), centered on its
  * world x, facing the way it goes.
  */
-export function drawWalker({ walker, left, horizon, time, artWidth, goingIn }: LayerFrame): DrawOp[] {
-  const shade = goingIn?.frame.walker;
+export function drawWalker({ walker, left, horizon, time, artWidth, doorway }: LayerFrame): DrawOp[] {
+  const shade = doorway?.frame.walker;
   if (!walker || shade === "gone") return [];
   const grid = walker.isRising ? RISING : walkerFrame(walker.mode, time);
   const x = walker.x - left - Math.floor(grid[0].length / 2);

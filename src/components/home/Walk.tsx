@@ -1,17 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from "react";
 import type { Locale } from "@/content/locales";
 import type { StopView } from "@/domain/stop-view";
 import { stopFromHash } from "@/domain/inside-path";
-import { walkLayout } from "@/domain/walk";
+import { stopScroll, walkLayout } from "@/domain/walk";
 import { sceneNow } from "@/engine/scene-clock";
 import { createWalkStore, type WalkStore } from "@/engine/walk-store";
 import type { Building } from "@/scene/buildings";
-import { GOING_IN_MS } from "@/scene/going-in";
+import { COMING_OUT_MS, GOING_IN_MS } from "@/scene/going-in";
 import type { Contact } from "../ContactActions";
-import { markGoingIn } from "../inside/going-in-flag";
+import { crossedDoorway, markDoorway } from "../inside/doorway-flag";
 import { BannerCanvas } from "./BannerCanvas";
 import { HorizonCanvas } from "./HorizonCanvas";
 import { Hud } from "./Hud";
@@ -65,12 +65,9 @@ function ScrollStage({ stops, labels, banner, contact, locale }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   // Only ever rendered in the browser (the server renders the static sections), so window exists.
   const [store] = useState(() => createWalkStore(walkLayout(window.innerHeight, stops.map((stop) => stop.x))));
-  // A stop page's link back (`/#etec`, spec §3.6) lands at that stop once the walk is up.
-  const walk = useScrollWalk(store, trackRef, (scrollWalk) => {
-    const stop = stopFromHash(window.location.hash, stops.map(({ id }) => id));
-    if (stop >= 0) scrollWalk.walkTo(stop, "jump");
-  });
+  const walk = useScrollWalk(store, trackRef);
   const router = useRouter();
+  useBackFromBuilding(store, stops, trackRef, stageRef);
   const stopLabels = useMemo(() => stops.map((stop) => stop.label), [stops]);
   useAvatarState(store, stageRef);
 
@@ -91,11 +88,14 @@ function ScrollStage({ stops, labels, banner, contact, locale }: Props) {
    * blocks, then the page loads in the app, so the ink holds until it can clear off the room.
    */
   function goInside(href: string) {
+    const stop = store.getStop();
     if (!store.goInside(sceneNow())) return;
     router.prefetch(href);
-    stageRef.current?.setAttribute("data-going-in", "");
+    // The browser's Back then returns to this stop too, not to the top of the walk.
+    window.history.replaceState(null, "", `#${stops[stop].id}`);
+    stageRef.current?.setAttribute("data-doorway", "");
     window.setTimeout(() => {
-      markGoingIn();
+      markDoorway("in");
       router.push(href);
     }, GOING_IN_MS);
   }
@@ -115,8 +115,8 @@ function ScrollStage({ stops, labels, banner, contact, locale }: Props) {
           aria-label={labels.region}
           tabIndex={-1}
           data-state="idle"
-          // Going inside, only the canvas shows: the dialog, HUD and dots step aside.
-          className="sticky top-0 h-svh overflow-hidden bg-sky-high outline-none data-[going-in]:[&>:not(:first-child)]:invisible"
+          // At a building's door, only the canvas shows: the dialog, HUD and dots step aside.
+          className="sticky top-0 h-svh overflow-hidden bg-sky-high outline-none data-[doorway]:[&>:not(:first-child)]:invisible"
         >
           <StageCanvas buildings={stops} store={store} onPickStop={(stop) => walk.walkTo(stop, "walk")} />
           <CurrentDialog store={store} stops={stops} contact={contact} locale={locale} isPinned={walk.isOnStage} onGoInside={goInside} />
@@ -130,6 +130,31 @@ function ScrollStage({ stops, labels, banner, contact, locale }: Props) {
       <StopList views={stops.map((stop) => stop.view)} locale={locale} className="sr-only" />
     </>
   );
+}
+
+/**
+ * Back from a building's page (`/#etec`, spec §3.6): the walk opens at that stop, already standing
+ * there, not at the banner, before the first paint. Through the transition (the page's way back,
+ * or the browser's Back to a walk the router kept while he was inside), the stage starts all ink
+ * and he comes out of the door; the dialog, HUD and dots wait until he has.
+ */
+function useBackFromBuilding(store: WalkStore, stops: readonly WalkStop[], trackRef: RefObject<HTMLDivElement | null>, stageRef: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const wasInside = store.doorway()?.way === "in";
+    const stop = stopFromHash(window.location.hash, stops.map(({ id }) => id));
+    const track = trackRef.current;
+    if (stop >= 0 && track) {
+      const localScroll = stopScroll(stop, store.layout());
+      window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + localScroll, behavior: "instant" });
+      store.arriveAt(localScroll);
+    }
+    if (!wasInside && !crossedDoorway("out")) return;
+    store.comeOut(sceneNow());
+    const stage = stageRef.current;
+    stage?.setAttribute("data-doorway", "");
+    const out = window.setTimeout(() => stage?.removeAttribute("data-doorway"), COMING_OUT_MS);
+    return () => window.clearTimeout(out);
+  }, [store, stops, trackRef, stageRef]);
 }
 
 /**

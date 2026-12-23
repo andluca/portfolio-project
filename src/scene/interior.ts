@@ -89,3 +89,16 @@ function labDesk(pen: Pen, x: number, stand: number): void {
 }
 
 const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk };
+
+/** Art pixels he covers per frame walking in a room: the walk's pace on the horizon. */
+export const ROOM_STEP = 3;
+
+/**
+ * One frame of André walking in a room (André, 2026-12-23): a step either way, stopping at the far
+ * wall. Walking back past `exitAt`, where he came in, he's on his way out of the building.
+ */
+export function roomWalk(x: number, direction: -1 | 1, { roomWidth, spriteWidth, exitAt }: { roomWidth: number; spriteWidth: number; exitAt: number }): { x: number; isOut: boolean } {
+  const next = x + direction * ROOM_STEP;
+  if (direction < 0 && next < exitAt) return { x: next, isOut: true };
+  return { x: Math.min(roomWidth - spriteWidth, Math.max(exitAt, next)), isOut: false };
+}

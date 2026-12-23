@@ -15,7 +15,7 @@ import { walkLineLayer } from "./walk-line";
 
 /** Stand in for the walker's x and the going-in frame when there are none; unlike NaN, they equal themselves. */
 const NO_WALKER = -Infinity;
-const NO_GOING_IN = -1;
+const NO_DOORWAY = -1;
 
 /** The opening view: the banner, before the walk begins. */
 export const BANNER_VIEW: WorldView = { camera: { x: 0, y: -BANNER_RISE } };
@@ -52,24 +52,24 @@ export function createWorld(buildings: readonly Building[]): World {
     buildingsLayer(buildings),
     { name: "banner props", factor: 1, draw: drawBannerProps },
     { name: "walker", factor: 1, draw: drawWalker },
-    // Over everything: the pixel blocks of going inside (spec §3.6).
-    { name: "going in", factor: 1, draw: (frame) => (frame.goingIn ? pixelBlocks(frame, frame.goingIn.frame.blocks) : []) },
+    // Over everything: the pixel blocks at a building's door, going in or coming out (spec §3.6).
+    { name: "doorway blocks", factor: 1, draw: (frame) => (frame.doorway ? pixelBlocks(frame, frame.doorway.frame.blocks) : []) },
   ];
 
-  function draw(grid: Grid, time: number, { camera, walker, goingIn }: WorldView): DrawOp[] {
+  function draw(grid: Grid, time: number, { camera, walker, doorway }: WorldView): DrawOp[] {
     // The camera and the walker snap to whole art pixels once, before any layer moves, so every
     // layer agrees and a slow layer never steps while the ground holds still (pixel-craft).
-    const snapped: WorldView = { camera: { x: Math.round(camera.x), y: Math.round(camera.y) }, walker: walker && { ...walker, x: Math.round(walker.x) }, goingIn };
+    const snapped: WorldView = { camera: { x: Math.round(camera.x), y: Math.round(camera.y) }, walker: walker && { ...walker, x: Math.round(walker.x) }, doorway };
     return layers.flatMap((layer) => layer.draw(layerFrame(grid, time, snapped, layer.factor)));
   }
 
   function scene(getView: (grid: Grid, time: number) => WorldView): Scene {
     let ops: DrawOp[] = [];
     // What the last drawn frame showed; NaN never equals anything, so the first frame draws.
-    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", step: NaN, life: NaN, goingIn: NaN };
+    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", step: NaN, life: NaN, doorway: NaN };
     return (grid, time) => {
-      const { camera, walker, goingIn } = getView(grid, time);
-      const goingInStep = goingIn?.frame.step ?? NO_GOING_IN;
+      const { camera, walker, doorway } = getView(grid, time);
+      const doorwayStep = doorway?.frame.step ?? NO_DOORWAY;
       const step = walkStep(walker, time);
       // The cities are alive (issue 010): the scene moves on once per life step.
       const life = lifeStep(time);
@@ -85,7 +85,7 @@ export function createWorld(buildings: readonly Building[]): World {
         (walker?.facing ?? "") === last.facing &&
         step === last.step &&
         life === last.life &&
-        goingInStep === last.goingIn;
+        doorwayStep === last.doorway;
       if (isSame) return ops;
       Object.assign(last, {
         artWidth: grid.artWidth,
@@ -97,9 +97,9 @@ export function createWorld(buildings: readonly Building[]): World {
         facing: walker?.facing ?? "",
         step,
         life,
-        goingIn: goingInStep,
+        doorway: doorwayStep,
       });
-      ops = draw(grid, time, { camera, walker, goingIn });
+      ops = draw(grid, time, { camera, walker, doorway });
       return ops;
     };
   }

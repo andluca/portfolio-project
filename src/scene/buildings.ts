@@ -173,7 +173,7 @@ export function buildingsLayer(buildings: readonly Building[]): Layer {
       return buildings.flatMap((building) => {
         const screenX = building.x - frame.left;
         if (screenX < -OFFSCREEN_MARGIN || screenX > frame.artWidth + OFFSCREEN_MARGIN) return [];
-        const door = frame.goingIn?.x === building.x ? frame.goingIn.frame.door : 0;
+        const door = frame.doorway?.x === building.x ? frame.doorway.frame.door : 0;
         return drawStop(building, frame, { isLit: frame.walker !== undefined && frame.walker.x >= building.x, door });
       });
     },
