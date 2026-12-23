@@ -1,10 +1,18 @@
 import type { Interior } from "../interior";
-import type { StopArt } from "./art";
-import { etecInterior, etecOutside } from "./etec";
-import { tccInterior, tccOutside } from "./tcc";
+import type { StopArt, StopBuilding } from "./building";
+import { etec } from "./etec";
+import { tcc } from "./tcc";
 
-/** Stops drawn as their own building, by stop id (issue 010, per stop). The rest use their kind's family. */
-export const STOP_ART: Readonly<Record<string, StopArt>> = { etec: etecOutside, tcc: tccOutside };
+/**
+ * Every stop drawn as its own building, by stop id (issue 010): a design (`defineBuilding`) and,
+ * in content, its copy. The rest of the stops use their kind's family until they get one.
+ */
+export const STOP_BUILDINGS: Readonly<Record<string, StopBuilding>> = { etec, tcc };
 
-/** The inside of each stop that has a page (spec §3.6), by stop id. */
-export const STOP_INTERIORS: Readonly<Record<string, Interior>> = { etec: etecInterior, tcc: tccInterior };
+const each = <T,>(pick: (building: StopBuilding) => T) => Object.fromEntries(Object.entries(STOP_BUILDINGS).map(([id, building]) => [id, pick(building)]));
+
+/** How each stop's building is drawn on the walk. */
+export const STOP_ART: Readonly<Record<string, StopArt>> = each((building) => building.outside);
+
+/** The room inside each stop's building (spec §3.6). */
+export const STOP_INTERIORS: Readonly<Record<string, Interior>> = each((building) => building.interior);

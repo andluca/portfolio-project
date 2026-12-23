@@ -4,7 +4,7 @@ import { placeStops, STOP_SPACING } from "@/domain/world";
 import { makeStop } from "@/test/factories";
 import { BUILDING_KINDS, BUILDING_REACH, buildingsFrom, buildingsLayer, drawStop, reachOf } from "./buildings";
 import { drawWith } from "./places/kit";
-import { etecOutside } from "./stops/etec";
+import { etec as etecBuilding } from "./stops/etec";
 import type { DrawOp, PaletteColor } from "./draw-op";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
@@ -89,7 +89,7 @@ describe("a stop with its own building", () => {
   const etec = { id: "etec", x: X, kind: "education" as const, emphasis: "regular" as const };
 
   it("is drawn as its own building instead of its kind's family", () => {
-    const own = drawWith((pen) => etecOutside.draw(pen, X, HORIZON, { isLit: true, door: 0 }));
+    const own = drawWith((pen) => etecBuilding.outside.draw(pen, X, HORIZON, { isLit: true, door: 0 }));
 
     expect(paintGrid(drawStop(etec, { left: 0, horizon: HORIZON }, { isLit: true }), grid)).toEqual(paintGrid(own, grid));
   });
@@ -101,7 +101,7 @@ describe("a stop with its own building", () => {
   });
 
   it("takes clicks as far as its own building reaches; the others, their family's reach", () => {
-    expect(reachOf(etec)).toBe(etecOutside.reach);
+    expect(reachOf(etec)).toBe(etecBuilding.outside.reach);
     expect(reachOf({ id: "s" })).toBe(BUILDING_REACH);
   });
 });

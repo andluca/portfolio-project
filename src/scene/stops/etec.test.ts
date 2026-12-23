@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DrawOp, PaletteColor } from "../draw-op";
 import { drawWith } from "../places/kit";
 import { paintGrid } from "../testing";
-import { etecInterior, etecOutside } from "./etec";
+import { etec } from "./etec";
 
 // Issue 010, per stop: ETEC after André's photo (2026-12-23). Red brick below a cream band, the
 // steel-framed ribbon window upstairs, the curved concrete pergola, palms and globe lamps in
@@ -11,7 +11,7 @@ import { etecInterior, etecOutside } from "./etec";
 const X = 130;
 const BASE = 150;
 const grid = { artWidth: 260, artHeight: 170 };
-const outside = (state: { isLit: boolean; door: number }) => drawWith((pen) => etecOutside.draw(pen, X, BASE, state));
+const outside = (state: { isLit: boolean; door: number }) => drawWith((pen) => etec.outside.draw(pen, X, BASE, state));
 const painted = (ops: readonly DrawOp[]) => paintGrid(ops, grid);
 const count = (ops: readonly DrawOp[], color: PaletteColor) => painted(ops).flat().filter((c) => c === color).length;
 
@@ -29,7 +29,7 @@ describe("ETEC outside", () => {
 
 describe("ETEC inside", () => {
   it("is a lab: the room is furnished with desks and their computers", () => {
-    expect(etecInterior.kind).toBe("lab");
-    expect(etecInterior.furniture.length).toBeGreaterThan(0);
+    expect(etec.interior.kind).toBe("lab");
+    expect(etec.interior.furniture.length).toBeGreaterThan(0);
   });
 });

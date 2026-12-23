@@ -1,6 +1,6 @@
 import type { Interior } from "../interior";
 import type { Pen } from "../places/kit";
-import type { OutsideState, StopArt } from "./art";
+import { defineBuilding, type Door } from "./building";
 
 /**
  * The TCC, Investyo (issue 010, 2026-12-23): André's final project at ETEC, an app for financial
@@ -16,7 +16,20 @@ const LEGS = 4;
 const SNOUT = 4;
 const TAIL = 3;
 
-function drawOutside(pen: Pen, cx: number, base: number, { isLit, door }: OutsideState): void {
+/** A wooden door in its belly, raised on its legs, with a little window. */
+const DOOR: Door = {
+  width: 6,
+  height: BODY - 8,
+  raise: LEGS,
+  frame: "ipePink",
+  opens: "swing",
+  leaf: "wood",
+  window: { dx: 1, dy: 2, width: 4, height: 3, lit: "amber", dark: "window" },
+  knob: { dy: 6, color: "glassYellow" },
+};
+
+/** The pig around its door (the door is the building's, see `building`). */
+function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
   const x = cx - HALF;
   const top = base - LEGS - BODY;
   for (const legX of [x + 3, x + 8, x + WIDTH - 11, x + WIDTH - 6]) pen(legX, base - LEGS, 3, LEGS, "ipePink");
@@ -37,19 +50,8 @@ function drawOutside(pen: Pen, cx: number, base: number, { isLit, door }: Outsid
   const coinTop = top - 4 - (isLit ? 2 : 0);
   pen(cx - 2, coinTop, 4, 4, "glassYellow");
   pen(cx - 2, coinTop, 1, 1, isLit ? "white" : "sunCore");
-  // the door, on the stop: a wooden leaf with a little window, swinging open to the dark
-  pen(cx - 4, top + 7, 8, BODY - 7, "ipePink");
-  pen(cx - 3, top + 8, 6, BODY - 8, "ink");
-  if (door >= 1) return;
-  const leaf = Math.max(1, Math.round(6 * (1 - door)));
-  pen(cx - 3, top + 8, leaf, BODY - 8, "wood");
-  if (leaf >= 4) {
-    pen(cx - 2, top + 10, 4, 3, isLit ? "amber" : "window");
-    pen(cx + leaf - 5, top + 14, 1, 1, "glassYellow");
-  }
 }
 
-export const tccOutside: StopArt = { reach: HALF + SNOUT, draw: drawOutside };
 
 // ---- inside: the room where it was presented ----
 
@@ -84,7 +86,7 @@ function panelTable(pen: Pen, x: number, stand: number): void {
   pen(x + 19, stand - 15, 3, 1, "ink");
 }
 
-export const tccInterior: Interior = {
+const interior: Interior = {
   room: { width: 200, height: 84, wall: "paper", dado: "wallBlue", floor: "lightGray", floorSpeck: "concreteShade" },
   kind: "classroom",
   furniture: [14, 30, 46],
@@ -94,3 +96,5 @@ export const tccInterior: Interior = {
     panelTable(pen, 156, stand);
   },
 };
+
+export const tcc = defineBuilding({ facade, door: DOOR, interior });

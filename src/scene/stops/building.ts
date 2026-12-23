@@ -1,0 +1,100 @@
+import type { PaletteColor } from "../draw-op";
+import type { Interior } from "../interior";
+import { drawWith, type Pen } from "../places/kit";
+
+/**
+ * A stop's own building (issue 010, André 2026-12-23): every one works the same, so a stop is only
+ * its design and its copy. The design is a facade, a door described in a few words, what stands in
+ * front, and the room inside; this module draws the door on the stop, opens it for the transition
+ * (spec §3.6) and works out how far clicks reach. Content gives the stop its card and its page.
+ */
+
+/** How the building looks right now: lit once reached, its door from closed (0) to open (1). */
+export type OutsideState = { isLit: boolean; door: number };
+
+/** Draws part of a building with its door on the stop's x, standing on the ground line (`base`). */
+export type Part = (pen: Pen, x: number, base: number, isLit: boolean) => void;
+
+/**
+ * The door, always on the stop, its way in dark when open. Its opening is `width` × `height`
+ * (width even), its sill `raise` rows above the ground line, a one-pixel `frame` around its top
+ * and sides. It opens by sliding (two leaves part, meeting at `mullion`s, with a `shine` along
+ * their top: glass) or by swinging (one leaf narrows, with a `window` that lights once reached
+ * and a `knob`).
+ */
+export type Door = {
+  width: number;
+  height: number;
+  raise?: number;
+  frame: PaletteColor;
+  opens: "slide" | "swing";
+  leaf: PaletteColor;
+  shine?: PaletteColor;
+  mullion?: PaletteColor;
+  window?: { dx: number; dy: number; width: number; height: number; lit: PaletteColor; dark: PaletteColor };
+  knob?: { dy: number; color: PaletteColor };
+};
+
+export type BuildingDesign = {
+  /** Everything around the door; the door is drawn over it. */
+  facade: Part;
+  door: Door;
+  /** What stands in front of the door, drawn over it. */
+  front?: Part;
+  interior: Interior;
+};
+
+/** What the scene uses to draw a stop as its own building. */
+export type StopArt = {
+  /** How far from its x it reaches on either side: a click this close hits it. */
+  reach: number;
+  draw: (pen: Pen, x: number, base: number, state: OutsideState) => void;
+};
+
+export type StopBuilding = { outside: StopArt; interior: Interior };
+
+export function defineBuilding({ facade, door, front, interior }: BuildingDesign): StopBuilding {
+  const draw = (pen: Pen, x: number, base: number, state: OutsideState) => {
+    facade(pen, x, base, state.isLit);
+    drawDoor(pen, x, base, door, state);
+    front?.(pen, x, base, state.isLit);
+  };
+  return { outside: { reach: reachOf(draw), draw }, interior };
+}
+
+/** How far a building is drawn either side of its stop, closed and lit, in art pixels. */
+function reachOf(draw: StopArt["draw"]): number {
+  const ops = [false, true].flatMap((isLit) => drawWith((pen) => draw(pen, 0, 0, { isLit, door: 0 })));
+  return Math.max(...ops.map((op) => Math.max(-op.x, op.x + op.width - 1)));
+}
+
+function drawDoor(pen: Pen, x: number, base: number, door: Door, { isLit, door: open }: OutsideState): void {
+  const left = x - door.width / 2;
+  const top = base - (door.raise ?? 0) - door.height;
+  pen(left - 1, top - 1, door.width + 2, door.height + 1, door.frame);
+  pen(left, top, door.width, door.height, "ink");
+  if (open >= 1) return;
+
+  if (door.opens === "slide") {
+    const half = door.width / 2;
+    const shift = Math.round(open * half);
+    const leaf = half - shift;
+    if (leaf <= 0) return;
+    for (const leafLeft of [left, x + shift]) {
+      pen(leafLeft, top, leaf, door.height, door.leaf);
+      if (door.shine) pen(leafLeft, top, leaf, 1, door.shine);
+    }
+    if (door.mullion) {
+      pen(x - shift - 1, top, 1, door.height, door.mullion);
+      pen(x + shift, top, 1, door.height, door.mullion);
+    }
+    return;
+  }
+
+  const leaf = Math.max(1, Math.round(door.width * (1 - open)));
+  pen(left, top, leaf, door.height, door.leaf);
+  const window = door.window;
+  if (!window || leaf < window.dx + window.width) return;
+  pen(left + window.dx, top + window.dy, window.width, window.height, isLit ? window.lit : window.dark);
+  if (door.knob) pen(left + leaf - 2, top + door.knob.dy, 1, 1, door.knob.color);
+}

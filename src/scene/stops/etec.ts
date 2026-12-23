@@ -1,7 +1,7 @@
 import type { PaletteColor } from "../draw-op";
 import type { Interior } from "../interior";
 import type { Pen } from "../places/kit";
-import type { OutsideState, StopArt } from "./art";
+import { defineBuilding, type Door } from "./building";
 
 /**
  * ETEC, drawn after André's photo of it (issue 010, 2026-12-23): red brick below a cream band, the
@@ -14,7 +14,8 @@ const WIDTH = 88;
 const HALF = WIDTH / 2;
 /** The pergola overhangs the walls by this much on each side. */
 const OVERHANG = 2;
-const DOOR = { half: 7, rows: 12 };
+/** The glass entrance: two leaves that slide apart, in a steel frame. */
+const DOOR: Door = { width: 14, height: 12, raise: 1, frame: "roadDark", opens: "slide", leaf: "towerWindow", shine: "skyLow", mullion: "roadDark" };
 
 function imperialPalm(pen: Pen, x: number, height: number, base: number): void {
   pen(x, base - height, 2, height, "towerShade");
@@ -30,23 +31,8 @@ function globeLamp(pen: Pen, x: number, base: number, isLit: boolean): void {
   pen(x - 1, base - 16, 3, 3, isLit ? "glassYellow" : "white");
 }
 
-/** The glass entrance: two leaves that slide apart from a dark hall. */
-function entrance(pen: Pen, cx: number, base: number, door: number): void {
-  pen(cx - DOOR.half - 1, base - DOOR.rows - 2, DOOR.half * 2 + 2, DOOR.rows + 1, "roadDark");
-  pen(cx - DOOR.half, base - DOOR.rows - 1, DOOR.half * 2, DOOR.rows, "ink");
-  const shift = Math.round(door * DOOR.half);
-  const leaf = DOOR.half - shift;
-  if (leaf <= 0) return;
-  for (const left of [cx - DOOR.half, cx + shift]) {
-    pen(left, base - DOOR.rows - 1, leaf, DOOR.rows, "towerWindow");
-    pen(left, base - DOOR.rows - 1, leaf, 1, "skyLow");
-  }
-  pen(cx - shift - 1, base - DOOR.rows - 1, 1, DOOR.rows, "roadDark");
-  pen(cx + shift, base - DOOR.rows - 1, 1, DOOR.rows, "roadDark");
-  pen(cx - DOOR.half - 3, base - DOOR.rows - 3, DOOR.half * 2 + 6, 1, "concreteShade");
-}
-
-function drawOutside(pen: Pen, cx: number, base: number, { isLit, door }: OutsideState): void {
+/** Everything around the entrance (the door is the building's, see `building`). */
+function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
   const x = cx - HALF;
   // the ground floor: brick with mortar lines, the band at the door's head
   pen(x, base - 20, WIDTH, 20, "brick");
@@ -60,7 +46,8 @@ function drawOutside(pen: Pen, cx: number, base: number, { isLit, door }: Outsid
     pen(wx + 1, base - 11, 6, 5, "towerWindow");
     pen(wx + 1, base - 11, 6, 1, "skyLow");
   }
-  entrance(pen, cx, base, door);
+  // the entrance's lintel
+  pen(cx - DOOR.width / 2 - 3, base - DOOR.height - (DOOR.raise ?? 0) - 2, DOOR.width + 6, 1, "concreteShade");
   // upstairs: the ribbon window between steel mullions
   pen(x, base - 38, WIDTH, 15, "roadDark");
   for (let k = x + 1; k < x + WIDTH - 1; k += 5) {
@@ -84,7 +71,6 @@ function drawOutside(pen: Pen, cx: number, base: number, { isLit, door }: Outsid
   globeLamp(pen, cx + 36, base, isLit);
 }
 
-export const etecOutside: StopArt = { reach: HALF + OVERHANG, draw: drawOutside };
 
 // ---- inside: the lab ----
 
@@ -138,7 +124,7 @@ function achievements(pen: Pen, x: number, y: number): void {
   medal(pen, x + 24, y, "lightGray", "white", "red");
 }
 
-export const etecInterior: Interior = {
+const interior: Interior = {
   room: { width: 200, height: 84, wall: "paper", dado: "wallBlue", floor: "lightGray", floorSpeck: "concreteShade" },
   kind: "lab",
   furniture: [62, 86, 110, 134],
@@ -149,3 +135,5 @@ export const etecInterior: Interior = {
     achievements(pen, 164, 24);
   },
 };
+
+export const etec = defineBuilding({ facade, door: DOOR, interior });
