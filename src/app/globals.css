@@ -159,6 +159,24 @@ html[data-arriving] .arrive-sheet {
   }
 }
 
+/*
+ * A building page's highlight tiles (StopPage): two by two on phones, --columns from sm up (all in a
+ * row, or two by two when a value has a long word). A value is the pixel font at most 1.5rem,
+ * smaller only when the longest word (--longest characters; Silkscreen's capitals about 0.82em
+ * each) wouldn't fit its tile: it never runs into the next one.
+ */
+.highlights {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 40rem) {
+  .highlights {
+    grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+  }
+}
+.highlight-value {
+  font-size: min(1.5rem, calc(100cqi / (var(--longest, 8) * 0.82)));
+}
+
 /* Nearest-neighbor scaling for pixel art; crisp-edges first for browsers without pixelated. */
 @utility pixelated {
   image-rendering: crisp-edges;

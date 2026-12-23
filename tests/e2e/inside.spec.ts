@@ -43,6 +43,27 @@ for (const stop of withPage) {
   }
 }
 
+// André, 2026-12-23: a long highlight ("Calculators") ran out of its tile into the next.
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test("fits every highlight inside its tile, on every page, in both locales", async ({ page }) => {
+      for (const stop of withPage) {
+        for (const path of [`/stops/${stop.id}`, `/pt/stops/${stop.id}`]) {
+          await page.goto(path);
+          await page.evaluate(() => document.fonts.ready);
+          const overflowing = await page.getByRole("listitem").evaluateAll((tiles) =>
+            tiles.filter((tile) => tile.closest("ul[aria-label]") && tile.scrollWidth > tile.clientWidth).map((tile) => tile.textContent),
+          );
+
+          expect(overflowing, path).toEqual([]);
+        }
+      }
+    });
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

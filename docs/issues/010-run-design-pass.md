@@ -1,3 +1,7 @@
+### 2026-12-23 — highlight tiles that fit
+
+André's screenshot: "Simulators" and "Calculators" ran out of their tiles into the next. The tiles now size from the longest word of their values (a word can't wrap): all in a row when every word is short (ETEC), two by two when one is long (Investyo), so a row never ends with a tile alone; a value shrinks below 1.5rem only where even that's too wide (phones). An e2e test checks every highlight fits its tile on every page, both locales, at desktop and phone widths.
+
 ### 2026-12-23 — the TCC: Investyo
 
 André didn't know how to draw it and asked to search the web for his TCC. The Centro Paula Souza repository lists it: "Investyo: aplicativo voltado para educação financeira", a monograph for the systems development course at ETEC, 8 Nov 2022, with two classmates and an advisor (left unnamed on the site; the school's unit isn't named either, only ETEC is on the allowlist). The app teaches beginners how finance and investing work, with investment simulators, fee calculators and explainer videos. The repository page itself is blocked from here, so the copy comes from its record.

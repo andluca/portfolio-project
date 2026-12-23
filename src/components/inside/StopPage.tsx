@@ -16,6 +16,21 @@ import { COMING_IN_MS } from "@/scene/going-in";
 
 
 
+/** Highlights with a word longer than this sit two by two on wide screens; shorter ones, all in a row. */
+const WIDE_WORD = 8;
+const MAX_IN_A_ROW = 4;
+
+/**
+ * The highlights' columns and their values' size (.highlights in globals.css), from the longest word
+ * of any value (a word can't wrap): all in one row when they're short, two by two when one is long,
+ * so a row never ends with a tile alone.
+ */
+function highlightGrid(values: readonly string[]): CSSProperties {
+  const longest = Math.max(...values.flatMap((value) => value.split(/\s+/).map((word) => word.length)));
+  const columns = longest > WIDE_WORD ? 2 : Math.min(MAX_IN_A_ROW, values.length);
+  return { "--longest": longest, "--columns": columns } as CSSProperties;
+}
+
 /** Banner-button looks (spec §3.1): red-orange with its deep edge, or ink outlined in lime. */
 const RED = "bg-red-orange text-ink shadow-[0_4px_0_var(--color-red-orange-deep)]";
 const LIME = "bg-ink text-lime outline-2 outline-lime";
@@ -52,15 +67,16 @@ export function StopPage({ view, interior, locale }: { view: InsideView; interio
             <span className="text-white">{view.when}</span>
           </p>
           {view.highlights.length > 0 && (
-            <ul aria-label={t.highlights} className="mt-11 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+            // The longest word of any value sets the columns and the values' size (.highlights).
+            <ul aria-label={t.highlights} className="highlights mt-11 grid gap-3.5" style={highlightGrid(view.highlights.map(({ value }) => value))}>
               {view.highlights.map(({ value, label }, index) => (
                 // The first highlight leads, on red-orange; the rest are outlined in lime.
                 <li
                   key={`${value}-${label}`}
                  
-                  className={`flex flex-col gap-2 border-2 p-3.5 ${index === 0 ? "border-red-orange bg-red-orange text-ink shadow-[4px_4px_0_var(--color-red-orange-deep)]" : "border-lime shadow-[4px_4px_0_var(--color-lime)]"}`}
+                  className={`flex min-w-0 flex-col gap-2 border-2 p-3.5 [container-type:inline-size] ${index === 0 ? "border-red-orange bg-red-orange text-ink shadow-[4px_4px_0_var(--color-red-orange-deep)]" : "border-lime shadow-[4px_4px_0_var(--color-lime)]"}`}
                 >
-                  <span className={`font-pixel text-2xl leading-tight ${index === 0 ? "" : "text-white"}`}>{value}</span>
+                  <span className={`highlight-value font-pixel leading-tight ${index === 0 ? "" : "text-white"}`}>{value}</span>
                   <span className={`text-xs leading-snug ${index === 0 ? "" : "text-lime-light"}`}>{label}</span>
                 </li>
               ))}
