@@ -46,16 +46,39 @@ const raw = [
   },
   {
     id: "tcc",
-    org: "ETEC",
+    org: "Investyo",
     kind: "project",
     emphasis: "minor",
     place: "rio-preto",
-    start: "2022",
-    isDatePlaceholder: true,
-    role: { en: "final project (TCC)", pt: "TCC" },
-    summary: { en: "[TCC topic]", pt: "[tema do TCC]" },
-    details: { en: "[TCC topic]", pt: "[tema do TCC]" },
+    start: "2022-11",
+    role: { en: "final project (TCC) · ETEC", pt: "TCC · ETEC" },
+    summary: {
+      en: "Investyo, my final project at ETEC: an app that teaches beginners how finance and investing work. Presented in November 2022.",
+      pt: "Investyo, meu TCC na ETEC: um aplicativo que ensina iniciantes como funcionam finanças e investimentos. Apresentado em novembro de 2022.",
+    },
+    details: {
+      en: "For my final project in the technical course in systems development, I built Investyo with two classmates: an app for financial education, presented in November 2022. Our research looked at what financial literacy means, understanding the market's information and terms, and how it affects people and organizations. The app brings it to beginners, with investment simulators, fee calculators and short videos explaining the market's terms and methods.",
+      pt: "No TCC do curso técnico em desenvolvimento de sistemas, desenvolvi o Investyo com dois colegas: um aplicativo de educação financeira, apresentado em novembro de 2022. A pesquisa olhou para o que é educação financeira, entender as informações e os termos do mercado, e como ela afeta pessoas e organizações. O aplicativo leva isso a quem está começando, com simuladores de investimento, calculadoras de taxas e vídeos curtos que explicam os termos e os métodos do mercado.",
+    },
     tags: [],
+    inside: {
+      highlights: [
+        { value: { en: "App", pt: "App" }, label: { en: "financial education", pt: "educação financeira" } },
+        { value: { en: "3", pt: "3" }, label: { en: "people on the team", pt: "pessoas no time" } },
+        { value: { en: "Simulators", pt: "Simuladores" }, label: { en: "investments", pt: "investimentos" } },
+        { value: { en: "Calculators", pt: "Calculadoras" }, label: { en: "fees", pt: "taxas" } },
+      ],
+      story: [
+        {
+          en: "For my final project in the technical course in systems development, I built Investyo with two classmates: an app for financial education, presented in November 2022.",
+          pt: "No TCC do curso técnico em desenvolvimento de sistemas, desenvolvi o Investyo com dois colegas: um aplicativo de educação financeira, apresentado em novembro de 2022.",
+        },
+        {
+          en: "Our research looked at what financial literacy means, understanding the market's information and terms, and how it affects people and organizations. The app brings it to beginners, with investment simulators, fee calculators and short videos explaining the market's terms and methods.",
+          pt: "A pesquisa olhou para o que é educação financeira, entender as informações e os termos do mercado, e como ela afeta pessoas e organizações. O aplicativo leva isso a quem está começando, com simuladores de investimento, calculadoras de taxas e vídeos curtos que explicam os termos e os métodos do mercado.",
+        },
+      ],
+    },
   },
   {
     id: "unicamp",

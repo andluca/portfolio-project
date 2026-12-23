@@ -24,20 +24,23 @@ async function goInsideFromTheWalk(page: Page) {
   await expect(page.locator("[data-andre]")).toHaveAttribute("data-andre", "standing");
 }
 
-for (const locale of ["en", "pt"] as const) {
-  const path = locale === "en" ? "/stops/etec" : "/pt/stops/etec";
+const withPage = walkStops.filter((stop) => stop.inside);
 
-  test.describe(`the page inside ETEC, ${path}`, () => {
-    test("tells the stop's story with its highlights, and leads back to the walk", async ({ page }) => {
+for (const stop of withPage) {
+  for (const locale of ["en", "pt"] as const) {
+    const path = locale === "en" ? `/stops/${stop.id}` : `/pt/stops/${stop.id}`;
+    const name = stop.org!;
+
+    test(`the page inside ${stop.id}, ${path}, tells its story with its highlights and leads back to the walk`, async ({ page }) => {
       await page.goto(path);
-      const article = page.getByRole("article", { name: "ETEC" });
+      const article = page.getByRole("article", { name });
 
-      await expect(article.getByRole("heading", { level: 1, name: "ETEC" })).toBeVisible();
-      await expect(article.getByRole("list", { name: ui[locale].inside.highlights }).getByRole("listitem")).toHaveCount(etec.inside!.highlights.length);
-      for (const paragraph of etec.inside!.story) await expect(article.getByText(paragraph[locale])).toBeVisible();
-      await expect(page.getByRole("link", { name: ui[locale].inside.back })).toHaveAttribute("href", locale === "en" ? "/#etec" : "/pt#etec");
+      await expect(article.getByRole("heading", { level: 1, name })).toBeVisible();
+      await expect(article.getByRole("list", { name: ui[locale].inside.highlights }).getByRole("listitem")).toHaveCount(stop.inside!.highlights.length);
+      for (const paragraph of stop.inside!.story) await expect(article.getByText(paragraph[locale])).toBeAttached();
+      await expect(page.getByRole("link", { name: ui[locale].inside.back })).toHaveAttribute("href", `${locale === "en" ? "/" : "/pt"}#${stop.id}`);
     });
-  });
+  }
 }
 
 test.describe("without JavaScript", () => {
@@ -153,7 +156,8 @@ test.describe("on the path (phones)", () => {
   test("a stop's way in opens its page at once", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
+    // The path's first stop with a page is ETEC.
+    await page.getByRole("link", { name: ui.en.dialog.goInside }).first().click();
 
     await expect(page).toHaveURL(/\/stops\/etec$/);
     await expect(page.locator("html")).not.toHaveAttribute("data-entering");

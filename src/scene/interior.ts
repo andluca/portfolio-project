@@ -10,8 +10,8 @@ import { drawWith, type Pen } from "./places/kit";
 /** The room's shell: its size and the colors of its two-tone wall and its floor. */
 export type Room = { width: number; height: number; wall: PaletteColor; dado: PaletteColor; floor: PaletteColor; floorSpeck: PaletteColor };
 
-/** What a room type furnishes it with. More come with the other buildings (classroom, office, workshop). */
-export type RoomKind = "lab";
+/** What a room type furnishes it with. More come with the other buildings (office, workshop). */
+export type RoomKind = "lab" | "classroom";
 
 /** Where things go in a room: people and furniture stand on `stand`, the wall meets the floor at `wallBottom`. */
 export type RoomFrame = { width: number; height: number; stand: number; wallBottom: number };
@@ -88,7 +88,18 @@ function labDesk(pen: Pen, x: number, stand: number): void {
   pen(x + 9, stand - 4, 1, 4, "roadDark");
 }
 
-const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk };
+/** A school desk-chair facing right, toward the front of the room: its back, the seat, its writing arm. 10 columns. */
+function schoolChair(pen: Pen, x: number, stand: number): void {
+  pen(x + 1, stand - 6, 7, 1, "wood");
+  pen(x + 1, stand - 13, 1, 7, "roadDark");
+  pen(x, stand - 13, 3, 1, "roadDark");
+  pen(x + 5, stand - 9, 5, 1, "woodLight");
+  pen(x + 7, stand - 8, 1, 2, "roadDark");
+  pen(x + 1, stand - 5, 1, 5, "roadDark");
+  pen(x + 6, stand - 5, 1, 5, "roadDark");
+}
+
+const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair };
 
 /** Art pixels he covers per frame walking in a room: the walk's pace on the horizon. */
 export const ROOM_STEP = 3;

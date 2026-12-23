@@ -1,3 +1,15 @@
+### 2026-12-23 — the TCC: Investyo
+
+André didn't know how to draw it and asked to search the web for his TCC. The Centro Paula Souza repository lists it: "Investyo: aplicativo voltado para educação financeira", a monograph for the systems development course at ETEC, 8 Nov 2022, with two classmates and an advisor (left unnamed on the site; the school's unit isn't named either, only ETEC is on the allowlist). The app teaches beginners how finance and investing work, with investment simulators, fee calculators and explainer videos. The repository page itself is blocked from here, so the copy comes from its record.
+
+- **Outside**, André's pick of three (an app on a stand, a piggy bank, an exchange kiosk): the little pig, its door on the stop, a coin over its slot; reached, the coin lifts and shines and the door's window lights.
+- **Card:** named Investyo (added to the allowlist, the name André gave for the search), "final project (TCC) · ETEC", Nov 2022; the card leads inside.
+- **Inside:** the room where it was presented: a new room type, the classroom (school desk-chairs facing the front), dressed with the projector screen showing the app and the panel's table, with a little piggy bank on it.
+- **Page:** four highlights (App, a team of 3, simulators, calculators) and the story in two paragraphs. ETEC's page now leads on to it ("Next: Investyo").
+- Tests: what every stop's own building must do (on the ground, within its reach, its door on the stop, lit once reached) is one test over all of them now, ETEC's keeping only its blue glass; the rooms likewise. e2e covers every stop's page in both locales. Snapshots re-baselined on purpose: ETEC's and the TCC's cards and the path's first stop show the pig.
+
+**Open:** the stack Investyo was built with (left empty rather than guessed).
+
 ### 2026-12-23 — no expanded card where there's a page
 
 André: the expanded card "doesn't make sense with the possibility of getting into the building, if it'll be here, gotta be not broken" (on a short, zoomed window it ran past the screen over the walk). A stop with a page now doesn't expand: "Go inside" takes the place of "more", and Enter, ↑ and E go in. The list on the path and beside the walk matches it, the long read living on the page. Cards that still expand (stops without a page yet) are capped above the counter and scroll inside. Snapshots re-baselined on purpose: ETEC's card at 1× and 2× and the path's first stop. Two e2e tests followed the change: the parity check doesn't expand a stop with a page, and the first Tab from the walk at ETEC reaches the way in.

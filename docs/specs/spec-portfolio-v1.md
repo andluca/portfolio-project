@@ -174,7 +174,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | Stop | Kind | Emphasis | When | Role (draft) | Stats |
 |---|---|---|---|---|---|
 | ETEC | education | regular | [dates] | technician in systems development | — |
-| TCC (amended 2026-12-22) | project | minor | [date] | final project (TCC) at ETEC, `[TCC topic]` | — |
+| Investyo, the TCC (amended 2026-12-23) | project | minor | Nov 2022 | final project (TCC) at ETEC: an app for financial education | — |
 | Unicamp | education | regular | Mar 2023 – 2027 | BSc computer science | — |
 | Symtropy | work | regular | Jul 2023 – Aug 2024 | software engineering trainee · full stack | — |
 | Advolve | work | regular | Aug 2024 – Jun 2025 | software engineering intern | — |
@@ -336,7 +336,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | OQ8 | Custom domain: buy one, and which? | Phase 10 (optional) |
 | OQ9 | Ambient sound (synthesized footsteps and wind, muted by default) in v1 or later? | Nothing in v1 unless added |
 | OQ10 | LinkedIn and GitHub URLs; resume PDFs in EN and PT | Phase 3 (placeholders until then) |
-| OQ11 | The TCC: its topic (described by topic only, unless André allows a name) and its dates | The TCC stop's copy; placeholder `[TCC topic]` until then |
+| OQ11 | ~~The TCC: its topic and its dates~~ Resolved 2026-12-23: Investyo, an app for financial education, presented in Nov 2022 (from the Centro Paula Souza repository, as André asked; the name on the allowlist; his two classmates and the advisor unnamed). Its stack is still unknown. | The TCC stop's copy |
 
 OQ4 (case study pages) was answered on 2026-12-22: every building gets its own page in v1 (§3.6).
 

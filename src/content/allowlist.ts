@@ -15,5 +15,7 @@ export const ALLOWLIST = [
   "Doctor Assistant",
   "LenePresentes",
   "IlexInventory",
+  // André's TCC at ETEC (2022), named by André for its stop (2026-12-23).
+  "Investyo",
   "TalkToStellar",
 ] as const;

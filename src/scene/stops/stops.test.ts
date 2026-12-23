@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { STOP_SPACING } from "@/domain/world";
+import type { DrawOp } from "../draw-op";
+import { roomFrame } from "../interior";
+import { drawWith } from "../places/kit";
+import { paintGrid } from "../testing";
+import { STOP_ART, STOP_INTERIORS } from ".";
+
+// Issue 010, per stop: every stop drawn as its own building, and every room inside one.
+
+const X = 130;
+const BASE = 150;
+const grid = { artWidth: 260, artHeight: 170 };
+
+describe.each(Object.entries(STOP_ART))("the %s building", (_, art) => {
+  const outside = (state: { isLit: boolean; door: number }) => drawWith((pen) => art.draw(pen, X, BASE, state));
+  const closed = outside({ isLit: false, door: 0 });
+
+  it("stands on the ground line, within its click reach, clear of the next stop", () => {
+    const left = Math.min(...closed.map((op) => op.x));
+    const right = Math.max(...closed.map((op) => op.x + op.width));
+
+    expect(Math.max(...closed.map((op: DrawOp) => op.y + op.height))).toBe(BASE);
+    expect(X - left).toBeLessThanOrEqual(art.reach);
+    expect(right - X).toBeLessThanOrEqual(art.reach + 1);
+    expect(art.reach).toBeLessThan(STOP_SPACING / 2);
+  });
+
+  it("opens its door on the stop: a dark way in, centered where the walker stands", () => {
+    const doorRow = (door: number) => paintGrid(outside({ isLit: false, door }), grid)[BASE - 6];
+    const dark = doorRow(1).flatMap((color, x) => (color === "ink" ? [x] : []));
+
+    expect(dark.length).toBeGreaterThanOrEqual(4);
+    expect(Math.abs((Math.min(...dark) + Math.max(...dark) + 1) / 2 - X)).toBeLessThanOrEqual(1);
+    expect(doorRow(0).filter((color) => color === "ink")).toHaveLength(0);
+  });
+
+  it("lights up once reached", () => {
+    expect(paintGrid(outside({ isLit: true, door: 0 }), grid)).not.toEqual(paintGrid(closed, grid));
+  });
+});
+
+describe.each(Object.entries(STOP_INTERIORS))("the %s room", (_, interior) => {
+  it("puts André where he stands, clear of the room's edges", () => {
+    expect(interior.andreAt).toBeGreaterThan(0);
+    expect(interior.andreAt).toBeLessThan(interior.room.width - 10);
+  });
+
+  it("furnishes it on the floor, within the room", () => {
+    for (const x of interior.furniture) expect(x).toBeGreaterThanOrEqual(0);
+    expect(roomFrame(interior.room).stand).toBeLessThan(interior.room.height);
+  });
+});
