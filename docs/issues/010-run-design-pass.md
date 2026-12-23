@@ -11,7 +11,9 @@ André develops the stops one at a time, all of each: building, card, page. ETEC
 
 **Refactor:** pure functions carry the decisions (`pixelBlocks`, `goingInAt`, `comingInAt`, `walkIn`, `drawInterior`, `insideView`); the engine piece takes its canvas and window (`playComingIn`). `svgPaths` writes one path per color, so overlapping art lost its layering (the chalk vanished under the board): `visibleRuns` flattens first. Going inside lived in a ref read during render (React's lint caught it); it moved into the walk store, which the stage already reads per frame. `stopFromHash` and `insidePath` sit in a module of their own, so the home page's bundle still carries no stop content. `StopPage` is markup only; `Walk` grew by the going-in handler (163 lines), next to extract if it grows again.
 
-**Next:** the TCC, then the quick view in the new palette.
+**Quick view, same idea** (André: "the quickview must follow the same idea for sure"): ink background, the name as the banner's wordmark, the stats as the page's highlight tiles, the timeline in white and lime, and the placeholder strip (ink on ink there) replaced by André's own sprite on a lime line. Action links hover to lime: every place they sit is ink now.
+
+**Next:** the TCC.
 
 ### 2026-12-23 — a walker for slow loads
 

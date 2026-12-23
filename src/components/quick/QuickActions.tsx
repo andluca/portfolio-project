@@ -18,7 +18,7 @@ export function QuickActions({ profile, locale }: { profile: Profile; locale: Lo
         <ActionLink {...profile.links.github}>{t.github}</ActionLink>
       </div>
       <p className="flex flex-wrap items-center gap-3">
-        <span className="font-pixel text-sm">{t.email}</span>
+        <span className="font-pixel text-sm text-lime">{t.email}</span>
         <EmailCopy email={profile.email} labels={ui[locale].next} />
       </p>
     </nav>

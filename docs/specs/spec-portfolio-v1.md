@@ -238,7 +238,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
   - Getting in is the **pixel-block** transition, one frame every 80 ms: the door slides open, the avatar steps into the dark doorway as a shadow and is gone, the door closes, and the screen goes to ink in dithered blocks. The page loads in the app (no reload), starts all ink, and the blocks clear off the room before he walks in from its left edge. On the path (phones), with reduced motion and without JS, the link opens the page at once. Only a page reached through the transition plays its arrival.
   - Interiors share one room (ceiling and lights, a two-tone wall, the floor), the furniture of their room type, and the building's own things on top. Drawn on the server as SVG in whole art pixels: no canvas, no JS.
   - The page uses the banner's palette, not the quick view's: ink, white text, red-orange and lime. The stop's number and city, its name as text in the wordmark's colors, the role and dates, up to four highlight tiles (`inside.highlights`; the first leads on red-orange), the story in paragraphs (`inside.story`, one size and color throughout), then back to the walk and on to the next stop that has a page.
-  - The quick view moves to the same palette (pending).
+  - The quick view follows the same palette (done 2026-12-23): ink, the name as the banner's wordmark, the numbers as highlight tiles, the timeline in white and lime, André on his line.
 
 ### 3.7 Sky follows the visitor's clock (amended 2026-12-22)
 - The world's sky has four states by the visitor's local hour: night (19:00–05:00), dawn (05:00–07:00), day (07:00–17:00), dusk (17:00–19:00). Night shows the moon, stars and lit windows; day shows the yellow sun.

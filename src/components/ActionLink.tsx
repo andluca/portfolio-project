@@ -13,7 +13,7 @@ export function ActionLink({ href, isPlaceholder, children }: Props) {
     );
   }
   return (
-    <a href={href} className={`${base} hover:bg-ink hover:text-paper`}>
+    <a href={href} className={`${base} hover:text-lime`}>
       {children}
     </a>
   );
