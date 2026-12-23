@@ -131,9 +131,18 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
     return local >= 0 && local <= walk.trigger.end - walk.trigger.start;
   };
 
+  // A key held down from before the walk was here (← walking him out of a building) keeps
+  // repeating: it doesn't walk until it's pressed again (André, 2026-12-23).
+  const pressedHere = new Set<string>();
+  function onKeyUp(event: KeyboardEvent) {
+    pressedHere.delete(event.key);
+  }
+
   function onKey(event: KeyboardEvent) {
     const direction = KEY_DIRECTIONS[event.key];
     if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || !isOnStage()) return;
+    if (event.repeat && !pressedHere.has(event.key)) return;
+    pressedHere.add(event.key);
     const from = tween.from();
     const to = stepStop(from, direction, store.layout().stopCount);
     if (to === from) return;
@@ -152,12 +161,14 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
   }
 
   window.addEventListener("keydown", onKey);
+  window.addEventListener("keyup", onKeyUp);
   window.addEventListener("resize", onResize);
   return {
     walkTo: tween.walkTo,
     isOnStage,
     destroy() {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", onResize);
       tween.destroy();
       walk.destroy();

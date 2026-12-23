@@ -12,15 +12,15 @@ const layout = walkLayout(VIEWPORT.height, placeStops(walkStops).map((placed) =>
 const ETEC = walkStops.findIndex((stop) => stop.id === "etec");
 const etec = walkStops[ETEC];
 const currentDot = (page: Page) => page.getByRole("navigation", { name: ui.en.hud.dots }).locator('[aria-current="step"]');
-const etecRoom = STOP_INTERIORS.etec;
 
-/** At ETEC on the desktop walk, through its door, until André stands in the room. */
-async function goInsideFromTheWalk(page: Page) {
+/** At a stop on the desktop walk (ETEC unless told), through its door, until André stands in the room. */
+async function goInsideFromTheWalk(page: Page, id = "etec") {
+  const stop = walkStops.findIndex((each) => each.id === id);
   await page.goto("/");
   await expect(page.locator('[data-walk="ready"]')).toBeAttached();
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(ETEC, layout));
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(stop, layout));
   await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
-  await expect(page.locator("[data-andre]")).toHaveAttribute("data-x", String(etecRoom.andreAt), { timeout: 5_000 });
+  await expect(page.locator("[data-andre]")).toHaveAttribute("data-x", String(STOP_INTERIORS[id].andreAt), { timeout: 5_000 });
   await expect(page.locator("[data-andre]")).toHaveAttribute("data-andre", "standing");
 }
 
@@ -78,37 +78,82 @@ test.describe("without JavaScript", () => {
 test.describe("from the desktop walk", () => {
   test.use({ viewport: VIEWPORT });
 
-  test("going inside plays the transition, opens the page and walks André into the room", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator('[data-walk="ready"]')).toBeAttached();
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(ETEC, layout));
-    await expect(currentDot(page)).toHaveAttribute("aria-label", /ETEC/);
+  // Every stop with a page follows one pattern in and out (André, 2026-12-23).
+  for (const { id, org } of walkStops.filter((stop) => stop.inside)) {
+    const stop = walkStops.findIndex((each) => each.id === id);
+    const dotAt = new RegExp(`^${org}`);
 
-    await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
+    test(`going inside ${id} plays the transition, opens the page and walks André into the room`, async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator('[data-walk="ready"]')).toBeAttached();
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(stop, layout));
+      await expect(currentDot(page)).toHaveAttribute("aria-label", dotAt);
 
-    // The card steps aside while the stage plays the door and the blocks, then the page opens.
-    await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeHidden();
-    await expect(page).toHaveURL(/\/stops\/etec$/);
-    await expect(page.getByRole("heading", { level: 1, name: "ETEC" })).toBeVisible();
-    // He walks in from the door and stands at his place.
-    await expect(page.locator("[data-andre]")).toHaveAttribute("data-x", String(etecRoom.andreAt), { timeout: 5_000 });
-    await expect(page.locator("[data-andre]")).toHaveAttribute("data-andre", "standing");
-  });
+      await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
 
-  test("the arrows walk André around the room, and out the way he came in, back to ETEC on the walk", async ({ page }) => {
-    await goInsideFromTheWalk(page);
-    const andre = page.locator("[data-andre]");
+      // The card steps aside while the stage plays the door and the blocks, then the page opens.
+      await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeHidden();
+      await expect(page).toHaveURL(new RegExp(`/stops/${id}$`));
+      await expect(page.getByRole("heading", { level: 1, name: org })).toBeVisible();
+      // He walks in from the door and stands at his place.
+      await expect(page.locator("[data-andre]")).toHaveAttribute("data-x", String(STOP_INTERIORS[id].andreAt), { timeout: 5_000 });
+      await expect(page.locator("[data-andre]")).toHaveAttribute("data-andre", "standing");
+    });
 
-    await page.keyboard.down("ArrowRight");
-    await expect(andre).toHaveAttribute("data-andre", "walking");
-    await page.keyboard.up("ArrowRight");
-    await expect(andre).toHaveAttribute("data-andre", "standing");
-    await page.keyboard.down("ArrowLeft");
+    test(`${id}'s way back plays the transition the other way and lands at ${id}, not at the banner`, async ({ page }) => {
+      await goInsideFromTheWalk(page, id);
+      // The way back stays in the app, one document: note when the stage plays him coming out.
+      await page.evaluate(() => {
+        new MutationObserver((records) => {
+          if (records.some((record) => (record.target as Element).hasAttribute("data-doorway"))) Object.assign(window, { cameOut: true });
+        }).observe(document.body, { attributes: true, attributeFilter: ["data-doorway"], subtree: true });
+      });
 
-    await expect(page).toHaveURL(/\/#etec$/, { timeout: 10_000 });
-    await page.keyboard.up("ArrowLeft");
-    await expect(currentDot(page)).toHaveAttribute("aria-label", /ETEC/);
-  });
+      await page.getByRole("link", { name: ui.en.inside.back }).click();
+
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+      await expect(currentDot(page)).toHaveAttribute("aria-label", dotAt);
+      // He comes out of the door before the card is back.
+      await expect.poll(() => page.evaluate(() => "cameOut" in window)).toBe(true);
+      await expect(page.locator("[data-doorway]")).not.toBeAttached({ timeout: 5_000 });
+      await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeVisible();
+      await expect(currentDot(page)).toHaveAttribute("aria-label", dotAt);
+    });
+
+    test(`the browser's Back from ${id}'s page returns to ${id} on the walk too`, async ({ page }) => {
+      await goInsideFromTheWalk(page, id);
+
+      await page.goBack();
+
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+      await expect(currentDot(page)).toHaveAttribute("aria-label", dotAt);
+      await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeVisible({ timeout: 5_000 });
+    });
+  }
+
+  // André, 2026-12-23: walking out of the TCC with ← held landed him at the start of the walk. The
+  // keyboard repeats a held key, and the walk took every repeat for a step back. At every stop:
+  for (const { id, org } of walkStops.filter((stop) => stop.inside)) {
+    test(`the arrows walk André around ${id}'s room, and out the way he came in, back to ${id} on the walk`, async ({ page }) => {
+      await goInsideFromTheWalk(page, id);
+      const andre = page.locator("[data-andre]");
+
+      await page.keyboard.down("ArrowRight");
+      await expect(andre).toHaveAttribute("data-andre", "walking");
+      await page.keyboard.up("ArrowRight");
+      await expect(andre).toHaveAttribute("data-andre", "standing");
+      await page.keyboard.down("ArrowLeft");
+
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`), { timeout: 10_000 });
+      // Still held, the key keeps repeating on the walk: it doesn't walk him away.
+      for (let repeat = 0; repeat < 6; repeat++) {
+        await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", repeat: true, bubbles: true })));
+      }
+      await page.keyboard.up("ArrowLeft");
+      await page.waitForTimeout(500);
+      await expect(currentDot(page)).toHaveAttribute("aria-label", new RegExp(`^${org}`));
+    });
+  }
 
   test("the sheet's handle pulls the text up over the room, and back down", async ({ page }) => {
     await page.goto("/stops/etec");
@@ -135,40 +180,6 @@ test.describe("from the desktop walk", () => {
     await expect.poll(settled).toBe(0);
   });
 
-  test("the page's way back plays the transition the other way and lands at ETEC, not at the banner", async ({ page }) => {
-    await goInsideFromTheWalk(page);
-
-    // The way back stays in the app, one document: note when the stage plays him coming out.
-    await page.evaluate(() => {
-      new MutationObserver((records) => {
-        if (records.some((record) => (record.target as Element).hasAttribute("data-doorway"))) Object.assign(window, { cameOut: true });
-      }).observe(document.body, { attributes: true, attributeFilter: ["data-doorway"], subtree: true });
-    });
-
-    await page.getByRole("link", { name: ui.en.inside.back }).click();
-
-    await expect(page).toHaveURL(/\/#etec$/);
-    await expect(currentDot(page)).toHaveAttribute("aria-label", /ETEC/);
-    // He comes out of the door before the card is back.
-    await expect.poll(() => page.evaluate(() => "cameOut" in window)).toBe(true);
-    await expect(page.locator("[data-doorway]")).not.toBeAttached({ timeout: 5_000 });
-    await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeVisible();
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  });
-
-  test("the browser's Back from the page returns to ETEC on the walk too", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator('[data-walk="ready"]')).toBeAttached();
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(ETEC, layout));
-    await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
-    await expect(page).toHaveURL(/\/stops\/etec$/);
-
-    await page.goBack();
-
-    await expect(page).toHaveURL(/\/#etec$/);
-    await expect(currentDot(page)).toHaveAttribute("aria-label", /ETEC/);
-    await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeVisible({ timeout: 5_000 });
-  });
 });
 
 test.describe("on the path (phones)", () => {

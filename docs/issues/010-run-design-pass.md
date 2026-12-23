@@ -1,3 +1,9 @@
+### 2026-12-23 — out of any building, at that building
+
+André walked out of the TCC with ← and landed at the start of the walk: "this shows that your solution for it in the etec stop wasn't good, it should be the pattern for every stop". The way back did land at the TCC, but ← was still held, and the keyboard repeats a held key: the walk took every repeat for a step back and walked him to the first stop. At ETEC, the first stop, that looked right. Now a key held down from before the walk was there doesn't walk it until it's pressed again (`scroll-walk`, keys pressed since it attached).
+
+The e2e tests that only went in and out of ETEC (the one stop where the bug can't show) now run at every stop with a page: going in, the way back, the browser's Back, and walking out with ← held while its repeats reach the walk.
+
 ### 2026-12-23 — highlight tiles that fit
 
 André's screenshot: "Simulators" and "Calculators" ran out of their tiles into the next. The tiles now size from the longest word of their values (a word can't wrap): all in a row when every word is short (ETEC), two by two when one is long (Investyo), so a row never ends with a tile alone; a value shrinks below 1.5rem only where even that's too wide (phones). An e2e test checks every highlight fits its tile on every page, both locales, at desktop and phone widths.
