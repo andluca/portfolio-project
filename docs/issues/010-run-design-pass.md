@@ -1,3 +1,18 @@
+### 2026-12-23 — a walker for slow loads
+
+The first measurements were on localhost, with nothing to download. Measured again on the production build over throttled connections (cold cache, median of 3): desktop on broadband shows the art at 0.20 s; a phone on good 4G at 0.51 s; a phone on slow 4G (1.6 Mbps, 150 ms, CPU 4×) shows the text at 0.60 s and the art only at 1.58 s, after the 155 KB of JS (React 70, Next 49) and a 40 KB JetBrains Mono file that competes with it for bandwidth.
+
+André: past a second, show a loading animation, light and easy to render. Three options were previewed on the real server HTML with its scripts removed (the walker, the walker over sliding ground, three dots); André picked the walker.
+
+- Past a second without art, André walks in place where the world will appear: his real walk cycle (`walkStrip`), at the engine's art pixel (CSS computes it from the canvas container's height with the engine's formula), his feet on the row the grass will be on (`ground` per canvas: 24 rows on the banner, 54 on the walk). CSS steps a strip of frames under a window, so it runs on the compositor and before the app's scripts. With reduced motion he stands still.
+- The state is `<html data-load>`: the first inline script sets "slow" a second after navigation began (counting from `performance.now()`, not from when it parsed), and a canvas's first paint sets "art" for good. One page-level state keeps the timing right through the static → stage switch on desktop, which replaces the canvas.
+- Checked at 1×, 3× (phone) and 1.25×: 3, 9 and 4 device pixels per art pixel, on whole device pixels, standing on the grass line of the art that replaces him.
+- Tests: `walkStrip` (each frame as the walker shows it at that step; the strip holds the whole cycle), the script (waits out the rest of the second; leaves a page whose art came first), `PixelCanvas` (marks the page once painted; the walker is hidden from assistive tech), e2e (held scripts show him and releasing them shows the world; a fast load never shows him).
+
+**Refactor:** `walkStrip` is pure, in `scene/`. `page-load.ts` owns the three states, so the script and the canvas share one definition. `CanvasLoader` and `Wordmark` both map paths to `<path>` in three lines; too small to share. The walker is in every canvas's HTML (13 on the static path): +1.2 KB gzipped, cheaper than a shared `<symbol>` wired through the page.
+
+**Left:** the font competing with the JS on slow connections (only the weights in use, or loaded after the scripts) is for 011.
+
 
 
 ### 2026-12-22 — performance pass and a leaner test suite

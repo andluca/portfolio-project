@@ -4,7 +4,7 @@ import { useMemo, type MouseEvent } from "react";
 import type { WalkStore } from "@/engine/walk-store";
 import type { Building } from "@/scene/buildings";
 import type { Scene } from "@/scene/draw-op";
-import type { Grid, WorldView } from "@/scene/layer";
+import { BANNER_GROUND, type Grid, type WorldView } from "@/scene/layer";
 import { stageView, stopAtScreenX } from "@/scene/walk-view";
 import { createWorld } from "@/scene/world";
 import { PixelCanvas } from "../PixelCanvas";
@@ -57,7 +57,8 @@ export function StageCanvas({ buildings, store, onPickStop }: Props) {
 
   return (
     <div className="absolute inset-0" onClick={pick}>
-      <PixelCanvas scene={scene} />
+      {/* The stage opens on the banner's view. */}
+      <PixelCanvas scene={scene} ground={BANNER_GROUND} />
     </div>
   );
 }

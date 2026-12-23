@@ -31,6 +31,50 @@
   }
 }
 
+/*
+ * The slow-load walker (CanvasLoader, spec §2.4), shown while <html data-load> is "slow". One art
+ * pixel is the engine's: the canvas container's height in device pixels over --art-rows, floored,
+ * at least 1 (pixelLayout). He's --cols × --rows art pixels, centered on whole device pixels, his
+ * feet --ground rows above the bottom, where the grass will be. The strip holds --frames walk
+ * frames side by side; stepping it under the window walks him, on the compositor.
+ */
+.canvas-loader {
+  --art: 4px;
+  display: none;
+  position: absolute;
+  bottom: calc(var(--ground) * var(--art));
+  left: calc(50% - var(--cols) * var(--art) / 2);
+  width: calc(var(--cols) * var(--art));
+  height: calc(var(--rows) * var(--art));
+  overflow: hidden;
+  pointer-events: none;
+}
+@supports (width: round(1.5px, 1px)) {
+  .canvas-loader {
+    --art: calc(max(1px, round(down, calc(100cqh * var(--dpr, 1) / var(--art-rows)), 1px)) / var(--dpr, 1));
+    left: round(down, calc(50% - var(--cols) * var(--art) / 2), calc(1px / var(--dpr, 1)));
+  }
+}
+html[data-load="slow"] .canvas-loader {
+  display: block;
+}
+.canvas-loader svg {
+  display: block;
+  width: calc(var(--frames) * 100%);
+  height: 100%;
+  animation: walk-in-place var(--cycle) steps(var(--frames)) infinite;
+}
+@keyframes walk-in-place {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-loader svg {
+    animation: none;
+  }
+}
+
 /* Nearest-neighbor scaling for pixel art; crisp-edges first for browsers without pixelated. */
 @utility pixelated {
   image-rendering: crisp-edges;

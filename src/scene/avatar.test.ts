@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawWalker, WALK_STEP_MS, walkerFrame } from "./avatar";
+import { drawWalker, WALK_STEP_MS, walkerFrame, walkStrip } from "./avatar";
 import { hillHeightAt, hillX } from "./hill";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
@@ -21,6 +21,29 @@ describe("walkerFrame", () => {
 
   it("holds still while idle or arrived", () => {
     for (const mode of ["idle", "arrived"] as const) expect(walkerFrame(mode, 0)).toEqual(walkerFrame(mode, 7 * WALK_STEP_MS));
+  });
+});
+
+// Issue 010, slow load (spec §2.4): the loader is the walk cycle in CSS, one frame per step.
+describe("walkStrip", () => {
+  const grid = { artWidth: 480, artHeight: 270 };
+  const { frameWidth, height, frames, ops } = walkStrip();
+
+  it("lays the walk cycle out side by side, each frame as the walker shows it at that step", () => {
+    const strip = paintGrid(ops, { artWidth: frameWidth * frames, artHeight: height });
+    for (let step = 0; step < frames; step++) {
+      const walker = { x: Math.floor(frameWidth / 2), mode: "walking" as const, facing: "right" as const };
+      const frame = layerFrame(grid, step * WALK_STEP_MS, { camera: { x: 0, y: 0 }, walker }, 1);
+      const walking = paintGrid(drawWalker(frame), grid)
+        .slice(frame.horizon - height, frame.horizon)
+        .map((row) => row.slice(0, frameWidth));
+
+      expect(strip.map((row) => row.slice(step * frameWidth, (step + 1) * frameWidth))).toEqual(walking);
+    }
+  });
+
+  it("holds the whole cycle: the walk repeats right after its last frame", () => {
+    expect(walkerFrame("walking", frames * WALK_STEP_MS)).toBe(walkerFrame("walking", 0));
   });
 });
 

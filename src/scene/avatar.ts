@@ -1,5 +1,5 @@
 import type { AvatarMode } from "@/domain/avatar";
-import type { DrawOp, PaletteColor } from "./draw-op";
+import type { DrawOp, PaletteColor, RectOp } from "./draw-op";
 import { hillHeightAt } from "./hill";
 import type { LayerFrame, Walker } from "./layer";
 import { spriteOps, type SpriteColors, type SpriteGrid } from "./sprite";
@@ -78,6 +78,19 @@ export function drawWalker({ walker, left, horizon, time, artWidth }: LayerFrame
   const x = walker.x - left - Math.floor(grid[0].length / 2);
   const feet = horizon - hillHeightAt(walker.x, artWidth);
   return spriteOps(grid, COLORS, x, feet - grid.length, { facing: walker.facing });
+}
+
+/**
+ * The walk cycle in one row, frame after frame, each a sprite width apart: the slow-load walker
+ * (spec §2.4) steps through it in CSS, one frame per WALK_STEP_MS, before the engine is up.
+ */
+export function walkStrip(): { frameWidth: number; height: number; frames: number; ops: RectOp[] } {
+  return {
+    frameWidth: WIDTH,
+    height: WALK_CYCLE[0].length,
+    frames: WALK_CYCLE.length,
+    ops: WALK_CYCLE.flatMap((grid, frame) => spriteOps(grid, COLORS, frame * WIDTH, 0)),
+  };
 }
 
 // ---- On the banner hill: sitting with his laptop on his lap ----

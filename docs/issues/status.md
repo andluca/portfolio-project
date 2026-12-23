@@ -1,6 +1,6 @@
 # Status — Portfolio v1 (Pixel Horizon)
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Issues
 - [x] 001-bootstrap-project.md — completed
@@ -12,7 +12,7 @@ Last updated: 2026-12-22
 - [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
 - [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
 - [x] 009-add-fallbacks.md — completed (PR #9)
-- [ ] 010-run-design-pass.md — in progress (hands-on): wordmark, day palette, hometown banner, career horizon, TCC stop done; next: life on the horizon
+- [ ] 010-run-design-pass.md — in progress (hands-on): wordmark, day palette, hometown banner, career horizon, TCC stop, life on the horizon, avatar, fossils and sky, performance pass, slow-load walker done; next: each stop
 - [ ] 011-launch-site.md — pending (now also after 012)
 - [ ] 012 building pages — to break from spec §3.6 (amendment 2026-12-22), after 010
 

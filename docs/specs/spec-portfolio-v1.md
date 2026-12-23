@@ -88,6 +88,7 @@ The full rules are in the `pixel-craft` skill. The decisions:
 - Width extends to fill the viewport instead of letterboxing.
 - Smoothing off, stepped motion, palette tokens shared by CSS and canvas in `src/styles/tokens.ts`.
 - Canvas is `aria-hidden`; all meaning lives in the HTML.
+- Slow load (amended 2026-12-23): if the art hasn't painted a second after navigation began, André walks in place where the world will appear, at the size the engine will draw him, standing on the line the grass will be on. It's CSS and a timer in the first inline script, so it runs before the app's scripts arrive, and it steps aside for good once a canvas paints. With reduced motion he stands still. Without JS there's no loader.
 
 ### 2.5 Engine authorship
 

@@ -5,6 +5,7 @@ import { toCssVars } from "@/domain/tokens";
 import { monoFont, pixelFont } from "@/styles/fonts";
 import { palette } from "@/styles/tokens";
 import { DPR_SCRIPT } from "./dpr-script";
+import { SLOW_LOAD_SCRIPT } from "./page-load";
 
 const paletteVars = toCssVars(palette);
 
@@ -19,8 +20,9 @@ export function RootDocument({ locale, children }: { locale: Locale; children: R
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-paper font-mono text-ink">
-        {/* Before any content parses, so pixel art drawn in HTML has its final size from the first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: DPR_SCRIPT }} />
+        {/* Before any content parses: pixel art drawn in HTML has its final size from the first paint,
+            and the slow-load timer counts from the start (spec §2.4). */}
+        <script dangerouslySetInnerHTML={{ __html: DPR_SCRIPT + SLOW_LOAD_SCRIPT }} />
         {children}
       </body>
     </html>

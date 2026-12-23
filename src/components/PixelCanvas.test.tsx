@@ -14,6 +14,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  delete document.documentElement.dataset.load;
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -37,10 +38,19 @@ function nextFrames(ms = 100) {
 }
 
 describe("PixelCanvas", () => {
-  it("renders a canvas hidden from assistive tech", () => {
+  it("renders a canvas, and its slow-load walker, hidden from assistive tech", () => {
     const { container } = render(<PixelCanvas scene={scene} />);
+    const parts = [...(container.firstElementChild?.children ?? [])];
 
-    expect(container.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
+    expect(parts).toHaveLength(2);
+    for (const part of parts) expect(part).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("tells the page its art is on screen once it has painted, so the slow-load walker steps aside", () => {
+    // Issue 010, slow load (spec §2.4).
+    render(<PixelCanvas scene={scene} />);
+
+    expect(document.documentElement.dataset.load).toBe("art");
   });
 
   it("sizes the canvas to whole device pixels of its container", () => {
