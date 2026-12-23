@@ -120,6 +120,23 @@ test.describe("from the desktop walk", () => {
       await expect(currentDot(page)).toHaveAttribute("aria-label", dotAt);
     });
 
+    // André, 2026-12-23: the second time into the TCC, the page stayed under the blocks.
+    test(`going into ${id} a second time shows its page clear, and it can be left again`, async ({ page }) => {
+      await goInsideFromTheWalk(page, id);
+      await page.getByRole("link", { name: ui.en.inside.back }).click();
+      await expect(page.locator("[data-doorway]")).not.toBeAttached({ timeout: 5_000 });
+
+      await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
+      await expect(page).toHaveURL(new RegExp(`/stops/${id}$`));
+      await expect(page.locator("[data-andre]")).toHaveAttribute("data-andre", "standing", { timeout: 5_000 });
+      await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+
+      // No blocks left over the page: its only canvases are the transitions' (the room is SVG).
+      await expect(page.locator("canvas:visible")).toHaveCount(0);
+      await page.getByRole("link", { name: ui.en.inside.back }).click();
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+    });
+
     test(`the browser's Back from ${id}'s page returns to ${id} on the walk too`, async ({ page }) => {
       await goInsideFromTheWalk(page, id);
 

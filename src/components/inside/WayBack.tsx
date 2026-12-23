@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import { playBlocks } from "@/engine/play-blocks";
 import { LEAVING_MS, leavingAt } from "@/scene/going-in";
 import { SCROLL_WALK_QUERY } from "../home/useWalkMode";
@@ -19,6 +19,16 @@ export function WayBack({ href, children }: { href: string; children: ReactNode 
   const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isLeavingRef = useRef(false);
+  const stopRef = useRef<() => void>(undefined);
+
+  // The router keeps a page it left and shows it again later (going in a second time, Forward):
+  // shown, it's clear of the blocks it left under, and can be left again.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas) canvas.hidden = true;
+    isLeavingRef.current = false;
+    return () => stopRef.current?.();
+  }, []);
 
   const leave = useCallback(() => {
     if (isLeavingRef.current) return;
@@ -30,7 +40,7 @@ export function WayBack({ href, children }: { href: string; children: ReactNode 
     }
     router.prefetch(href);
     canvas.hidden = false;
-    playBlocks({
+    stopRef.current = playBlocks({
       canvas,
       win: window,
       levelAt: leavingAt,

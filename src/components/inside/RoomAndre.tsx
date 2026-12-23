@@ -66,10 +66,12 @@ export function RoomAndre({ andreAt, stand, roomWidth }: { andreAt: number; stan
       if (ticker === undefined) ticker = window.setInterval(tick, GOING_IN_FRAME_MS);
     };
 
-    // Through the door: he waits at it while the blocks clear, then walks in.
+    // Through the door: he waits at it while the blocks clear, then walks in. Otherwise he stands
+    // at his place, also when the router shows the page again after he walked out of it.
     let arrival: number | undefined;
-    if (crossedDoorway("in") && !window.matchMedia(REDUCED_MOTION).matches) {
-      show({ x: exitAt, facing: "right", frame: -1 });
+    const isArriving = crossedDoorway("in") && !window.matchMedia(REDUCED_MOTION).matches;
+    show({ x: isArriving ? exitAt : andreAt, facing: "right", frame: -1 });
+    if (isArriving) {
       arrival = window.setTimeout(() => {
         isWalkingIn = true;
         walk();

@@ -20,7 +20,10 @@ export function BlockReveal({ walkInMs }: { walkInMs: number }) {
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !crossedDoorway("in")) return;
+    if (!canvas) return;
+    // Shown again by the router without a crossing, the page is just the page.
+    canvas.hidden = true;
+    if (!crossedDoorway("in")) return;
     const root = document.documentElement;
     root.dataset.arriving = "";
     canvas.hidden = false;
@@ -31,6 +34,7 @@ export function BlockReveal({ walkInMs }: { walkInMs: number }) {
       stop();
       window.clearTimeout(cued);
       delete root.dataset.arriving;
+      canvas.hidden = true;
     };
   }, [walkInMs]);
 
