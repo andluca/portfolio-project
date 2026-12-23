@@ -38,10 +38,11 @@ function isFocusOurs(dialog: HTMLElement | null) {
  * A stop dialog's expanded state, keys and focus (spec §3.2). Expanding moves focus into the
  * details; collapsing gives it back to where it was, unless the visitor has moved it elsewhere
  * (a dot, say). Expanded belongs to one stop, so walking to another collapses it. The keys act only
- * while the walk is on screen, and the Next stop has nothing to expand (spec §3.3).
+ * while the walk is on screen. The Next stop has nothing to expand (spec §3.3), and a stop with a
+ * page has its long read inside its building (André, 2026-12-23): there the keys that expand go in.
  */
-export function useExpandable(view: StopView, isPinned: () => boolean) {
-  const canExpand = view.kind !== "next";
+export function useExpandable(view: StopView, isPinned: () => boolean, onGoInside?: (href: string) => void) {
+  const canExpand = view.kind !== "next" && !view.inside;
   const [expandedId, setExpandedId] = useState<string>();
   const isExpanded = canExpand && expandedId === view.id;
   const dialogRef = useRef<HTMLElement>(null);
@@ -65,9 +66,14 @@ export function useExpandable(view: StopView, isPinned: () => boolean) {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (!canExpand || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !isPinned()) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !isPinned()) return;
       const action = keyAction(event, isExpanded);
-      if (!action) return;
+      if (action === "expand" && view.inside && onGoInside) {
+        event.preventDefault();
+        onGoInside(view.inside);
+        return;
+      }
+      if (!canExpand || !action) return;
       event.preventDefault();
       if (action === "expand") expand();
       else if (action === "collapse") collapse();

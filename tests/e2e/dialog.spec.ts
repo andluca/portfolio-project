@@ -97,17 +97,19 @@ test("shows the same text in the dialog and in the HTML list", async ({ page }) 
   const list = page.getByRole("list", { name: t.stops.title });
   for (const stop of [0, 5, 9]) {
     await goTo(page, stop);
-    await page.keyboard.press("e");
     const view = stopView(walkStops[stop], "en");
+    // A stop with a page doesn't expand (its long read is inside, and E goes in): both show the short read.
+    if (!view.inside) await page.keyboard.press("e");
     const item = list.locator(":scope > li").nth(stop);
-    for (const text of [view.name, view.when, view.role, view.summary, view.details, ...view.tags]) {
+    const long = view.inside ? [] : [view.details, ...view.tags];
+    for (const text of [view.name, view.when, view.role, view.summary, ...long]) {
       await expect(stage(page).getByText(text, { exact: true }).first()).toBeVisible();
       await expect(item.getByText(text, { exact: true }).first()).toBeAttached();
     }
     const stats = stage(page).getByRole("list", { name: t.dialog.stats });
     if (view.stats.length > 0) await expect(item.getByRole("list", { name: t.dialog.stats })).toHaveText((await stats.textContent()) ?? "");
     else await expect(stats).toHaveCount(0);
-    await page.keyboard.press("Escape");
+    if (!view.inside) await page.keyboard.press("Escape");
   }
 });
 

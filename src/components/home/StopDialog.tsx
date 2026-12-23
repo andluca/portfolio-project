@@ -21,16 +21,17 @@ type Props = {
 /**
  * The current stop's dialog (spec §3.2). Short by default, so it reads in about three seconds:
  * name, dates, role, summary and the numbers. "More", Enter, ↑ or E expand it with the details
- * and tags; Esc, ↓, "less" or walking on collapse it. At the Next stop it's the invitation to get
- * in touch (spec §3.3).
+ * and tags; Esc, ↓, "less" or walking on collapse it. A stop with a page offers the way in
+ * instead, and the same keys go in (spec §3.6). At the Next stop it's the invitation to get in
+ * touch (spec §3.3). It never runs past the screen: capped above the counter, it scrolls inside.
  */
 export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Props) {
-  const { canExpand, isExpanded, toggle, dialogRef, toggleRef, detailsRef } = useExpandable(view, isPinned);
+  const { canExpand, isExpanded, toggle, dialogRef, toggleRef, detailsRef } = useExpandable(view, isPinned, onGoInside);
   const t = ui[locale].dialog;
   const headingId = `stop-${view.id}`;
   const detailsId = `stop-${view.id}-details`;
   return (
-    <section ref={dialogRef} aria-labelledby={headingId} className="absolute left-5 top-20 flex max-w-md flex-col gap-3 bg-ink/95 p-6 text-paper sm:left-16">
+    <section ref={dialogRef} aria-labelledby={headingId} className="absolute left-5 top-20 flex max-h-[calc(100svh-11rem)] max-w-md flex-col gap-3 overflow-y-auto bg-ink/95 p-6 text-paper sm:left-16">
       <StopSummary view={view} locale={locale} headingId={headingId} heading="h2" />
       {canExpand ? (
         <button
@@ -45,8 +46,9 @@ export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Prop
           {isExpanded ? t.less : t.more}
         </button>
       ) : (
-        <ContactActions contact={contact} locale={locale} />
+        view.kind === "next" && <ContactActions contact={contact} locale={locale} />
       )}
+      {/* A stop with a page has its long read inside: the way in takes the place of "more". */}
       {view.inside && <GoInsideLink href={view.inside} label={t.goInside} onGo={onGoInside} />}
       {isExpanded && (
         <div id={detailsId} ref={detailsRef} tabIndex={-1} className="flex flex-col gap-3 outline-none">

@@ -11,8 +11,8 @@ import { StopList } from "./StopList";
 
 const views = walkStops.map((stop) => stopView(stop, "en"));
 const contact = { email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
-/** The text a stop's dialog shows once expanded. At Next it has no details to expand: its actions say the rest. */
-const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary, ...(view.kind === "next" ? [] : [view.details, ...view.tags])];
+/** The text a stop's dialog shows once expanded. At Next, and at a stop with a page (its long read), it doesn't expand. */
+const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary, ...(view.kind === "next" || view.inside ? [] : [view.details, ...view.tags])];
 const items = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLElement>("ol > li"));
 
 describe("StopList", () => {
@@ -72,5 +72,11 @@ describe("StopList", () => {
     unmount();
     render(<StopList views={views} locale="en" className="sr-only" />);
     expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("keeps a stop with a page to its short read, as its dialog does: the long read is inside", () => {
+    render(<StopList views={views} locale="en" />);
+
+    for (const view of views.filter((each) => each.inside)) expect(screen.queryByText(view.details)).toBeNull();
   });
 });

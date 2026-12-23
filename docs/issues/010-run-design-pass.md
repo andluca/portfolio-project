@@ -1,3 +1,7 @@
+### 2026-12-23 — no expanded card where there's a page
+
+André: the expanded card "doesn't make sense with the possibility of getting into the building, if it'll be here, gotta be not broken" (on a short, zoomed window it ran past the screen over the walk). A stop with a page now doesn't expand: "Go inside" takes the place of "more", and Enter, ↑ and E go in. The list on the path and beside the walk matches it, the long read living on the page. Cards that still expand (stops without a page yet) are capped above the counter and scroll inside. Snapshots re-baselined on purpose: ETEC's card at 1× and 2× and the path's first stop. Two e2e tests followed the change: the parity check doesn't expand a stop with a page, and the first Tab from the walk at ETEC reaches the way in.
+
 ### 2026-12-23 — coming back, and the room by hand
 
 André: the way back was "just one button, no animation, and it starts all over again"; it should be the same transition back, at the same stop. And the page inside should show it's there, popping or pulled; then "I should be able to pull it up or down, and control the doll with the arrows; a left arrow pressed is the animation of getting out". The pop "looked like nothing" and went; the pull stayed and became real.

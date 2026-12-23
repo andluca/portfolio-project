@@ -183,6 +183,26 @@ describe("StopDialog", () => {
       expect(goInside()).toHaveAttribute("href", "/stops/etec");
     });
 
+    // André, 2026-12-23: the page is the stop's long read, so its card doesn't expand too.
+    it("offers the way in instead of 'more' at a stop with a page", () => {
+      show({ view: view({ inside: "/stops/etec" }) });
+
+      expect(screen.queryByRole("button", { name: t.more })).toBeNull();
+      expect(screen.queryByText("The long story.")).toBeNull();
+    });
+
+    it("goes in with the keys that expand a card, E, ↑ or Enter, at a stop with a page", () => {
+      for (const key of ["e", "ArrowUp", "Enter"]) {
+        const onGoInside = vi.fn();
+        const { unmount } = show({ view: view({ inside: "/stops/etec" }), onGoInside });
+
+        fireEvent.keyDown(window, { key });
+
+        expect(onGoInside, key).toHaveBeenCalledWith("/stops/etec");
+        unmount();
+      }
+    });
+
     it("offers no way in at a stop without a page", () => {
       show();
 

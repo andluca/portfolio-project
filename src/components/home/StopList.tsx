@@ -33,7 +33,8 @@ export function StopList({ views, locale, art, className = "" }: Props) {
             {art && <div className="h-[50svh] shrink-0">{art(index)}</div>}
             <article aria-labelledby={`list-${view.id}`} className="flex max-w-2xl flex-col gap-2 px-5 pt-6 sm:px-16">
               <StopSummary view={view} locale={locale} headingId={`list-${view.id}`} heading="h3" />
-              <StopDetails view={view} locale={locale} />
+              {/* As in its dialog: a stop with a page keeps its long read inside its building. */}
+              {!view.inside && <StopDetails view={view} locale={locale} />}
               {/* Only where the list is seen: hidden beside the walk, it takes no focus. */}
               {art && view.inside && <GoInsideLink href={view.inside} label={ui[locale].dialog.goInside} />}
             </article>

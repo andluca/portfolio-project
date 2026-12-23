@@ -156,10 +156,11 @@ test.describe("the desktop walk", () => {
     await page.getByRole("link", { name: "Walk my horizon" }).click();
     await expect(currentDot(page)).toHaveAccessibleName(dotName(0));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(at(0));
-    // Focus moves with the visitor, onto the walk: the next Tab reaches the stop's dialog.
+    // Focus moves with the visitor, onto the walk: the next Tab reaches the stop's dialog (at ETEC,
+    // the way into its building, which takes the place of "more").
     await expect(page.getByRole("region", { name: "The walk" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "more" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Go inside" })).toBeFocused();
 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
