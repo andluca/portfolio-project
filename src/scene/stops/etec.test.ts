@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { STOP_SPACING } from "@/domain/world";
 import type { DrawOp, PaletteColor } from "../draw-op";
 import { drawWith } from "../places/kit";
 import { paintGrid } from "../testing";
