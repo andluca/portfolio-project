@@ -1,4 +1,5 @@
 import type { Locale } from "@/content/locales";
+import { PAGE_PATHS } from "@/content/pages";
 import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
 import { localePath } from "@/domain/locale";
@@ -23,8 +24,8 @@ export function QuickView({ locale }: { locale: Locale }) {
           {t.walk}
         </a>
         <span className="flex flex-wrap items-center justify-end gap-4">
-          <PtHint locale={locale} page="quick" />
-          <LocaleToggle locale={locale} page="quick" />
+          <PtHint locale={locale} path={PAGE_PATHS.quick} />
+          <LocaleToggle locale={locale} path={PAGE_PATHS.quick} />
         </span>
       </header>
       <main className="flex flex-col gap-10">

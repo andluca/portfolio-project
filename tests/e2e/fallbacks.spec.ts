@@ -140,9 +140,9 @@ test.describe("by keyboard", () => {
       await expect(counter(page)).toHaveText(`STOP 01 / ${String(views.length).padStart(2, "0")}`);
       const dots = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button");
 
-      // From the stage: the dialog's toggle, then the dots in walk order.
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
+      // From the stage: the dialog's controls (its toggle, and the way inside a stop with a page), then the dots in walk order.
+      const dialogControls = await page.locator(`section[aria-labelledby="stop-${views[0].id}"]`).locator("a, button").count();
+      for (let press = 0; press <= dialogControls; press++) await page.keyboard.press("Tab");
       for (let stop = 0; stop < views.length; stop++) {
         await expect(dots.nth(stop)).toBeFocused();
         expect(await hasFocusRing(dots.nth(stop))).toBe(true);

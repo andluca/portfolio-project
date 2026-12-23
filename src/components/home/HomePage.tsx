@@ -1,4 +1,5 @@
 import type { Locale } from "@/content/locales";
+import { PAGE_PATHS } from "@/content/pages";
 import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
 import { contactFor } from "../ContactActions";
@@ -13,7 +14,7 @@ export function HomePage({ locale }: { locale: Locale }) {
   const { hud } = ui[locale];
   return (
     <>
-      <SiteHeader locale={locale} page="home" />
+      <SiteHeader locale={locale} path={PAGE_PATHS.home} />
       <main>
         <Walk
           stops={walkStopsFor(locale)}

@@ -59,4 +59,18 @@ describe("StopList", () => {
       expect(art.compareDocumentPosition(within(item).getByRole("heading")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
+
+  // Spec §3.6: as the path, a stop with a page leads inside its building; beside the walk, the
+  // hidden list takes no focus, so the dialog carries the way in.
+  it("links each stop with a page inside its building on the path, and nowhere beside the walk", () => {
+    const withPage = views.filter((view) => view.inside);
+    const { unmount } = render(<StopList views={views} locale="en" art={() => null} />);
+    const links = screen.queryAllByRole("link", { name: ui.en.dialog.goInside });
+
+    expect(withPage.length).toBeGreaterThan(0);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(withPage.map((view) => view.inside));
+    unmount();
+    render(<StopList views={views} locale="en" className="sr-only" />);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
 });

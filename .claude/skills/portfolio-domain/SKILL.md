@@ -17,7 +17,7 @@ André Lucas Loubet Souza — software engineer from Campinas, Brazil. BSc Compu
 
 These are the only organizations and projects that may appear anywhere in the site, repo docs, commit messages or metadata:
 
-- Organizations: ETEC (technician in systems development, before Unicamp), Unicamp, Symtropy, Advolve, ALL TAX, EvidenceOne, Doctor Assistant
+- Organizations: ETEC (technician in systems development, before Unicamp), OBMEP and Canguru (math competitions he medaled in at ETEC), Unicamp, Symtropy, Advolve, ALL TAX, EvidenceOne, Doctor Assistant
 - Personal projects: LenePresentes, IlexInventory, TalkToStellar
 - Undergraduate research: described only by topic ("LLM code generation and validation"), with no project, tool or benchmark names.
 

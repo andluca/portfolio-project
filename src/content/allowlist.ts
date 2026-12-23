@@ -4,6 +4,9 @@
  */
 export const ALLOWLIST = [
   "ETEC",
+  // Math competitions André medaled in at ETEC (added by André, 2026-12-23).
+  "OBMEP",
+  "Canguru",
   "Unicamp",
   "Symtropy",
   "Advolve",

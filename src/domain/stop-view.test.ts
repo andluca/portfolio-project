@@ -20,6 +20,13 @@ describe("stopView", () => {
     stats: [{ value: { en: "≃960", pt: "≃960" }, label: { en: "users", pt: "usuários" } }],
   });
 
+  it("points a stop with a page at the page inside its building, in its locale", () => {
+    const inside = { highlights: [], story: [{ en: "x", pt: "x" }] };
+
+    expect(stopView(makeStop({ id: "etec", inside }), "pt").inside).toBe("/pt/stops/etec");
+    expect(stopView(makeStop({ id: "etec" }), "pt").inside).toBeUndefined();
+  });
+
   it.each(["en", "pt"] as const)("gives a stop's text in %s", (locale) => {
     const view = stopView(landmark, locale);
 

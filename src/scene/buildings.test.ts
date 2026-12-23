@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { EMPHASES, type Stop } from "@/content/schema";
 import { placeStops, STOP_SPACING } from "@/domain/world";
 import { makeStop } from "@/test/factories";
-import { BUILDING_KINDS, BUILDING_REACH, buildingsFrom, buildingsLayer, drawStop } from "./buildings";
+import { BUILDING_KINDS, BUILDING_REACH, buildingsFrom, buildingsLayer, drawStop, reachOf } from "./buildings";
+import { drawWith } from "./places/kit";
+import { etecOutside } from "./stops/etec";
 import type { DrawOp, PaletteColor } from "./draw-op";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
@@ -79,6 +81,28 @@ describe("drawStop", () => {
 
   it("draws no building for the Next stop: the line runs on into the horizon", () => {
     expect(draw(makeStop({ kind: "next" }), true)).toEqual([]);
+  });
+});
+
+// Issue 010, per stop: a stop with a building of its own is drawn as that building.
+describe("a stop with its own building", () => {
+  const etec = { id: "etec", x: X, kind: "education" as const, emphasis: "regular" as const };
+
+  it("is drawn as its own building instead of its kind's family", () => {
+    const own = drawWith((pen) => etecOutside.draw(pen, X, HORIZON, { isLit: true, door: 0 }));
+
+    expect(paintGrid(drawStop(etec, { left: 0, horizon: HORIZON }, { isLit: true }), grid)).toEqual(paintGrid(own, grid));
+  });
+
+  it("draws its door as the walk says: open while André goes in", () => {
+    const open = drawStop(etec, { left: 0, horizon: HORIZON }, { isLit: true, door: 1 });
+
+    expect(paintGrid(open, grid)).not.toEqual(paintGrid(drawStop(etec, { left: 0, horizon: HORIZON }, { isLit: true }), grid));
+  });
+
+  it("takes clicks as far as its own building reaches; the others, their family's reach", () => {
+    expect(reachOf(etec)).toBe(etecOutside.reach);
+    expect(reachOf({ id: "s" })).toBe(BUILDING_REACH);
   });
 });
 

@@ -2,24 +2,31 @@ import type { Stop } from "@/content/schema";
 import type { PlacedStop } from "@/domain/world";
 import { rect, type DrawOp } from "./draw-op";
 import type { Layer, LayerFrame } from "./layer";
+import { drawWith } from "./places/kit";
+import { STOP_ART } from "./stops";
 
 type Emphasis = Stop["emphasis"];
 
 /**
- * What the scene needs to draw a stop: where it stands and its kind and emphasis. Plain data, so
- * server components can hand it to the canvas without shipping the stop content to the browser.
+ * What the scene needs to draw a stop: which stop, where it stands, its kind and emphasis. Plain
+ * data, so server components can hand it to the canvas without shipping the stop content to the browser.
  */
-export type Building = { x: number; kind: Stop["kind"]; emphasis: Emphasis; place: Stop["place"] };
+export type Building = { id: string; x: number; kind: Stop["kind"]; emphasis: Emphasis; place: Stop["place"] };
 
 /** The buildings for placed stops. */
 export function buildingsFrom(placed: readonly PlacedStop[]): Building[] {
-  return placed.map(({ stop, x }) => ({ x, kind: stop.kind, emphasis: stop.emphasis, place: stop.place }));
+  return placed.map(({ stop, x }) => ({ id: stop.id, x, kind: stop.kind, emphasis: stop.emphasis, place: stop.place }));
 }
 /** A building's footprint on screen: its full width, from its top row down to the ground line. */
 type Box = { left: number; top: number; width: number; bottom: number; emphasis: Emphasis; isLit: boolean };
 
-/** How far from its x a building reaches on either side, flag included: a click this close hits it. */
+/** How far from its x a family building reaches on either side, flag included: a click this close hits it. */
 export const BUILDING_REACH = 26;
+
+/** How far a stop's building reaches: its own building's, or its family's. */
+export function reachOf({ id }: { id: string }): number {
+  return STOP_ART[id]?.reach ?? BUILDING_REACH;
+}
 
 /** Emphasis decides weight (spec §3.3): landmarks tall, regular standard, minor small. */
 const SIZES: Record<Emphasis, { width: number; height: number }> = {
@@ -137,14 +144,17 @@ const FAMILIES: Record<BuildingKind, (box: Box) => DrawOp[]> = {
 export const BUILDING_KINDS = Object.keys(FAMILIES) as BuildingKind[];
 
 /**
- * One stop's building (spec §3.3): its kind picks the family, its emphasis the size, and it's lit
- * once the walker has reached it. The Next stop has no building: the line runs into the horizon.
+ * One stop's building (spec §3.3): its own building if it has one (issue 010), otherwise its kind
+ * picks the family and its emphasis the size. It's lit once the walker has reached it, and its door
+ * opens while he goes in. The Next stop has no building: the line runs into the horizon.
  */
 export function drawStop(
-  { x, kind, emphasis }: Pick<Building, "x" | "kind" | "emphasis">,
+  { x, kind, emphasis, id }: Pick<Building, "x" | "kind" | "emphasis"> & { id?: string },
   { left, horizon }: Pick<LayerFrame, "left" | "horizon">,
-  { isLit }: { isLit: boolean },
+  { isLit, door = 0 }: { isLit: boolean; door?: number },
 ): DrawOp[] {
+  const own = id === undefined ? undefined : STOP_ART[id];
+  if (own) return drawWith((pen) => own.draw(pen, x - left, horizon, { isLit, door }));
   if (kind === "next") return [];
   const { width, height } = SIZES[emphasis];
   const box = { left: x - left - Math.floor(width / 2), top: horizon - height, width, bottom: horizon, emphasis, isLit };
@@ -163,7 +173,8 @@ export function buildingsLayer(buildings: readonly Building[]): Layer {
       return buildings.flatMap((building) => {
         const screenX = building.x - frame.left;
         if (screenX < -OFFSCREEN_MARGIN || screenX > frame.artWidth + OFFSCREEN_MARGIN) return [];
-        return drawStop(building, frame, { isLit: frame.walker !== undefined && frame.walker.x >= building.x });
+        const door = frame.goingIn?.x === building.x ? frame.goingIn.frame.door : 0;
+        return drawStop(building, frame, { isLit: frame.walker !== undefined && frame.walker.x >= building.x, door });
       });
     },
   };

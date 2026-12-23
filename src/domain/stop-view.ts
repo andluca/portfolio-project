@@ -1,6 +1,7 @@
 import type { Locale } from "@/content/locales";
 import type { Stop } from "@/content/schema";
 import { ui } from "@/content/ui";
+import { insidePath } from "./inside-path";
 import { formatWhen } from "./stops";
 
 /** Everything a stop says, in one locale: what the dialog and the HTML list both show. */
@@ -14,6 +15,8 @@ export type StopView = {
   details: string;
   tags: readonly string[];
   stats: readonly { value: string; label: string }[];
+  /** The page inside its building, for a stop that has one (spec §3.6). */
+  inside?: string;
 };
 
 /** One stop's text. The Next stop is named as the invitation it is (spec §3.3). */
@@ -29,5 +32,6 @@ export function stopView(stop: Stop, locale: Locale): StopView {
     details: stop.details[locale],
     tags: stop.tags,
     stats: (stop.stats ?? []).map((stat) => ({ value: stat.value[locale], label: stat.label[locale] })),
+    ...(stop.inside && { inside: insidePath(stop.id, locale) }),
   };
 }

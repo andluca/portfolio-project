@@ -16,6 +16,8 @@ export const WALK_STEP_MS = 120;
 
 const WIDTH = 10;
 const COLORS: SpriteColors = { h: "hair", s: "skin", b: "tee", j: "khaki", J: "khakiShade", k: "sole" };
+/** In a dark doorway, going inside (spec §3.6): his silhouette. */
+const SHADOW: SpriteColors = Object.fromEntries(Object.keys(COLORS).map((char) => [char, "ink"]));
 
 const HEAD: SpriteGrid = ["..hhhh....", ".hhhhhh...", ".hhhsss...", ".hhsss...."];
 /** Shoulders (his hair falls onto the back one), arms at his sides, the tee down to the hip. */
@@ -72,12 +74,18 @@ export function walkStep(walker: Walker | undefined, time: number): number {
  * The walker on the ground line (or on the banner hill, while he walks down it), centered on its
  * world x, facing the way it goes.
  */
-export function drawWalker({ walker, left, horizon, time, artWidth }: LayerFrame): DrawOp[] {
-  if (!walker) return [];
+export function drawWalker({ walker, left, horizon, time, artWidth, goingIn }: LayerFrame): DrawOp[] {
+  const shade = goingIn?.frame.walker;
+  if (!walker || shade === "gone") return [];
   const grid = walker.isRising ? RISING : walkerFrame(walker.mode, time);
   const x = walker.x - left - Math.floor(grid[0].length / 2);
   const feet = horizon - hillHeightAt(walker.x, artWidth);
-  return spriteOps(grid, COLORS, x, feet - grid.length, { facing: walker.facing });
+  return spriteOps(grid, shade === "shadow" ? SHADOW : COLORS, x, feet - grid.length, { facing: walker.facing });
+}
+
+/** André standing, his feet on `feet`: in a building's room (spec §3.6). */
+export function standingOps(x: number, feet: number): RectOp[] {
+  return spriteOps(STANDING, COLORS, x, feet - STANDING.length);
 }
 
 /**

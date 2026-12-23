@@ -29,6 +29,10 @@ export type WalkStore = {
   layout: () => WalkLayout;
   /** The scroll, from the top of the track, that shows the current walk in the current layout. */
   localScroll: () => number;
+  /** Goes inside the current stop's building (spec §3.6), from `since` on the scene clock: once, and only at a stop. */
+  goInside: (since: number) => boolean;
+  /** The stop he's going inside and since when, or null. */
+  goingIn: () => { stop: number; since: number } | null;
 };
 
 /** Whether the walk stands on a stop (not between two, and not still in the camera drop). */
@@ -42,6 +46,7 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
   let lastScroll = 0;
   let stop = -1;
   let walked = false;
+  let goingIn: { stop: number; since: number } | null = null;
   const stopListeners = new Set<() => void>();
   const avatarListeners = new Set<(avatar: Avatar) => void>();
 
@@ -52,6 +57,12 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
   }
 
   return {
+    goInside(since) {
+      if (stop < 0 || goingIn) return false;
+      goingIn = { stop, since };
+      return true;
+    },
+    goingIn: () => goingIn,
     subscribe(listener) {
       stopListeners.add(listener);
       return () => stopListeners.delete(listener);

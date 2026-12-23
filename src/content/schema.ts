@@ -20,6 +20,13 @@ export function monthIndex(date: string, edge: "start" | "end"): number {
 
 export const Stat = z.object({ value: Localized, label: Localized }).strict();
 
+const MAX_HIGHLIGHTS = 4;
+/**
+ * The page inside a stop's building (spec §3.6): up to four highlights (a value and what it's for,
+ * like a stat) and the story, one entry per paragraph. More fields come as other stops need them.
+ */
+export const Inside = z.object({ highlights: z.array(Stat).max(MAX_HIGHLIGHTS), story: z.array(Localized).min(1) }).strict();
+
 export const STOP_KINDS = ["education", "work", "project", "research", "next"] as const;
 export const EMPHASES = ["landmark", "regular", "minor"] as const;
 /** Where a stop happened, which sets the city on the horizon behind it (issue 010). The road leads past the last city. */
@@ -43,6 +50,7 @@ export const StopSchema = z
     details: Localized,
     tags: z.array(nonEmpty),
     stats: z.array(Stat).max(MAX_STATS).optional(),
+    inside: Inside.optional(),
   })
   .strict()
   .refine((s) => !s.end || s.end === "now" || monthIndex(s.end, "end") >= monthIndex(s.start, "start"), {
@@ -52,6 +60,10 @@ export const StopSchema = z
   .refine((s) => !s.stats || s.emphasis === "landmark", {
     message: "only landmarks have stats",
     path: ["stats"],
+  })
+  .refine((s) => !s.inside || s.kind !== "next", {
+    message: "the Next stop has no building to go inside",
+    path: ["inside"],
   });
 export type Stop = z.infer<typeof StopSchema>;
 

@@ -8,6 +8,7 @@ import { buildingsFrom } from "./buildings";
 import { LIFE_STEP_MS } from "./places/kit";
 import { layerFrame, type Grid, type Walker, type WorldView } from "./layer";
 import { paintGrid } from "./testing";
+import { goingInAt, GOING_IN_FRAME_MS, GOING_IN_MS } from "./going-in";
 import { walkLineLayer } from "./walk-line";
 import { BANNER_VIEW, createWorld, walkView } from "./world";
 
@@ -170,6 +171,42 @@ describe("the walk", () => {
 
     expect(sitting.some((op) => op.color === "skin")).toBe(true);
     expect(empty.some((op) => op.color === "skin")).toBe(false);
+  });
+});
+
+// Issue 010, getting in (spec §3.6): the walk plays the door, the shadow and the blocks.
+describe("going in", () => {
+  const grid = { artWidth: 480, artHeight: 270 };
+  const etec = buildings.find((building) => building.id === "etec")!;
+  const at = (elapsed: number): WorldView => ({ ...walkView(grid, { x: etec.x, mode: "arrived", facing: "right" }), goingIn: { x: etec.x, frame: goingInAt(elapsed) } });
+  const painted = (elapsed: number) => paintGrid(drawWorld(grid, 0, at(elapsed)), grid);
+  const frameWhen = (test: (frame: ReturnType<typeof goingInAt>) => boolean) => {
+    for (let t = 0; t < GOING_IN_MS; t += GOING_IN_FRAME_MS) if (test(goingInAt(t))) return t;
+    throw new Error("no such frame");
+  };
+  const showsSkin = (elapsed: number) => painted(elapsed).flat().includes("skin");
+
+  it("opens the door of the building he goes into", () => {
+    expect(painted(frameWhen((frame) => frame.door === 1))).not.toEqual(painted(0));
+  });
+
+  it("shows him in the doorway's shadow, then not at all", () => {
+    expect(showsSkin(0)).toBe(true);
+    expect(showsSkin(frameWhen((frame) => frame.walker === "shadow"))).toBe(false);
+    expect(showsSkin(frameWhen((frame) => frame.walker === "gone"))).toBe(false);
+  });
+
+  it("ends with the whole screen in ink, over everything", () => {
+    expect(painted(GOING_IN_MS).flat().every((color) => color === "ink")).toBe(true);
+  });
+
+  it("repaints on every frame of it", () => {
+    const layout = { ...grid, scale: 4, backingWidth: 1920, backingHeight: 1080, cssWidth: 1920, cssHeight: 1080, left: 0, top: 0 };
+    const scene = worldScene((_, time) => at(time));
+    const first = scene(layout, 0);
+
+    expect(scene(layout, GOING_IN_FRAME_MS - 1)).toBe(first);
+    expect(scene(layout, GOING_IN_FRAME_MS)).not.toBe(first);
   });
 });
 

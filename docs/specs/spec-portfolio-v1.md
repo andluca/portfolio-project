@@ -233,6 +233,12 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 - Interiors reuse a few room types (classroom, office, lab, workshop) dressed per stop.
 - Pages are static, indexed, and in the sitemap, with their own title, description and Open Graph image.
 - Copy and links start as placeholders and are written with André, stop by stop.
+- **Decided with André, 2026-12-23 (ETEC first):**
+  - Stops are developed one at a time, all of a stop at once: its own building on the walk, its card copy, then its page. A stop with a building of its own is drawn from it (`STOP_ART`, by stop id), its glass entrance on the stop so the avatar arrives at the door; the others keep their family's building.
+  - Getting in is the **pixel-block** transition, one frame every 80 ms: the door slides open, the avatar steps into the dark doorway as a shadow and is gone, the door closes, and the screen goes to ink in dithered blocks. The page loads in the app (no reload), starts all ink, and the blocks clear off the room before he walks in from its left edge. On the path (phones), with reduced motion and without JS, the link opens the page at once. Only a page reached through the transition plays its arrival.
+  - Interiors share one room (ceiling and lights, a two-tone wall, the floor), the furniture of their room type, and the building's own things on top. Drawn on the server as SVG in whole art pixels: no canvas, no JS.
+  - The page uses the banner's palette, not the quick view's: ink, white text, red-orange and lime. The stop's number and city, its name as text in the wordmark's colors, the role and dates, up to four highlight tiles (`inside.highlights`; the first leads on red-orange), the story in paragraphs (`inside.story`, one size and color throughout), then back to the walk and on to the next stop that has a page.
+  - The quick view moves to the same palette (pending).
 
 ### 3.7 Sky follows the visitor's clock (amended 2026-12-22)
 - The world's sky has four states by the visitor's local hour: night (19:00–05:00), dawn (05:00–07:00), day (07:00–17:00), dusk (17:00–19:00). Night shows the moon, stars and lit windows; day shows the yellow sun.

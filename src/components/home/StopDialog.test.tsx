@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ui } from "@/content/ui";
 import type { StopView } from "@/domain/stop-view";
 import { StopDialog } from "./StopDialog";
@@ -171,5 +171,41 @@ describe("StopDialog", () => {
       expect(isHandled, key).toBe(false);
       expect(details(), key).toBeNull();
     }
+  });
+
+  // Spec §3.6: a stop with a page has a way into its building.
+  describe("going inside", () => {
+    const goInside = () => screen.queryByRole("link", { name: t.goInside });
+
+    it("links a stop with a page to the page inside its building", () => {
+      show({ view: view({ inside: "/stops/etec" }) });
+
+      expect(goInside()).toHaveAttribute("href", "/stops/etec");
+    });
+
+    it("offers no way in at a stop without a page", () => {
+      show();
+
+      expect(goInside()).toBeNull();
+    });
+
+    it("goes in through the walk's transition instead of loading the page at once", () => {
+      const onGoInside = vi.fn();
+      show({ view: view({ inside: "/stops/etec" }), onGoInside });
+
+      const isFollowed = fireEvent.click(goInside()!);
+
+      expect(onGoInside).toHaveBeenCalledWith("/stops/etec");
+      expect(isFollowed).toBe(false);
+    });
+
+    it("leaves a click that opens a new tab to the browser", () => {
+      const onGoInside = vi.fn();
+      show({ view: view({ inside: "/stops/etec" }), onGoInside });
+
+      fireEvent.click(goInside()!, { ctrlKey: true });
+
+      expect(onGoInside).not.toHaveBeenCalled();
+    });
   });
 });

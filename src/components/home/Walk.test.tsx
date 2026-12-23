@@ -1,9 +1,11 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ui } from "@/content/ui";
 import { stopScroll } from "@/domain/walk";
 import type { WalkStore } from "@/engine/walk-store";
+import { GOING_IN_MS } from "@/scene/going-in";
 import { stubCanvasEnvironment } from "@/test/canvas-env";
+import { takeGoingIn } from "../inside/going-in-flag";
 import { Walk } from "./Walk";
 
 // Issue 007, step 4. Spec §3.2: the scroll-driven walk is for ≥1024px with motion allowed. Every
@@ -11,6 +13,9 @@ import { Walk } from "./Walk";
 
 // The walk's engine needs GSAP and real scrolling; here it only hands over the store, so a test can walk.
 const attached = vi.hoisted(() => ({ store: undefined as WalkStore | undefined }));
+// The router is the boundary going inside crosses (spec §3.6).
+const router = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/engine/scroll-walk", () => ({
   attachScrollWalk: ({ store }: { store: WalkStore }) => {
     attached.store = store;
@@ -19,7 +24,7 @@ vi.mock("@/engine/scroll-walk", () => ({
 }));
 
 const view = (i: number) => ({ id: `s${i}`, kind: "work" as const, name: `Stop ${i}`, when: "2024", role: "role", summary: "summary", details: "details", tags: [], stats: [] });
-const stops = [760, 910].map((x, i) => ({ x, kind: "work" as const, emphasis: "regular" as const, place: "campinas" as const, label: `Stop ${i}`, view: view(i) }));
+const stops = [760, 910].map((x, i) => ({ id: `s${i}`, x, kind: "work" as const, emphasis: "regular" as const, place: "campinas" as const, label: `Stop ${i}`, view: view(i) }));
 const contact = { email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
 const props = { stops, labels: { nav: "Stops", region: "The walk" }, banner: <h1>André Lucas</h1>, contact, locale: "en" as const };
 
@@ -101,5 +106,24 @@ describe("Walk", () => {
     act(() => store.setScroll(stopScroll(1, store.layout()), 0));
 
     expect(within(stage).getByRole("heading", { name: "Stop 1" })).toBeInTheDocument();
+  });
+
+  // Spec §3.6: going inside plays the transition on the stage, then opens the page.
+  it("goes inside through the transition, then opens the page and tells it how he came", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    allowScrollWalk(true);
+    const inside = { ...props, stops: stops.map((stop, i) => (i === 1 ? { ...stop, view: { ...stop.view, inside: "/stops/s1" } } : stop)) };
+    render(<Walk {...inside} />);
+    await vi.waitFor(() => expect(attached.store).toBeDefined());
+    const store = attached.store!;
+    act(() => store.setScroll(stopScroll(1, store.layout()), 0));
+
+    fireEvent.click(screen.getByRole("link", { name: ui.en.dialog.goInside }));
+    expect(router.push).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(GOING_IN_MS));
+
+    expect(router.push).toHaveBeenCalledWith("/stops/s1");
+    expect(takeGoingIn()).toBe(true);
+    vi.useRealTimers();
   });
 });

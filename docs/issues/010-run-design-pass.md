@@ -1,3 +1,18 @@
+### 2026-12-23 — ETEC: its building, its card and its page
+
+André develops the stops one at a time, all of each: building, card, page. ETEC first.
+
+- **Outside**, after André's photo: red brick under a cream band, the steel-framed ribbon window, the curved concrete pergola, imperial palms and globe lamps, the glass entrance on the stop. Bigger than a family building (88 columns); its glass stays blue (André: "the first option with the blue glass") and reached, the lamps light. Stops with their own building live in `scene/stops/` and the `STOP_ART` registry; clicks reach as far as each building does.
+- **Card**: André's copy (PT), lightly fixed (comma splices split, "do Canguru", "durante o curso"), translated to EN; dates Feb 2020 – Dec 2022; OBMEP and Canguru added to the allowlist by André.
+- **Inside**: one shared room (`drawInterior`: ceiling and lights, two-tone wall, floor), the lab's desks and computers, and ETEC's own chalkboard, ribbon window and the trophy (first place in the entrance exam) with the OBMEP bronze and two Canguru silvers. André: "the interior is great".
+- **Page** `/stops/etec`, `/pt/stops/etec`: the banner's palette after André turned down the quick view's beige; every paragraph one size and color (André: the lead paragraph's bigger type "is making me crazy"). Static, with its own title and description; works without JS.
+- **Getting in**: André picked pixel blocks over an iris and a zoom, 20% faster than the preview (80 ms frames). The walk plays the door, the shadow and the blocks (`goingInAt`), the page loads in the app and clears them (`playComingIn`), then André walks in (CSS). The page's way back, `/#etec`, lands at ETEC.
+- Tests: the building (on the ground line, within its reach, door on the stop, blue glass and lit lamps), the room (fills it, furniture where placed, dressing on top), blocks (only ever added, spread), the timeline, the world drawing it, the store going inside once, the page's view and metadata, the card's way in (and a new-tab click left alone), the page, e2e in three browsers (the page in EN/PT and without JS, going in from the walk, the way back, the path). Snapshots re-baselined on purpose: ETEC's and the TCC's cards and the path's first stop now show ETEC's building and copy.
+
+**Refactor:** pure functions carry the decisions (`pixelBlocks`, `goingInAt`, `comingInAt`, `walkIn`, `drawInterior`, `insideView`); the engine piece takes its canvas and window (`playComingIn`). `svgPaths` writes one path per color, so overlapping art lost its layering (the chalk vanished under the board): `visibleRuns` flattens first. Going inside lived in a ref read during render (React's lint caught it); it moved into the walk store, which the stage already reads per frame. `stopFromHash` and `insidePath` sit in a module of their own, so the home page's bundle still carries no stop content. `StopPage` is markup only; `Walk` grew by the going-in handler (163 lines), next to extract if it grows again.
+
+**Next:** the TCC, then the quick view in the new palette.
+
 ### 2026-12-23 — a walker for slow loads
 
 The first measurements were on localhost, with nothing to download. Measured again on the production build over throttled connections (cold cache, median of 3): desktop on broadband shows the art at 0.20 s; a phone on good 4G at 0.51 s; a phone on slow 4G (1.6 Mbps, 150 ms, CPU 4×) shows the text at 0.60 s and the art only at 1.58 s, after the 155 KB of JS (React 70, Next 49) and a 40 KB JetBrains Mono file that competes with it for bandwidth.

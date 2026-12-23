@@ -12,7 +12,7 @@ describe("SiteHeader", () => {
     { locale: "en", quick: "/quick" },
     { locale: "pt", quick: "/pt/quick" },
   ] as const)("links the $locale quick view, contact and the other locale", ({ locale, quick }) => {
-    render(<SiteHeader locale={locale} page="home" />);
+    render(<SiteHeader locale={locale} path="/" />);
     const t = ui[locale];
 
     expect(screen.getByRole("link", { name: t.header.quickView })).toHaveAttribute("href", quick);
@@ -22,11 +22,11 @@ describe("SiteHeader", () => {
 
   it("offers the PT hint on English pages only", () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["pt-BR"]);
-    const { unmount } = render(<SiteHeader locale="en" page="home" />);
+    const { unmount } = render(<SiteHeader locale="en" path="/" />);
     expect(screen.getByRole("link", { name: ui.en.ptHint.prompt })).toBeInTheDocument();
     unmount();
 
-    render(<SiteHeader locale="pt" page="home" />);
+    render(<SiteHeader locale="pt" path="/" />);
     expect(screen.queryByRole("link", { name: ui.en.ptHint.prompt })).toBeNull();
   });
 });

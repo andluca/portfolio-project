@@ -4,6 +4,7 @@ import type { Locale } from "@/content/locales";
 import { ui } from "@/content/ui";
 import type { StopView } from "@/domain/stop-view";
 import { ContactActions, type Contact } from "../ContactActions";
+import { GoInsideLink } from "./GoInsideLink";
 import { StopDetails, StopSummary } from "./StopText";
 import { useExpandable } from "./useExpandable";
 
@@ -13,6 +14,8 @@ type Props = {
   contact: Contact;
   /** Whether the walk is on screen; the dialog's keys act only then. */
   isPinned: () => boolean;
+  /** Going inside the stop's building through the walk's transition (spec §3.6). */
+  onGoInside?: (href: string) => void;
 };
 
 /**
@@ -21,7 +24,7 @@ type Props = {
  * and tags; Esc, ↓, "less" or walking on collapse it. At the Next stop it's the invitation to get
  * in touch (spec §3.3).
  */
-export function StopDialog({ view, locale, contact, isPinned }: Props) {
+export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Props) {
   const { canExpand, isExpanded, toggle, dialogRef, toggleRef, detailsRef } = useExpandable(view, isPinned);
   const t = ui[locale].dialog;
   const headingId = `stop-${view.id}`;
@@ -44,6 +47,7 @@ export function StopDialog({ view, locale, contact, isPinned }: Props) {
       ) : (
         <ContactActions contact={contact} locale={locale} />
       )}
+      {view.inside && <GoInsideLink href={view.inside} label={t.goInside} onGo={onGoInside} />}
       {isExpanded && (
         <div id={detailsId} ref={detailsRef} tabIndex={-1} className="flex flex-col gap-3 outline-none">
           <StopDetails view={view} locale={locale} />

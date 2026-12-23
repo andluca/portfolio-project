@@ -13,19 +13,36 @@ const raw = [
     kind: "education",
     emphasis: "regular",
     place: "rio-preto",
-    start: "2020",
-    end: "2022",
-    isDatePlaceholder: true,
+    start: "2020-02",
+    end: "2022-12",
     role: { en: "technician in systems development", pt: "técnico em desenvolvimento de sistemas" },
     summary: {
-      en: "Technical course in systems development at ETEC, before Unicamp.",
-      pt: "Curso técnico em desenvolvimento de sistemas na ETEC, antes da Unicamp.",
+      en: "My first contact with programming. I had strong academic results and achievements like medals at OBMEP and Canguru. Key to my path to Unicamp.",
+      pt: "Meu primeiro contato com a programação. Tive bons resultados acadêmicos e conquistas como medalhas da OBMEP e do Canguru. Fundamental pro meu caminho até a Unicamp.",
     },
     details: {
-      en: "Technical course in systems development at ETEC, before Unicamp.",
-      pt: "Curso técnico em desenvolvimento de sistemas na ETEC, antes da Unicamp.",
+      en: "This is where I first came into contact with programming: the technical course in systems development is what opened my horizons and brought me to where I am today. I was a model student: I passed the entrance exam in first place in the region, earned excellent grades throughout the course, and won a bronze medal at OBMEP, plus two silver medals at Canguru. That experience was key to the path that took me to Unicamp.",
+      pt: "Aqui foi onde tive meu primeiro contato com a programação: o curso técnico em desenvolvimento de sistemas foi o que abriu meus horizontes e me permitiu estar aqui hoje. Fui um aluno exemplar, passei no vestibulinho na primeira colocação regional, tirei ótimas notas durante o curso e consegui uma medalha de bronze da OBMEP, além de duas medalhas de prata do Canguru. Essa experiência foi fundamental pro caminho que me levou à Unicamp.",
     },
     tags: [],
+    inside: {
+      highlights: [
+        { value: { en: "1st place", pt: "1º lugar" }, label: { en: "entrance exam, in the region", pt: "vestibulinho, na região" } },
+        { value: { en: "Bronze", pt: "Bronze" }, label: { en: "OBMEP · 2021", pt: "OBMEP · 2021" } },
+        { value: { en: "Silver", pt: "Prata" }, label: { en: "Canguru · 2021", pt: "Canguru · 2021" } },
+        { value: { en: "Silver", pt: "Prata" }, label: { en: "Canguru · 2022", pt: "Canguru · 2022" } },
+      ],
+      story: [
+        {
+          en: "This is where I first came into contact with programming: the technical course in systems development is what opened my horizons and brought me to where I am today.",
+          pt: "Aqui foi onde tive meu primeiro contato com a programação: o curso técnico em desenvolvimento de sistemas foi o que abriu meus horizontes e me permitiu estar aqui hoje.",
+        },
+        {
+          en: "I was a model student: I passed the entrance exam in first place in the region, earned excellent grades throughout the course, and won a bronze medal at OBMEP, plus two silver medals at Canguru. That experience was key to the path that took me to Unicamp.",
+          pt: "Fui um aluno exemplar, passei no vestibulinho na primeira colocação regional, tirei ótimas notas durante o curso e consegui uma medalha de bronze da OBMEP, além de duas medalhas de prata do Canguru. Essa experiência foi fundamental pro caminho que me levou à Unicamp.",
+        },
+      ],
+    },
   },
   {
     id: "tcc",

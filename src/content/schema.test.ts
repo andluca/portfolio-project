@@ -57,6 +57,24 @@ describe("StopSchema", () => {
     ).toBe(false);
   });
 
+  // Spec §3.6: a stop with a building can have a page inside it.
+  describe("inside page", () => {
+    const inside = { highlights: [stat, stat, stat, stat], story: [text("First."), text("Second.")] };
+
+    it("accepts up to four highlights and a story in paragraphs", () => {
+      expect(StopSchema.safeParse(makeStop({ inside })).success).toBe(true);
+      expect(StopSchema.safeParse(makeStop({ inside: { ...inside, highlights: [...inside.highlights, stat] } })).success).toBe(false);
+    });
+
+    it("needs at least one paragraph of story", () => {
+      expect(StopSchema.safeParse(makeStop({ inside: { ...inside, story: [] } })).success).toBe(false);
+    });
+
+    it("has no page at the Next stop, which has no building", () => {
+      expect(StopSchema.safeParse(makeStop({ kind: "next", inside })).success).toBe(false);
+    });
+  });
+
   it("rejects unknown fields, so typos in content fail loudly", () => {
     expect(StopSchema.safeParse(makeStop({ sumary: text("typo") })).success).toBe(false);
   });

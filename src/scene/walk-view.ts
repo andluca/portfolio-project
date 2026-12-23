@@ -1,7 +1,6 @@
 import type { Avatar } from "@/domain/avatar";
 import { INTRO, positionAt } from "@/domain/walk";
 import { hillX } from "./hill";
-import { BUILDING_REACH } from "./buildings";
 import type { Grid, WorldView } from "./layer";
 import { BANNER_VIEW, walkView } from "./world";
 
@@ -39,8 +38,11 @@ export function stageView({ intro, progress, avatar }: WalkState, grid: Grid, st
 /** Share of the stand-up part he spends rising from the ground, before he stands. */
 const RISING_SHARE = 0.5;
 
+/** Where a stop's building can be clicked: its world x, and how far it reaches either side. */
+export type ClickTarget = { x: number; reach: number };
+
 /** The stop whose building is under a screen column (in art pixels) of this view, or -1. */
-export function stopAtScreenX(screenX: number, { camera }: WorldView, stopXs: readonly number[]): number {
+export function stopAtScreenX(screenX: number, { camera }: WorldView, targets: readonly ClickTarget[]): number {
   const worldX = screenX + Math.round(camera.x);
-  return stopXs.findIndex((x) => Math.abs(worldX - x) <= BUILDING_REACH);
+  return targets.findIndex(({ x, reach }) => Math.abs(worldX - x) <= reach);
 }

@@ -10,7 +10,7 @@ export function stubCanvasEnvironment(size = { width: 960, height: 540 }) {
   let fills = 0;
   let containerSize = size;
   const resizeCallbacks = new Set<() => void>();
-  const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => fills++ };
+  const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => fills++, clearRect: () => {} };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => containerSize as DOMRect);
   vi.stubGlobal(

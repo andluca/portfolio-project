@@ -2,8 +2,9 @@
 
 import { useMemo, type MouseEvent } from "react";
 import type { WalkStore } from "@/engine/walk-store";
-import type { Building } from "@/scene/buildings";
+import { reachOf, type Building } from "@/scene/buildings";
 import type { Scene } from "@/scene/draw-op";
+import { goingInAt } from "@/scene/going-in";
 import { BANNER_GROUND, type Grid, type WorldView } from "@/scene/layer";
 import { stageView, stopAtScreenX } from "@/scene/walk-view";
 import { createWorld } from "@/scene/world";
@@ -12,6 +13,7 @@ import { sceneNow } from "@/engine/scene-clock";
 
 /** The grid of the last frame drawn: a click maps through it. */
 type LastGrid = { current?: Grid };
+
 
 /**
  * The stage's scene: the world as the walk store says, remembering the grid for clicks. The view
@@ -28,7 +30,9 @@ function stageScene(buildings: readonly Building[], stopXs: readonly number[], s
       seen = { width: grid.artWidth, intro: walk.intro, progress: walk.progress, avatar: walk.avatar };
       view = stageView(walk, grid, stopXs);
     }
-    return view;
+    // Going inside (spec §3.6): the building's door, his shadow and the blocks, frame by frame.
+    const goingIn = store.goingIn();
+    return goingIn ? { ...view, goingIn: { x: stopXs[goingIn.stop], frame: goingInAt(time - goingIn.since) } } : view;
   });
   return { scene, last };
 }
@@ -41,6 +45,7 @@ type Props = { buildings: readonly Building[]; store: WalkStore; onPickStop: (st
  */
 export function StageCanvas({ buildings, store, onPickStop }: Props) {
   const stopXs = useMemo(() => buildings.map((building) => building.x), [buildings]);
+  const targets = useMemo(() => buildings.map((building) => ({ x: building.x, reach: reachOf(building) })), [buildings]);
   // Memoized: the canvas remounts the engine whenever its scene function changes.
   const { scene, last } = useMemo(() => stageScene(buildings, stopXs, store), [buildings, stopXs, store]);
 
@@ -51,7 +56,7 @@ export function StageCanvas({ buildings, store, onPickStop }: Props) {
     const column = Math.floor(((event.clientX - box.left) / box.width) * last.current.artWidth);
     // The view as the store has it now, not as the last frame drew it: frames can lag a scroll.
     const view = stageView(store.state(sceneNow()), last.current, stopXs);
-    const stop = stopAtScreenX(column, view, stopXs);
+    const stop = stopAtScreenX(column, view, targets);
     if (stop >= 0) onPickStop(stop);
   }
 

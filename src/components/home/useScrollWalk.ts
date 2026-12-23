@@ -8,8 +8,9 @@ import type { WalkStore } from "@/engine/walk-store";
  * Attaches the scroll walk to its track and hands the stage its controls. GSAP loads only here, so
  * visitors who get the static sections never download it; until it has, the controls do nothing.
  */
-export function useScrollWalk(store: WalkStore, trackRef: RefObject<HTMLDivElement | null>) {
+export function useScrollWalk(store: WalkStore, trackRef: RefObject<HTMLDivElement | null>, onReady?: (walk: ScrollWalk) => void) {
   const walkRef = useRef<ScrollWalk>(undefined);
+  const onReadyRef = useRef(onReady);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -19,6 +20,7 @@ export function useScrollWalk(store: WalkStore, trackRef: RefObject<HTMLDivEleme
       walkRef.current = attachScrollWalk({ track, store });
       // A signal for tests and styling: scroll, keys and dots work from here on.
       track.dataset.walk = "ready";
+      onReadyRef.current?.(walkRef.current);
     });
     return () => {
       isGone = true;

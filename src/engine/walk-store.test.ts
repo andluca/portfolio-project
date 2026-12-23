@@ -137,4 +137,23 @@ describe("createWalkStore", () => {
     expect(store.getStop()).toBe(3);
     expect(store.layout()).toEqual(walkLayout(600, XS));
   });
+
+  // Spec §3.6: going inside the building at the current stop.
+  describe("going inside", () => {
+    it("goes inside the stop it's at, from when it was asked, once", () => {
+      const store = createWalkStore(layout);
+      store.setScroll(stopScroll(2, layout), 0);
+
+      expect(store.goInside(500)).toBe(true);
+      expect(store.goInside(900)).toBe(false);
+      expect(store.goingIn()).toEqual({ stop: 2, since: 500 });
+    });
+
+    it("goes nowhere from the banner, where there's no stop", () => {
+      const store = createWalkStore(layout);
+
+      expect(store.goInside(500)).toBe(false);
+      expect(store.goingIn()).toBeNull();
+    });
+  });
 });

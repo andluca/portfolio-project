@@ -8,6 +8,7 @@
   --color-muted: var(--palette-muted);
   --color-sky-high: var(--palette-sky-high);
   --color-lime: var(--palette-lime);
+  --color-lime-light: var(--palette-lime-light);
   --color-red-orange: var(--palette-red-orange);
   --color-red-orange-deep: var(--palette-red-orange-deep);
   --font-pixel: var(--font-silkscreen), monospace;
@@ -71,6 +72,69 @@ html[data-load="slow"] .canvas-loader {
 }
 @media (prefers-reduced-motion: reduce) {
   .canvas-loader svg {
+    animation: none;
+  }
+}
+
+/*
+ * A heading in the wordmark's colors (spec §3.6, André): lime letters over a stepped red-orange
+ * depth with an ink edge, like the name on the banner. It stays text.
+ */
+@utility wordmark-text {
+  color: var(--color-lime);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow:
+    2px 2px 0 var(--color-red-orange),
+    4px 4px 0 var(--color-red-orange),
+    6px 6px 0 var(--color-red-orange-deep),
+    8px 8px 0 var(--color-ink);
+}
+
+/*
+ * The room inside a stop's building (InteriorArt): --cols × --rows art pixels, each as large as
+ * fits the viewport up to 7 CSS px, floored to whole device pixels.
+ */
+.interior-art {
+  display: block;
+  --px: min(7px, calc((100vw - 2rem) / var(--cols)));
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows) * var(--px));
+}
+@supports (width: round(1.5px, 1px)) {
+  .interior-art {
+    --px: calc(max(1px, round(down, calc(min(7px, calc((100vw - 2rem) / var(--cols))) * var(--dpr, 1)), 1px)) / var(--dpr, 1));
+  }
+}
+/* Arriving through the walk's transition: once the blocks clear, he walks in from the left in whole steps. */
+.inside-andre-walking {
+  display: none;
+}
+html[data-entering] .inside-andre {
+  animation: walk-into-room var(--walk-ms) steps(var(--walk-steps)) var(--walk-delay) both;
+}
+html[data-entering] .inside-andre-standing {
+  display: none;
+}
+html[data-entering] .inside-andre-walking {
+  display: inline;
+}
+html[data-entering] .inside-andre-strip {
+  animation: walk-strip var(--strip-ms) steps(var(--strip-frames)) infinite;
+}
+@keyframes walk-into-room {
+  from {
+    transform: translateX(var(--walk-from));
+  }
+}
+@keyframes walk-strip {
+  to {
+    transform: translateX(var(--strip-shift));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-entering] .inside-andre,
+  html[data-entering] .inside-andre-strip {
     animation: none;
   }
 }

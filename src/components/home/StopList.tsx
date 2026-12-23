@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/content/locales";
 import { ui } from "@/content/ui";
 import type { StopView } from "@/domain/stop-view";
+import { GoInsideLink } from "./GoInsideLink";
 import { StopDetails, StopSummary } from "./StopText";
 
 type Props = {
@@ -27,11 +28,14 @@ export function StopList({ views, locale, art, className = "" }: Props) {
       </h2>
       <ol aria-labelledby="stops-title" className="flex flex-col gap-10">
         {views.map((view, index) => (
-          <li key={view.id} className={art ? "flex min-h-svh flex-col" : undefined}>
+          // As the path, each stop is where a stop page's link back lands (`/#etec`, spec §3.6).
+          <li key={view.id} id={art ? view.id : undefined} className={art ? "flex min-h-svh flex-col" : undefined}>
             {art && <div className="h-[50svh] shrink-0">{art(index)}</div>}
             <article aria-labelledby={`list-${view.id}`} className="flex max-w-2xl flex-col gap-2 px-5 pt-6 sm:px-16">
               <StopSummary view={view} locale={locale} headingId={`list-${view.id}`} heading="h3" />
               <StopDetails view={view} locale={locale} />
+              {/* Only where the list is seen: hidden beside the walk, it takes no focus. */}
+              {art && view.inside && <GoInsideLink href={view.inside} label={ui[locale].dialog.goInside} />}
             </article>
           </li>
         ))}

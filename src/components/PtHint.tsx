@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/content/locales";
-import { PAGE_PATHS, type PageId } from "@/content/pages";
 import { ui } from "@/content/ui";
 import { htmlLang, localePath } from "@/domain/locale";
 import { prefersPortuguese } from "@/domain/pt-hint";
@@ -20,7 +19,7 @@ const isInvitedNow = () => typeof window !== "undefined" && prefersPortuguese(na
  * Showing it marks it done, so it doesn't come back on the next page or visit. Nothing renders
  * without JS.
  */
-export function PtHint({ locale, page }: { locale: Locale; page: PageId }) {
+export function PtHint({ locale, path }: { locale: Locale; path: string }) {
   const isClient = useIsClient();
   const [isInvited] = useState(isInvitedNow);
   const [isDismissed, setDismissed] = useState(false);
@@ -34,7 +33,7 @@ export function PtHint({ locale, page }: { locale: Locale; page: PageId }) {
   const t = ui.en.ptHint;
   return (
     <span className="inline-flex items-center gap-3 border border-current px-2 py-1">
-      <a href={localePath("pt", PAGE_PATHS[page])} lang={htmlLang("pt")} hrefLang={htmlLang("pt")}>
+      <a href={localePath("pt", path)} lang={htmlLang("pt")} hrefLang={htmlLang("pt")}>
         {t.prompt}
       </a>
       <button type="button" onClick={() => setDismissed(true)} className="underline underline-offset-4">
