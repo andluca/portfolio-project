@@ -329,8 +329,8 @@ export function fossilsAlong(points: readonly Point[]): Fossil[] {
     { kind: "fish", x: plus(campinas[2], 8), depth: deep },
     { kind: "trilobite", x: plus(campinas[4], UNDER), depth: middle },
     { kind: "griffinfly", x: plus(campinas[5], UNDER), depth: shallow },
-    { kind: "leaf", x: plus(campinas[6], 10), depth: shallow },
-    // And at Campinas's end, under IlexInventory, a sauropod rising from below.
+    { kind: "leaf", x: plus(campinas[3], 10), depth: shallow },
+    // And at Campinas's end, under the projects, a sauropod rising from below.
     { kind: "sauropod", x: plus(campinas.at(-1), UNDER), depth: rising("sauropod") },
     // The road to São Paulo, past its halfway point: the newest layer.
     { kind: "floppy", x: plus(campinas.at(-1), 360), depth: shallow },

@@ -1,6 +1,6 @@
 # Giving a stop its building
 
-Every stop's building works the same (issue 010, André 2026-12-23). A stop is only its **design** and its **copy**; everything else is shared and tested once. The Next stop is the open horizon (spec §3.3), so 10 of the 11 stops get a building.
+Every stop's building works the same (issue 010, André 2026-12-23). A stop is only its **design** and its **copy**; everything else is shared and tested once. The Next stop is the open horizon (spec §3.3), so 9 of the 10 stops get a building. Personal projects don't: they live in the neighborhood (docs/adding-a-project.md).
 
 ## 1. The design: `src/scene/stops/<id>.ts`
 
@@ -42,7 +42,7 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 
 ## 2. The copy: `src/content/stops.ts`
 
-The stop's `summary` (its card), `details`, and `inside`: up to four `highlights` (a value and what it's for) and the `story`, one entry per paragraph, every field in EN and PT. If the stop has a public site, `site` is its address: the page links to it. A new organization or project name goes on the allowlist only when André says so (portfolio-domain skill). The card's heading is the stop's `org`.
+The stop's `summary` (its card) and `inside`: up to four `highlights` (a value and what it's for) and the `story`, one entry per paragraph, every field in EN and PT. If the stop has a public site, `site` is its address: the page links to it. A new organization or project name goes on the allowlist only when André says so (portfolio-domain skill). The card's heading is the stop's `org`.
 
 ## 3. Already done for every stop
 

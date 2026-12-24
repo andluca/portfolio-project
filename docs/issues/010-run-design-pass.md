@@ -1,3 +1,11 @@
+### 2026-12-24 — The projects' neighborhood
+
+André didn't want a small building per project on the horizon, nor only two of them; he wanted a place he can keep adding to "without rethinking the horizon". So: one stop drawn as a neighborhood, and inside, a map from above to walk in two dimensions, laid out from a list. LenePresentes and IlexInventory left the walk (now 10 stops).
+
+- **Projects:** those public on his GitHub that are his or that he built a clear part of: LenePresentes, TalkToStellar, the EvidenceOne chat SDK, IlexInventory, Voice Prompt, Hackathon Wall, Rotten Avocados. Checked there: every link answers, each stack, and his part in the team ones. The private and client ones wait for him.
+- **Built:** the layout, the walking and the way to a spot are pure (`domain/neighborhood`); the map is drawn once on the server; the camera is CSS, so a step sets two properties. The sheet of the buildings' pages became its own piece (`InsideSheet`), shared by both.
+- **"More" is gone** from the walk's card, with `details` and `tags` on the stops: with a page in every building nothing expanded anymore, and having the text in two places had already cost André an edit that never showed.
+
 ### 2026-12-24 — Doctor Assistant's copy, from the commits
 
 André: the copy shrank his part to reliability; he's the core of development and product. Rewritten from the git history of its repos, counted on 2026-12-24:

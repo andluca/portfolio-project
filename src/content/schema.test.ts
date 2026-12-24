@@ -14,8 +14,6 @@ function makeStop(overrides: Record<string, unknown> = {}) {
     end: "2025-06",
     role: text("engineer"),
     summary: text("Did things."),
-    details: text("Did more things."),
-    tags: ["TypeScript"],
     ...overrides,
   };
 }

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { StopPage } from "@/components/inside/StopPage";
+import { InsidePage } from "@/components/inside/InsidePage";
 import { insidePage, insidePageMetadata, insideParams } from "@/components/inside/inside-pages";
 
 type Props = { params: Promise<{ id: string }> };
@@ -13,5 +13,5 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const page = insidePage((await params).id, "en");
   if (!page) notFound();
-  return <StopPage view={page.view} interior={page.interior} locale="en" />;
+  return <InsidePage {...page} locale="en" />;
 }

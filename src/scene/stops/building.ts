@@ -45,7 +45,8 @@ export type BuildingDesign = {
   front?: Part;
   /** Its foundations: what's under it in the soil, from the ground line down, above the timeline dots (FOSSIL_FLOOR). */
   below?: Part;
-  interior: Interior;
+  /** The room inside; the projects' neighborhood has a map instead (spec §3.8). */
+  interior?: Interior;
 };
 
 /** How far a building reaches from its stop's x on each side: a click this close hits it. */
@@ -61,7 +62,7 @@ export type StopArt = {
   ops: (state: OutsideState) => readonly RectOp[];
 };
 
-export type StopBuilding = { outside: StopArt; interior: Interior };
+export type StopBuilding = { outside: StopArt; interior?: Interior };
 
 export function defineBuilding({ facade, door, front, below, interior }: BuildingDesign): StopBuilding {
   const draw = (pen: Pen, x: number, base: number, state: OutsideState) => {

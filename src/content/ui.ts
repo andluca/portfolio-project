@@ -12,9 +12,19 @@ const en = {
     dots: "Stops",
     region: "The walk",
   },
-  dialog: { more: "more", less: "less", stats: "Numbers", tags: "Stack", goInside: "Go inside" },
+  dialog: { stats: "Numbers", goInside: "Go inside" },
   /** The page inside a stop's building (spec §3.6). */
   inside: { back: "Back to the horizon", next: "Next: {name}", highlights: "Highlights", pull: "Pull up to read", visit: "Open {site}" },
+  /** The projects' neighborhood (spec §3.8). */
+  projects: {
+    map: "The neighborhood",
+    hint: "arrows to walk, or click where to go",
+    touchHint: "tap where to go",
+    enter: "enter",
+    stack: "Stack",
+    list: "Every project",
+    links: { code: "Code", server: "Server code", client: "Client code", npm: "npm" },
+  },
   /** Where each stop happened, as the page inside its building names it. */
   places: { "rio-preto": "Rio Preto", campinas: "Campinas", road: "On the road" },
   next: { title: "Let's talk", copyEmail: "Copy email", copied: "Copied", linkedin: "LinkedIn", resume: "Resume" },
@@ -52,8 +62,17 @@ const pt: UiStrings = {
     dots: "Paradas",
     region: "A caminhada",
   },
-  dialog: { more: "mais", less: "menos", stats: "Números", tags: "Stack", goInside: "Entrar" },
+  dialog: { stats: "Números", goInside: "Entrar" },
   inside: { back: "Voltar ao horizonte", next: "Próxima: {name}", highlights: "Destaques", pull: "Puxe para ler", visit: "Acessar {site}" },
+  projects: {
+    map: "O bairro",
+    hint: "setas pra andar, ou clique onde ir",
+    touchHint: "toque onde ir",
+    enter: "enter",
+    stack: "Stack",
+    list: "Todos os projetos",
+    links: { code: "Código", server: "Código do servidor", client: "Código do cliente", npm: "npm" },
+  },
   places: { "rio-preto": "Rio Preto", campinas: "Campinas", road: "Na estrada" },
   next: { title: "Vamos conversar", copyEmail: "Copiar email", copied: "Copiado", linkedin: "LinkedIn", resume: "Currículo" },
   quick: {

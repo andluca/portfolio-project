@@ -12,8 +12,6 @@ import { placeStops } from "../../src/domain/world";
 const VIEWPORT = { width: 1280, height: 720 };
 const layout = walkLayout(VIEWPORT.height, placeStops(walkStops).map((placed) => placed.x));
 const last = walkStops.length - 1;
-/** A stop whose dialog still expands: one without a page inside its building yet. */
-const EXPANDS = walkStops.findIndex((stop) => !stop.inside && stop.kind !== "next");
 const counterText = (stop: number) => `STOP ${String(stop + 1).padStart(2, "0")} / ${String(walkStops.length).padStart(2, "0")}`;
 const t = ui.en;
 const stage = (page: Page) => page.getByRole("region", { name: t.hud.region });
@@ -30,54 +28,15 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('[data-walk="ready"]')).toBeAttached();
 });
 
-test("expands with 'more' and collapses with 'less', moving focus in and back", async ({ page }) => {
-  await goTo(page, EXPANDS);
-  const more = stage(page).getByRole("button", { name: t.dialog.more });
-
-  await more.click();
-  const details = stage(page).locator(`#stop-${walkStops[EXPANDS].id}-details`);
-  await expect(details).toBeFocused();
-
-  await stage(page).getByRole("button", { name: t.dialog.less }).click();
-  await expect(details).toHaveCount(0);
-  await expect(stage(page).getByRole("button", { name: t.dialog.more })).toBeFocused();
-});
-
-test("expands with E, ↑ or Enter, and collapses with Esc or ↓", async ({ page }) => {
-  await goTo(page, EXPANDS);
-  const details = stage(page).locator(`#stop-${walkStops[EXPANDS].id}-details`);
-
-  for (const [open, close] of [["e", "Escape"], ["ArrowUp", "ArrowDown"]]) {
-    await page.keyboard.press(open);
-    await expect(details).toBeFocused();
-    await page.keyboard.press(close);
-    await expect(details).toHaveCount(0);
-  }
-  await stage(page).focus();
-  await page.keyboard.press("Enter");
-  await expect(details).toBeVisible();
-});
-
-test("leaves focus on the dot the visitor jumps with, even from an expanded dialog", async ({ page }) => {
-  await goTo(page, EXPANDS);
-  await page.keyboard.press("e");
-  const dot = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button").first();
+test("leaves focus on the dot the visitor jumps with", async ({ page }) => {
+  const dot = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button").nth(2);
+  await goTo(page, 0);
 
   await dot.focus();
   await page.keyboard.press("Enter");
 
-  await expect(stage(page).getByRole("heading", { level: 2 })).toHaveText(stopView(walkStops[0], "en").name);
+  await expect(stage(page).getByRole("heading", { level: 2 })).toHaveText(stopView(walkStops[2], "en").name);
   await expect(dot).toBeFocused();
-});
-
-test("collapses when the walk moves on", async ({ page }) => {
-  await goTo(page, EXPANDS);
-  await page.keyboard.press("e");
-
-  await page.keyboard.press("ArrowRight");
-
-  await expect(stage(page).getByRole("heading", { level: 2 })).toHaveText(stopView(walkStops[EXPANDS + 1], "en").name);
-  await expect(stage(page).getByRole("button", { name: t.dialog.more })).toHaveAttribute("aria-expanded", "false");
 });
 
 test("shows the control hint until the walker first moves", async ({ page }) => {
@@ -95,21 +54,17 @@ test("shows the control hint until the walker first moves", async ({ page }) => 
 
 test("shows the same text in the dialog and in the HTML list", async ({ page }) => {
   const list = page.getByRole("list", { name: t.stops.title });
-  for (const stop of [0, 5, 9]) {
+  for (const stop of [0, 5, last]) {
     await goTo(page, stop);
     const view = stopView(walkStops[stop], "en");
-    // A stop with a page doesn't expand (its long read is inside, and E goes in): both show the short read.
-    if (!view.inside) await page.keyboard.press("e");
     const item = list.locator(":scope > li").nth(stop);
-    const long = view.inside ? [] : [view.details, ...view.tags];
-    for (const text of [view.name, view.when, view.role, view.summary, ...long]) {
+    for (const text of [view.name, view.when, view.role, view.summary]) {
       await expect(stage(page).getByText(text, { exact: true }).first()).toBeVisible();
       await expect(item.getByText(text, { exact: true }).first()).toBeAttached();
     }
     const stats = stage(page).getByRole("list", { name: t.dialog.stats });
     if (view.stats.length > 0) await expect(item.getByRole("list", { name: t.dialog.stats })).toHaveText((await stats.textContent()) ?? "");
     else await expect(stats).toHaveCount(0);
-    if (!view.inside) await page.keyboard.press("Escape");
   }
 });
 

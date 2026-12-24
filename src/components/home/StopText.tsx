@@ -32,21 +32,3 @@ export function StopSummary({ view, locale, headingId, heading: Heading, isCompa
     </>
   );
 }
-
-/** The rest, once expanded: the story and the tech it used. */
-export function StopDetails({ view, locale }: Props) {
-  return (
-    <>
-      <p className="leading-relaxed">{view.details}</p>
-      {view.tags.length > 0 && (
-        <ul aria-label={ui[locale].dialog.tags} className="flex flex-wrap gap-2 text-xs">
-          {view.tags.map((tag) => (
-            <li key={tag} className="border border-current px-2 py-0.5">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}

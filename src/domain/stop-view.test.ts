@@ -15,8 +15,6 @@ describe("stopView", () => {
     end: "now",
     role: { en: "co-founder", pt: "cofundador" },
     summary: { en: "Short.", pt: "Curto." },
-    details: { en: "Long.", pt: "Longo." },
-    tags: ["NestJS"],
     stats: [{ value: { en: "≃960", pt: "≃960" }, label: { en: "users", pt: "usuários" } }],
   });
 
@@ -37,8 +35,6 @@ describe("stopView", () => {
       when: locale === "en" ? "Oct 2025 – now" : "out 2025 – atual",
       role: landmark.role[locale],
       summary: landmark.summary[locale],
-      details: landmark.details[locale],
-      tags: ["NestJS"],
       stats: [{ value: "≃960", label: locale === "en" ? "users" : "usuários" }],
     });
   });

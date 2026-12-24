@@ -145,9 +145,9 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
   - Clicking a timeline dot jumps to that stop.
   - Clicking a building walks the avatar to it, at walking speed, through the stops in between.
   - All of these drive the same store as scroll, so they stay in sync. On desktop, moving by keys, dots or clicks also updates the scroll position, so scroll and walk never disagree.
-- **Dialog (HTML), two states:**
-  - **Short (default):** the current stop's name, dates, role, a 1–2 sentence body, and up to three stats. It must read in about 3 seconds: headline and number first.
-  - **Expanded:** Enter, ↑, E or clicking "more" opens a longer body and tech tags. Esc, ↓ or walking away collapses it. Focus moves into the expanded dialog and returns when it closes, unless the visitor has moved it elsewhere (a dot). In v2 this is where a case-study link goes.
+- **Dialog (HTML)** (amended 2026-12-24: it no longer expands; a stop's long read is inside its building, §3.6):
+  - the current stop's name, dates, role, a 1–2 sentence body, and up to three stats. It must read in about 3 seconds: headline and number first.
+  - "Go inside", Enter, ↑ or E enter the building.
 - **HUD:**
   - stop counter ("STOP 05 / 11"), derived from the stop list;
   - a control hint ("scroll or ← → to walk") until the visitor first walks from one stop to another;
@@ -163,11 +163,11 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 **Content model:**
 - **Ordering:** fully chronological by start date. Education, jobs, personal projects and research all sit on the same line. The order is derived from each stop's `start` field and is never maintained by hand. A test asserts the sort. A stop with an unknown date keeps an explicit placeholder date until André fills it in.
 - **Kind:** `education` | `work` | `project` | `research` | `next`. Kind decides which building family the scene draws.
-- **Emphasis:** `landmark` | `regular` | `minor`. Professional stops get more weight in the design. Personal projects are smaller but stay in their chronological place.
+- **Emphasis:** `landmark` | `regular` | `minor`. Professional stops get more weight in the design. Personal projects share one stop (§3.8).
   - **landmark:** a tall building, stats in the dialog, a stronger lit state;
   - **regular:** a standard building;
   - **minor:** a small structure (stall, shed, sign) with a shorter dialog.
-- **Text fields:** `summary` (the short dialog), `details` (the expanded dialog), `tags` (tech), and `stats` (landmarks only, up to three). All are EN + PT.
+- **Text fields:** `summary` (the dialog), `stats` (landmarks only, up to three) and `inside` (the page: highlights, story, site). All are EN + PT.
 - **Place:** `rio-preto` | `campinas` | `road`: where the stop happened, which sets the city behind it (§3.2). Next is on the road.
 - Adding a stop is a content change only: a new entry with a kind, emphasis and place, and the scene places it.
 
@@ -181,8 +181,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | ALL TAX (amended 2026-12-24) | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
 | EvidenceOne (amended 2026-12-24) | work | landmark | Oct 2025 – now | co-founder · engineering lead | 1,000 users · 93% backend commits · v4 SDK on npm |
 | Doctor Assistant (amended 2026-12-24) | work | landmark | May 2026 – now | engineering · product · reliability | 76% backend commits since Jun 2026 · 22→0 stuck reports/wk · 1.1M events, 0 failed |
-| LenePresentes | project | minor | [date] | e-commerce for a real shop | — |
-| IlexInventory | project | minor | [date] | FIFO inventory ledger | — |
+| Projects (amended 2026-12-24) | project | regular | 2024 – now | a neighborhood, one building for each (§3.8) | — |
 | Next | next | — | 2027 → | the rest of the horizon | — |
 
 The rows are shown in the current best-known order; the real order comes from the dates. Draft bodies come from the design canvas (`Journey.dc.html`) and move into `stops.ts` in phase 2. PT is drafted then too; all wording is refined hands-on.
@@ -239,7 +238,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
   - The page uses the banner's palette, not the quick view's: ink, white text, red-orange and lime. The stop's number and city, its name as text in the wordmark's colors, the role and dates, up to four highlight tiles (`inside.highlights`; the first leads on red-orange), the story in paragraphs (`inside.story`, one size and color throughout), then back to the walk and on to the next stop that has a page.
   - **Coming back (2026-12-23):** the same transition the other way, at the same stop: the page fills with blocks, the walk opens straight at the stop (never at the banner), the blocks clear off the building, its door opens, the avatar steps out of the dark and it closes. The browser's Back plays the same; going in rewrites the history entry to `/#stop`.
   - **Signs (2026-12-23):** a building may carry its real sign in the art (Unicamp's plate, André's choice). It's the one lettering allowed on the canvas: only the stop's own name, which its card and page already say in HTML.
-  - **The card at a stop with a page (2026-12-23):** it doesn't expand; its long read is the page. "Go inside" takes the place of "more", and the keys that expand a card (Enter, ↑, E) go in. The HTML list keeps matching it: the short read and, on the path, the way in. A card that still expands never runs past the screen: capped above the counter, it scrolls inside. Every card is compact and sits at the top of the screen, beside the header, so it stays above the building (2026-12-23).
+  - **The card at a stop with a page (2026-12-23):** its long read is the page; "Go inside", Enter, ↑ and E go in. The HTML list keeps matching it: the short read and, on the path, the way in. A card never runs past the screen: capped above the counter, it scrolls inside. Every card is compact and sits at the top of the screen, beside the header, so it stays above the building (2026-12-23).
   - **Inside, by hand (2026-12-23):** the text is a sheet over the room: the room holds still while the sheet slides over it as the page scrolls, and its lime handle pulls it by hand (dragged, up or down) or opens and closes it (tapped). Arriving, the sheet is pulled up from below and its handle bobs: there's a page to read. ←/→ (and A/D) walk the avatar around the room; walking out the side he came in leaves the building. (A "pop" cue was tried and dropped.)
   - **The stop's own site (2026-12-24):** a stop with a public site links to it (`inside.site`) right under its role and dates, named by its address ("Open evidence1.com").
   - The quick view follows the same palette (done 2026-12-23): ink, the name as the banner's wordmark, the numbers as highlight tiles, the timeline in white and lime, André on his line.
@@ -251,6 +250,16 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 - The state is read once per page load; it doesn't change while the page is open.
 - The wordmark and all text stay readable in every state.
 - Tests and visual snapshots pin the clock.
+
+### 3.8 The projects' neighborhood (2026-12-24)
+Decided with André: personal projects aren't stops. They share one, drawn as a neighborhood, and inside it is a place of its own to walk around in, made so that adding a project is only adding an entry.
+- **On the walk:** one stop, a brick gateway with the neighborhood climbing its hill behind it. It has no door: he walks in. It doesn't count or name the projects, so it never changes.
+- **Inside:** a map seen from above. Every project has its building on its own lot, four to a street, its name over it as HTML. There's always a lot being built on, for the next one; the rest of the last street is a park.
+- **Playing:** the arrows and WASD walk him in every direction, diagonals included, stopped by buildings, trees and ponds. A click or a tap walks him there around what's in the way; on a building or its name, to its door. The camera follows. Out the left end of the first street, by the gateway, he's back on the walk (§3.6); a ◀ there does the same.
+- **The card:** beside the map (under it on phones), the project whose door he's at: name, year, what it is, its stack and its links. Enter or E follows the first link.
+- **Nothing depends on playing:** under the map, on the same sheet as every building's page, all the projects with the same text and links. That's the page without JS, and what search engines read.
+- **Content:** `src/content/projects.ts`, one entry per project (docs/adding-a-project.md). Only public links; every name goes through the allowlist.
+- The map is drawn once on the server as SVG, like the rooms: no canvas. A step only moves two CSS properties.
 
 ---
 
@@ -266,7 +275,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | 4 Pixel engine | Scale math unit-tested, including DPR 1, 1.25, 2 and 3. A test scene stays crisp at 90/100/110% zoom in three browsers (visual snapshots). The loop stops when unmounted or the tab is hidden. |
 | 5 Banner | The maximal banner structure renders in the shared world with placeholder art: name, role, both buttons, scroll hint, header. Buttons work. Visual snapshots in three browsers. |
 | 6 Horizon scene | Every stop in content is drawn from its kind and emphasis; adding a stop needs no scene code. Landmark, regular and minor are visibly distinct. with lit and dark states. Parallax works. Avatar walk cycle and state machine are tested. Scene `DrawOp[]` is unit-tested per stop. |
-| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog expands and collapses by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first walk between stops. |
+| 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog takes him inside by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first walk between stops. |
 | 8 Fallbacks | Reduced-motion, 390px and no-JS e2e flows pass. Every stop is reachable by keyboard with visible focus. |
 | 9 Design pass | André signs off on colors, art, sprites, motion and EN/PT copy. Visual snapshots are re-baselined on purpose, each with a note in the log. |
 | 10 Launch | OG images per locale. Sitemap and robots. Lighthouse mobile on `/`: Accessibility ≥ 95, Performance ≥ 90. First-load JS on `/` ≤ 150 KB gzip. Released as v1.0.0. |
@@ -313,13 +322,13 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 | Versioning | Keep a Changelog + SemVer, 0.x until launch, v1.0.0 = public launch | No changelog | Keeps a readable history of what shipped. The issue workflow writes entries as it goes. |
 | Hosting | Vercel, `*.vercel.app` for now | Buy a domain upfront | Free and zero-config for Next.js. The domain can be added at any time without code changes. |
 | Git workflow | One branch + PR per coherent block of issues (e.g. banner + horizon scene), with CI and a Vercel preview (changed 2026-12-21) | Commit straight to main; one PR per issue (the first plan) | Main is production. A preview link lets André review visual work on a real URL before it goes live. Grouping issues that only make sense together keeps the number of reviews down without making any one of them sprawl. |
-| Stop ordering | Strict chronology by start date, personal and professional mixed; professional stops emphasized in design | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
+| Stop ordering | Strict chronology by start date; personal projects share one stop, their neighborhood (§3.8, amended 2026-12-24) | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
 | Building variety | Buildings chosen by kind + emphasis | A hand-drawn unique building per stop | New stops cost no scene code. Unique art can still override a stop later, hands-on. |
 | Engine authorship | Claude builds the engine phases (4, 6) test-first, and André reviews each PR (changed 2026-12-21) | Pair mode, with André writing the implementation (the first plan) | André can no longer drive pairing sessions. Reviewing every PR keeps him in control of what goes into the engine. |
 | Build order | Whole structure first with placeholders (phases 1–8), then a hands-on design pass (9), then launch (10) | Designing each part as it's built | André wants the mechanics running end to end before spending effort on looks and wording. Design decisions are better made on a working site than on isolated parts. |
 | Banner variant | Maximal | Minimal | A strong first impression, and its landscape continues straight into the horizon walk. |
 | Banner → horizon | One world: the camera drops from the banner onto the walk's ground line | Two separate sections with normal scroll | Makes the site feel like one place instead of a page with a widget. The banner becomes the first frame of the walk. |
-| Building interaction | Click walks there; Enter/↑ expands the dialog (details + tags); the dialog links into the building's own page (amended 2026-12-22) | Walk only; no interaction | Gives depth on demand without leaving the walk. |
+| Building interaction | Click walks there; Enter/↑ goes inside, to the building's own page (amended 2026-12-24) | Walk only; no interaction | Gives depth on demand without leaving the walk. |
 | Building pages (2026-12-22) | Each building is its own page (`/stops/[id]`), entered through its door | An interior opened over the walk; both | Shareable links, works without JS, indexed by search engines. Back returns to the same stop, so the walk isn't lost. |
 | Sky (2026-12-22) | Follows the visitor's local clock: night, dawn, day, dusk at fixed hours | A fixed dusk sky; a fixed day sky | André's call: if it's day for the visitor it's day on the site, and the same at night. Fixed hours avoid asking for location. |
 | Horizon (2026-12-22) | The backdrop follows the career's places: hometown, Rio Preto, Campinas, the road to São Paulo; stops a road apart where the place changes | One generic skyline along the whole walk | André's call: the walk should travel where he did, with São Paulo ahead as the possible next step. |
@@ -343,6 +352,5 @@ OQ4 (case study pages) was answered on 2026-12-22: every building gets its own p
 
 **Refined hands-on, not blocking:**
 - ~~avatar likeness~~ settled 2026-12-22: a small, simple figure with no face (the first walker's size): brown skin, dark hair falling to the shoulder, a dark green tee, hyper-baggy khaki cargo pants; sitting on the banner hill with his laptop on his lap, seen from the side, tapping the keys while its screen's glow pulses; he leaves it on the grass when he stands up;
-- ETEC, LenePresentes and IlexInventory dates;
 - all stop wording;
 - resume claims to settle before they appear in copy (the RabbitMQ workers wording, the "read-only hospital monitoring" item).

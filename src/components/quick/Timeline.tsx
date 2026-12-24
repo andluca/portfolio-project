@@ -1,6 +1,6 @@
 import type { Locale } from "@/content/locales";
 import type { Stop } from "@/content/schema";
-import { formatWhen } from "@/domain/stops";
+import { formatWhen, stopName } from "@/domain/stops";
 
 export function Timeline({ stops, locale, label }: { stops: Stop[]; locale: Locale; label: string }) {
   return (
@@ -11,7 +11,7 @@ export function Timeline({ stops, locale, label }: { stops: Stop[]; locale: Loca
       <ol aria-labelledby="timeline-heading" className="flex flex-col divide-y divide-paper/15">
         {stops.map((stop) => (
           <li key={stop.id} className="grid grid-cols-[1fr_auto] gap-x-4 py-3">
-            <span className="font-bold text-white">{stop.org}</span>
+            <span className="font-bold text-white">{stopName(stop, locale)}</span>
             <span className="row-span-2 text-right text-sm text-lime-light">{formatWhen(stop, locale)}</span>
             <span className="text-sm">{stop.role[locale]}</span>
           </li>

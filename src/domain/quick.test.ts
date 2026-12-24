@@ -25,7 +25,7 @@ describe("resolveQuickStats", () => {
 describe("timeline", () => {
   it("lists past stops newest first, without the Next invitation", () => {
     const ids = timeline(walkStops).map((s) => s.id);
-    expect(ids[0]).toBe("ilexinventory");
+    expect(ids[0]).toBe("projects");
     expect(ids.at(-1)).toBe("etec");
     expect(ids).not.toContain("next");
     expect(ids).toHaveLength(walkStops.length - 1);

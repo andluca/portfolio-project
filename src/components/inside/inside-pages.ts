@@ -9,12 +9,10 @@ export const insideParams = () => insideStops(walkStops).map(({ id }) => ({ id }
 
 const stopWithPage = (id: string) => insideStops(walkStops).find((stop) => stop.id === id);
 
-/** A stop page's text and room, or undefined for an id without one. Server only: it reads the content. */
+/** A stop page's text, and its room (the projects have their neighborhood instead); undefined for an id without a page. Server only: it reads the content. */
 export function insidePage(id: string, locale: Locale) {
   const stop = stopWithPage(id);
-  const interior = STOP_INTERIORS[id];
-  if (!stop || !interior) return undefined;
-  return { view: insideView(stop, walkStops, locale), interior };
+  return stop && { view: insideView(stop, walkStops, locale), interior: STOP_INTERIORS[id] };
 }
 
 export function insidePageMetadata(id: string, locale: Locale) {

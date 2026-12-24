@@ -40,16 +40,20 @@ export const StopSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     org: nonEmpty.optional(),
+    /** For a stop that isn't an organization (the projects' neighborhood). */
+    name: Localized.optional(),
     kind: z.enum(STOP_KINDS),
     emphasis: z.enum(EMPHASES),
     place: z.enum(PLACES),
     start: YearMonth,
     end: z.union([YearMonth, z.literal("now")]).optional(),
     isDatePlaceholder: z.boolean().optional(),
+    /** Said instead of the dates, where they only place the stop on the walk. */
+    when: Localized.optional(),
     role: Localized,
     summary: Localized,
-    details: Localized,
-    tags: z.array(nonEmpty),
+    /** The Next stop's invitation in words. A stop's long read is `inside.story`. */
+    details: Localized.optional(),
     stats: z.array(Stat).max(MAX_STATS).optional(),
     inside: Inside.optional(),
   })
@@ -69,6 +73,29 @@ export const StopSchema = z
 export type Stop = z.infer<typeof StopSchema>;
 
 export const StopsSchema = z.array(StopSchema);
+
+/** The buildings a project can have in the neighborhood (scene/neighborhood/buildings); a house, in its own color, if it doesn't say. */
+export const PROJECT_BUILDINGS = ["house", "shop", "warehouse", "observatory", "studio", "garage", "cinema", "lab"] as const;
+export type ProjectBuilding = (typeof PROJECT_BUILDINGS)[number];
+/** Where a project's link goes. A site is named by its address, the rest in ui.ts. */
+export const PROJECT_LINKS = ["site", "code", "server", "client", "npm"] as const;
+
+/** A project in the neighborhood (spec §3.8). */
+export const ProjectSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    name: nonEmpty,
+    start: YearMonth,
+    building: z.enum(PROJECT_BUILDINGS).default("house"),
+    summary: Localized,
+    tags: z.array(nonEmpty),
+    /** The first is the one its door leads to. */
+    links: z.array(z.object({ kind: z.enum(PROJECT_LINKS), href: z.url() }).strict()).min(1),
+  })
+  .strict();
+export type Project = z.infer<typeof ProjectSchema>;
+
+export const ProjectsSchema = z.array(ProjectSchema).min(1);
 
 /** Points at one stat of one stop, so the quick view reuses stop numbers instead of copying them. */
 export const StatRef = z.object({ stop: nonEmpty, stat: z.number().int().min(0) }).strict();

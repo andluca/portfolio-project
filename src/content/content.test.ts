@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALLOWLIST } from "./allowlist";
 import { profile } from "./profile";
+import { projects } from "./projects";
 import { stopEntries } from "./stops";
 import { ui } from "./ui";
 
@@ -10,10 +11,12 @@ import { ui } from "./ui";
  */
 const GLOSSARY = [
   "AI", "IA", "API", "APIs", "B2B", "BSc", "DAG", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
-  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS",
+  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS", "Kotlin", "Web", "Components",
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
   "Scrum", "Ciência", "Computação", "André", "Lucas", "Code",
+  // Brazil's instant payment system.
+  "Pix",
   // Months, capitalized in English.
   "June", "October", "November",
   // Trabalho de Conclusão de Curso: the generic Brazilian term for a final project, not a name.
@@ -47,14 +50,14 @@ function properNouns(text: string): string[] {
 }
 
 function allText(): string[] {
-  const pairs = localizedPairs([stopEntries, profile]);
+  const pairs = localizedPairs([stopEntries, projects, profile]);
   const strings = pairs.flatMap(({ en, pt }) => [en, pt]).filter((v): v is string => typeof v === "string");
-  return [...strings, ...stopEntries.flatMap((s) => s.tags)];
+  return [...strings, ...projects.flatMap((s) => s.tags)];
 }
 
 describe("content", () => {
-  it("uses unique stop ids", () => {
-    const ids = stopEntries.map((s) => s.id);
+  it.each([["stop", stopEntries], ["project", projects]])("uses unique %s ids", (_, entries) => {
+    const ids = entries.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -67,10 +70,11 @@ describe("content", () => {
   });
 
   describe("disclosure", () => {
-    it("names only allowlisted organizations as a stop's org", () => {
+    it("names only allowlisted organizations and projects", () => {
       for (const stop of stopEntries) {
         if (stop.org) expect(ALLOWLIST).toContain(stop.org);
       }
+      for (const project of projects) expect(ALLOWLIST).toContain(project.name);
     });
 
     it("mentions no name in any text or tag that isn't allowlisted or in the glossary", () => {

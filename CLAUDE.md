@@ -21,6 +21,7 @@ Personal portfolio: a pixel-art banner, then a scroll-driven horizon where an av
 - Every user-facing string lives in src/content/ with both EN and PT; components never hardcode copy.
 - Anything about André's career goes through the portfolio-domain skill first: disclosure follows an allowlist, and getting it wrong is the costliest mistake in this repo.
 - Colors, art and motion feel are decided hands-on with André. Propose options; don't finalize them alone.
+- A project is one entry in src/content/projects.ts; the neighborhood builds itself. Follow docs/adding-a-project.md.
 - A stop's building is only its design and its copy; the mechanism is shared. Follow docs/adding-a-building.md. A building gets no tests of its own, and art or copy changes don't call for a browser suite run.
 
 # Gotchas

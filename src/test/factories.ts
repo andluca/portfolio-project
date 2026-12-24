@@ -11,8 +11,6 @@ export function makeStop(overrides: Partial<Stop> = {}): Stop {
     start: "2024-01",
     role: t,
     summary: t,
-    details: t,
-    tags: [],
     ...overrides,
   };
 }

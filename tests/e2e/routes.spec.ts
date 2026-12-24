@@ -49,6 +49,6 @@ test("ships none of the stops' text, nor the schema library, in the home page's 
   const code = (await Promise.all(scripts)).join("\n");
 
   expect(code.length).toBeGreaterThan(0);
-  for (const stop of walkStops) expect(code, stop.id).not.toContain(stop.details.en);
+  for (const stop of walkStops) expect(code, stop.id).not.toContain(stop.summary.en);
   expect(code).not.toContain("ZodError");
 });

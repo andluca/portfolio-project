@@ -20,4 +20,9 @@ export const ALLOWLIST = [
   // André's TCC at ETEC (2022), named by André for its stop (2026-12-23).
   "Investyo",
   "TalkToStellar",
+  // Projects public on André's GitHub, added when he asked for his projects from there (2026-12-24).
+  "EvidenceOne Chat SDK",
+  "Voice Prompt",
+  "Hackathon Wall",
+  "Rotten Avocados",
 ] as const;

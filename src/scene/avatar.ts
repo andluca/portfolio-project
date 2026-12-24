@@ -104,18 +104,36 @@ export function standingOps(x: number, feet: number): RectOp[] {
   return spriteOps(STANDING, COLORS, x, feet - STANDING.length);
 }
 
+/** Frames in one row, frame after frame, each a sprite width apart. */
+export type SpriteStrip = { frameWidth: number; height: number; frames: number; ops: RectOp[] };
+
+const strip = (cycle: readonly SpriteGrid[]): SpriteStrip => ({
+  frameWidth: WIDTH,
+  height: cycle[0].length,
+  frames: cycle.length,
+  ops: cycle.flatMap((grid, frame) => spriteOps(grid, COLORS, frame * WIDTH, 0)),
+});
+
 /**
- * The walk cycle in one row, frame after frame, each a sprite width apart: the slow-load walker
- * (spec §2.4) steps through it in CSS, one frame per WALK_STEP_MS, before the engine is up.
+ * The walk cycle as a strip: the slow-load walker (spec §2.4) steps through it in CSS, one frame
+ * per WALK_STEP_MS, before the engine is up.
  */
-export function walkStrip(): { frameWidth: number; height: number; frames: number; ops: RectOp[] } {
-  return {
-    frameWidth: WIDTH,
-    height: WALK_CYCLE[0].length,
-    frames: WALK_CYCLE.length,
-    ops: WALK_CYCLE.flatMap((grid, frame) => spriteOps(grid, COLORS, frame * WIDTH, 0)),
-  };
-}
+export const walkStrip = (): SpriteStrip => strip(WALK_CYCLE);
+
+// ---- In the projects' neighborhood, seen from above: he also walks toward us and away ----
+
+/** Toward us: his hair framing a face with no features. */
+const FRONT: SpriteGrid = ["...hhhh...", "..hhhhhh..", "..hssssh..", "..hssssh..", "..hbbbbh..", "..bbbbbb..", "..sbbbbs..", "...bbbb..."];
+/** Away: his hair down to the shoulders. */
+const BACK: SpriteGrid = ["...hhhh...", "..hhhhhh..", "..hhhhhh..", "..hhhhhh..", "..bhhhhb..", "..bbbbbb..", "..sbbbbs..", "...bbbb..."];
+/** His legs from the front or the back: both down, or one lifted. */
+const LEGS_DOWN: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..jjjJJJ..", "..kkk.kkk."];
+const LEFT_UP: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..kkkJJJ..", ".....kkk.."];
+const RIGHT_UP: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..jjjkkk..", "..kkk....."];
+const facingUs = (body: SpriteGrid) => [LEFT_UP, LEGS_DOWN, RIGHT_UP, LEGS_DOWN].map((legsOf) => [...body, ...legsOf]);
+
+/** His walk cycles in the neighborhood; the second frame of `down` and `up` is him standing. */
+export const strollStrips = (): Record<"side" | "down" | "up", SpriteStrip> => ({ side: walkStrip(), down: strip(facingUs(FRONT)), up: strip(facingUs(BACK)) });
 
 // ---- On the banner hill: sitting with his laptop on his lap ----
 

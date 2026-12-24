@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ui } from "@/content/ui";
 import { stopView, type StopView } from "@/domain/stop-view";
@@ -11,8 +11,7 @@ import { StopList } from "./StopList";
 
 const views = walkStops.map((stop) => stopView(stop, "en"));
 const contact = { email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
-/** The text a stop's dialog shows once expanded. At Next, and at a stop with a page (its long read), it doesn't expand. */
-const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary, ...(view.kind === "next" || view.inside ? [] : [view.details, ...view.tags])];
+const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary];
 const items = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLElement>("ol > li"));
 
 describe("StopList", () => {
@@ -23,16 +22,13 @@ describe("StopList", () => {
     expect(items(list).map((item) => within(item).getByRole("heading").textContent)).toEqual(views.map((view) => view.name));
   });
 
-  it("shows the same text for every stop as its expanded dialog", () => {
+  it("shows the same text for every stop as its dialog", () => {
     const list = items(render(<StopList views={views} locale="en" />).container);
     const stats = (root: HTMLElement) => within(root).queryByRole("list", { name: ui.en.dialog.stats })?.textContent;
 
     for (const [index, view] of views.entries()) {
       const item = list[index];
       const { container: dialog, unmount } = render(<StopDialog view={view} locale="en" contact={contact} isPinned={() => true} />);
-      const toggle = within(dialog).queryByRole("button", { name: ui.en.dialog.more });
-      if (toggle) fireEvent.click(toggle);
-
       for (const text of dialogTextOf(view)) {
         expect(within(item).getAllByText(text).length, `${view.id}: ${text}`).toBeGreaterThan(0);
         expect(within(dialog).getAllByText(text).length, `${view.id}: ${text}`).toBeGreaterThan(0);
@@ -46,7 +42,7 @@ describe("StopList", () => {
     const { container } = render(<StopList views={views} locale="en" />);
     const next = items(container).at(-1)!;
 
-    expect(within(next).getByText(views.at(-1)!.details)).toBeInTheDocument();
+    expect(within(next).getByText(views.at(-1)!.details!)).toBeInTheDocument();
     // Hidden beside the walk, so nothing in it may take focus: an invisible tab stop.
     expect(container.querySelectorAll("a, button, input, [tabindex]")).toHaveLength(0);
   });
@@ -74,9 +70,4 @@ describe("StopList", () => {
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
-  it("keeps a stop with a page to its short read, as its dialog does: the long read is inside", () => {
-    render(<StopList views={views} locale="en" />);
-
-    for (const view of views.filter((each) => each.inside)) expect(screen.queryByText(view.details)).toBeNull();
-  });
 });

@@ -4,6 +4,7 @@ import type { Stop } from "@/content/schema";
 import { ui } from "@/content/ui";
 import { insidePath } from "./inside-path";
 import { localePath } from "./locale";
+import { siteName } from "./site-name";
 import { stopCounter } from "./stop-counter";
 import { stopView } from "./stop-view";
 
@@ -49,7 +50,7 @@ export function insideView(stop: Stop, walk: readonly Stop[], locale: Locale): I
     place: ui[locale].places[stop.place],
     highlights: (stop.inside?.highlights ?? []).map(({ value, label }) => ({ value: value[locale], label: label[locale] })),
     story: (stop.inside?.story ?? []).map((paragraph) => paragraph[locale]),
-    ...(site && { site: { href: site, name: new URL(site).hostname.replace(/^www\./, "") } }),
+    ...(site && { site: { href: site, name: siteName(site) } }),
     back: `${localePath(locale, PAGE_PATHS.home)}#${stop.id}`,
     ...(next && { next: { name: stopView(next, locale).name, path: insidePath(next.id, locale) } }),
   };
