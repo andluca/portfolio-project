@@ -139,8 +139,8 @@ const raw = [
           pt: "Entrei como trainee, pois ainda não podia estagiar, e em alguns meses recebi o reconhecimento e virei desenvolvedor júnior. Pra minha experiência, tive uma entrega muito boa, além de sempre achar bugs e débitos técnicos e documentá-los. Esse padrão foi percebido, e em mais alguns meses reconheceram minha capacidade de redigir textos e compreender problemas, então virei uma espécie de arquiteto de sistemas. Finalizei meu tempo na empresa arquitetando sistemas a partir dos requisitos do cliente e delegando tarefas para os desenvolvedores.",
         },
         {
-          en: "It was little more than a year, but it felt like a lifetime: a very diverse experience that laid the foundation of my generalist profile, used to building everything software touches and to learning on demand. I don't turn down any project; I just ask for some time to study first.",
-          pt: "Foi pouco mais de um ano, mas pareceu uma vida: uma vivência muito diversa que fundamentou o meu perfil generalista, acostumado a construir tudo que tange ao software e a aprender sob demanda. Não nego nenhum projeto, só peço um tempo de estudo antes.",
+          en: "It was little more than a year, but it felt like a lifetime: a very diverse experience that laid the foundation of my generalist profile, used to building everything software touches and to learning on demand, and that led me to AI engineering. I don't turn down any project; I just ask for some time to study first.",
+          pt: "Foi pouco mais de um ano, mas pareceu uma vida: uma vivência muito diversa que fundamentou o meu perfil generalista, acostumado a construir tudo que tange ao software e a aprender sob demanda, e que me levou à engenharia de IA. Não nego nenhum projeto, só peço um tempo de estudo antes.",
         },
       ],
     },

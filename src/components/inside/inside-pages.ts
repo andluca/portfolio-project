@@ -1,4 +1,5 @@
 import type { Locale } from "@/content/locales";
+import { ui } from "@/content/ui";
 import { insideStops, insideView } from "@/domain/inside";
 import { insideMetadata } from "@/domain/metadata";
 import { walkStops } from "@/domain/stops";
@@ -17,5 +18,5 @@ export function insidePage(id: string, locale: Locale) {
 
 export function insidePageMetadata(id: string, locale: Locale) {
   const stop = stopWithPage(id);
-  return stop ? insideMetadata(stop, locale) : {};
+  return stop ? insideMetadata(stop, locale) : { title: ui[locale].notFound.title };
 }

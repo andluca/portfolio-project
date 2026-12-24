@@ -34,6 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Each stop's card on the walk is smaller and sits at the top of the screen, so it no longer covers the building.
 - The quick view is made to be read in seconds: what André built, with the figures and his part in each, where he worked and what came of it, and the resume, LinkedIn and GitHub up front. André walks along its foot.
 - The resume is up for download, in English and Portuguese.
+- A shared link shows a picture of the place it leads to: the banner with André's name, or a stop's building with his role there, in English and Portuguese.
+- Search engines get a map of every page in both languages, and a wrong address shows a page of its own with the way back.
 - The home page ends at the bus stop, with no footer after it, and no page shows a scrollbar. Contact goes straight to the bus stop.
 - The site is much lighter on the computer and the phone: the moving horizon takes less than half the work it did, at rest and while scrolling, and pages load less font data.
 - The walk ends at a bus stop with a bench for two: André sits down with his coffee, and another waits on the seat beside him.

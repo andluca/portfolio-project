@@ -40,6 +40,7 @@ const en = {
   },
   stops: { title: "Every stop" },
   footer: { contact: "Get in touch" },
+  notFound: { title: "There's no stop here", text: "This address isn't on the map. The horizon is that way.", home: "Go to the horizon" },
   dates: {
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     now: "now",
@@ -84,6 +85,7 @@ const pt: UiStrings = {
   },
   stops: { title: "Todas as paradas" },
   footer: { contact: "Entre em contato" },
+  notFound: { title: "Não tem parada aqui", text: "Esse endereço não está no mapa. O horizonte é pra lá.", home: "Ir pro horizonte" },
   dates: {
     months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
     now: "atual",

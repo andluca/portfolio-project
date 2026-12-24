@@ -62,6 +62,9 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 - `/engine-test` is an internal page for the engine's browser tests: noindex, never linked, and kept out of the sitemap.
 - No middleware and no i18n library: two locales and static pages don't need one.
 - Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
+- **Shared links (2026-12-24):** the picture is the world itself, drawn by the scene at build time (`scene/share-picture`, 3 px per art pixel at 1200×630): the banner with his name and what he does, or a stop's building with its name and his role there, in the page's language.
+- **Search:** `/sitemap.xml` lists every page in both languages, each with its translation (`domain/site-pages`); `/robots.txt` lets everything be read.
+- **An address with nothing at it** says so in the site's look and leads to the horizon. Outside every route it speaks both languages (`global-not-found`, experimental in Next 16.4: there's a root layout per language). An unknown `/stops/…` starts streaming before Next knows, so it answers 200 with `noindex`.
 - A language toggle links to the same page in the other locale.
 - **PT hint:** on an EN page, if the browser prefers Portuguese (`navigator.languages`), show a small dismissible "Ver em português?" hint once. Dismissing it, or switching locale, is remembered in localStorage. If storage is unavailable, the hint shows again on the next visit; nothing breaks. There's no automatic redirect.
 
@@ -272,7 +275,7 @@ Decided with André: personal projects aren't stops. They share one, drawn as a 
 | 7 Walk interaction | The banner → horizon camera transition runs both ways without a jump. Clicking a building walks there. The dialog takes him inside by keyboard and click, with focus managed. Scroll, keys, dots and clicks stay in sync. Snapping works. Pin entry and exit don't jump (e2e). The dialog and HTML list show identical text. The control hint disappears after the first walk between stops. |
 | 8 Fallbacks | Reduced-motion, 390px and no-JS e2e flows pass. Every stop is reachable by keyboard with visible focus. |
 | 9 Design pass | André signs off on colors, art, sprites, motion and EN/PT copy. Visual snapshots are re-baselined on purpose, each with a note in the log. |
-| 10 Launch | OG images per locale. Sitemap and robots. Lighthouse mobile on `/`: Accessibility ≥ 95, Performance ≥ 90. First-load JS on `/` ≤ 150 KB gzip. Released as v1.0.0. |
+| 10 Launch | OG images per locale. Sitemap and robots. Lighthouse mobile on `/`: Accessibility ≥ 95, Performance ≥ 90. First-load JS on `/` ≤ 170 KB gzip (was 150; André, 2026-12-24: about 120 of it is React and Next, and moving the drawing code to a file of its own made the art later, not sooner). Released as v1.0.0. |
 
 ---
 

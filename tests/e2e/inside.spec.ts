@@ -87,14 +87,11 @@ test.describe("from the desktop walk", () => {
 
     // Once the sheet has been pulled up on arrival and its handle has stopped bobbing.
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
-    // Open, the handle sits just under the fixed header.
-    const open = await page.evaluate(() => {
-      const handleTop = document.querySelector(".arrive-handle")!.getBoundingClientRect().top + window.scrollY;
-      return Math.round(handleTop - document.querySelector("header")!.getBoundingClientRect().height);
-    });
-
     await handle.click();
-    await expect.poll(settled).toBeCloseTo(open, -1);
+    await expect.poll(settled).toBeGreaterThan(0);
+    // Open, the handle sits just under the fixed header.
+    const gap = () => page.evaluate(() => document.querySelector(".arrive-handle")!.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom);
+    await expect.poll(gap).toBeCloseTo(0, -1);
     await handle.click();
     await expect.poll(settled).toBe(0);
   });
