@@ -4,7 +4,7 @@ André: infer everything from the local projects, the public site and the resume
 
 - **Outside:** the E1 mark built: a framed block of mint glass, the E its three dark floors, the 1 a green tower that breaks out of the frame and stands on the ground (a lift runs in it once reached). Beside it, the evidence: books as big as houses. Two doctors read answers on their phones. 76 rows, still under Unicamp.
 - **Inside:** the archive it started from, the chat it became with its sources marked, a panel with exactly 1,000 pixels, one per user, that draw the mark, and the queue's rack with 32 lights, one per worker.
-- **Copy**, from the resume, the public site and the repos. Checked on 2026-12-24: 93% (171 of 183 backend commits), 32 parallel requests in the queue, the SDK at 4.0.4 on npm. From the resume, as André's numbers: 100k+ documents, 2.2M+ concepts, O(n×depth) to O(1). No client, partner, colleague or literature source is named.
+- **Copy**, from the resume, the public site and the repos. Checked on 2026-12-24: 93% (171 of 183 backend commits), 32 parallel requests in the queue, the SDK at 4.0.4 on npm. From the resume, as André's number: 100k+ documents. The resume's medical concept graph came out: it isn't EvidenceOne's (André). No client, partner, colleague or literature source is named.
 - **Shared:** a page can link to its stop's own site (`inside.site`). The dialog's browser tests used EvidenceOne to expand; they now take the first stop without a page.
 
 ### 2026-12-24 — ALL TAX, a short stay
