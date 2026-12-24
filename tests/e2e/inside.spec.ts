@@ -3,7 +3,8 @@ import { ui } from "../../src/content/ui";
 import { walkStops } from "../../src/domain/stops";
 import { stopScroll, walkLayout } from "../../src/domain/walk";
 import { placeStops } from "../../src/domain/world";
-import { STOP_INTERIORS } from "../../src/scene/stops";
+import { drawWith } from "../../src/scene/places/kit";
+import { STOP_ART, STOP_INTERIORS } from "../../src/scene/stops";
 
 // Issue 010, per stop (spec §3.6): the page inside ETEC, and getting in and out of it.
 
@@ -22,6 +23,14 @@ async function goInsideFromTheWalk(page: Page, id = "etec") {
   await page.getByRole("link", { name: ui.en.dialog.goInside }).click();
   await expect(page.locator("[data-andre]")).toHaveAttribute("data-x", String(STOP_INTERIORS[id].andreAt), { timeout: 5_000 });
   await expect(page.locator("[data-andre]")).toHaveAttribute("data-andre", "standing");
+}
+
+/** The desktop walk opened at a stop, in a window this high. */
+async function goToStop(page: Page, id: string, height: number) {
+  const walk = walkLayout(height, placeStops(walkStops).map((placed) => placed.x));
+  await page.goto("/");
+  await expect(page.locator('[data-walk="ready"]')).toBeAttached();
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(walkStops.findIndex((stop) => stop.id === id), walk));
 }
 
 const withPage = walkStops.filter((stop) => stop.inside);
@@ -64,27 +73,48 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   });
 }
 
-// Unicamp's text is twice ETEC's, and its card grew down over the building. On a short window, like André's:
-test.describe("on a short window", () => {
-  test.use({ viewport: { width: 1507, height: 700 } });
+// André, twice: the card covered Unicamp. The windows he and others have, with their zoom, against how
+// high each building is really drawn.
+const GROUND_ROWS = 54;
+const rowsOf = (id: string) => Math.max(...drawWith((pen) => STOP_ART[id].draw(pen, 0, 0, { isLit: true, door: 0 })).map((op) => -op.y));
 
-  test("keeps every stop's card above its building, in both locales", async ({ page }) => {
-    const short = walkLayout(700, placeStops(walkStops).map((placed) => placed.x));
-    for (const path of ["/", "/pt"]) {
-      await page.goto(path);
-      await expect(page.locator('[data-walk="ready"]')).toBeAttached();
-      for (const { id, org } of withPage) {
-        const stop = walkStops.findIndex((each) => each.id === id);
-        await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(stop, short));
-        const card = page.locator(`section[aria-labelledby="stop-${id}"]`);
-        await expect(card.getByRole("heading", { name: org })).toBeVisible();
-        const box = (await card.boundingBox())!;
+for (const { width, height, zoom } of [
+  { width: 1240, height: 583, zoom: 1.5 },
+  { width: 1507, height: 700, zoom: 1.25 },
+  { width: 1280, height: 720, zoom: 1 },
+]) {
+  test.describe(`in a ${width}×${height} window at ${zoom * 100}%`, () => {
+    test.use({ viewport: { width, height }, deviceScaleFactor: zoom });
 
-        // Buildings stand on a ground line 54 of the 270+ art rows up, and rise about 60 rows from it.
-        const artPixel = Math.floor(700 / 270);
-        expect(box.y + box.height, `${id} at ${path}`).toBeLessThanOrEqual(700 - (54 + 60) * artPixel);
+    test("keeps every stop's card above its building, in both locales", async ({ page }) => {
+      const walk = walkLayout(height, placeStops(walkStops).map((placed) => placed.x));
+      const artPixel = Math.floor((height * zoom) / 270) / zoom;
+      for (const path of ["/", "/pt"]) {
+        await page.goto(path);
+        await expect(page.locator('[data-walk="ready"]')).toBeAttached();
+        for (const { id, org } of withPage) {
+          await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(walkStops.findIndex((stop) => stop.id === id), walk));
+          const card = page.locator(`section[aria-labelledby="stop-${id}"]`);
+          await expect(card.getByRole("heading", { name: org })).toBeVisible();
+          const box = (await card.boundingBox())!;
+
+          expect(box.y + box.height, `${id} at ${path}`).toBeLessThanOrEqual(height - (GROUND_ROWS + rowsOf(id)) * artPixel);
+        }
       }
-    }
+    });
+  });
+}
+
+test.describe("on the narrowest walk, for a browser that prefers Portuguese", () => {
+  test.use({ viewport: { width: 1024, height: 700 }, locale: "pt-BR" });
+
+  test("keeps the card clear of the header beside it, the hint included", async ({ page }) => {
+    await goToStop(page, "unicamp", 700);
+    const card = (await page.locator('section[aria-labelledby="stop-unicamp"]').boundingBox())!;
+    const header = page.getByRole("banner");
+    await expect(header.getByText(ui.en.ptHint.prompt)).toBeVisible();
+
+    for (const item of await header.locator(":scope > *").all()) expect((await item.boundingBox())!.x).toBeGreaterThanOrEqual(card.x + card.width);
   });
 });
 

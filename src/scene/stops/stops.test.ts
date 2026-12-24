@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { STOP_SPACING } from "@/domain/world";
+import { walkStops } from "@/domain/stops";
+import { placeStops } from "@/domain/world";
+import { reachOf } from "../buildings";
 import type { DrawOp } from "../draw-op";
 import { drawInterior } from "../interior";
 import { drawWith } from "../places/kit";
@@ -16,14 +18,13 @@ describe.each(Object.entries(STOP_ART))("the %s building", (_, art) => {
   const outside = (state: { isLit: boolean; door: number }) => drawWith((pen) => art.draw(pen, X, BASE, state));
   const closed = outside({ isLit: false, door: 0 });
 
-  it("stands on the ground line, within its click reach, clear of the next stop", () => {
+  it("stands on the ground line, within its click reach", () => {
     const left = Math.min(...closed.map((op) => op.x));
     const right = Math.max(...closed.map((op) => op.x + op.width));
 
     expect(Math.max(...closed.map((op: DrawOp) => op.y + op.height))).toBe(BASE);
-    expect(X - left).toBeLessThanOrEqual(art.reach);
-    expect(right - X).toBeLessThanOrEqual(art.reach + 1);
-    expect(art.reach).toBeLessThan(STOP_SPACING / 2);
+    expect(X - left).toBeLessThanOrEqual(art.reach.left);
+    expect(right - X).toBeLessThanOrEqual(art.reach.right + 1);
   });
 
   it("opens its door on the stop: a dark way in, centered where the walker stands", () => {
@@ -37,6 +38,15 @@ describe.each(Object.entries(STOP_ART))("the %s building", (_, art) => {
 
   it("lights up once reached", () => {
     expect(paintGrid(outside({ isLit: true, door: 0 }), grid)).not.toEqual(paintGrid(closed, grid));
+  });
+});
+
+it("leaves open ground between every stop's building and the next one's", () => {
+  const placed = placeStops(walkStops).filter(({ stop }) => stop.kind !== "next");
+  placed.slice(1).forEach(({ stop, x }, i) => {
+    const before = placed[i];
+
+    expect(x - reachOf(stop).left - (before.x + reachOf(before.stop).right), `${before.stop.id} to ${stop.id}`).toBeGreaterThan(20);
   });
 });
 

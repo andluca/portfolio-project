@@ -1,3 +1,13 @@
+### 2026-12-23 — Unicamp whole, and a card that stays out of the way
+
+André, with a screenshot and the Ciclo Básico's plan: the card is "too big, it's covering the design of unicamp, it should be thinner and start more up in the screen", and "you cutted the basic cycle, the basic cycle is two circles".
+
+- **The Ciclo Básico, whole:** two round buildings side by side with the passage between them, instead of the inner courtyard only. Curved bands, posts evenly spaced around the wall (so they bunch up at the sides), shaded edges, and the roofs seen a little from above, showing the plan: six rooms around a hexagon. The plate stands free on the left.
+- **The card:** compact (smaller text, the dates beside the name), at the top of the screen beside the header, for every stop. The wider card for long texts, a few hours old, went. From lg up the header keeps to its side, so the PT hint wraps instead of reaching the card.
+- **Why the last check missed it:** it assumed 125% zoom; his screen is at 150% (1240×583), and a building height of 60 rows was a guess. The e2e check now runs at three real windows with their zoom, his included, against how high each building is drawn.
+- **Shared:** click reach is measured per side, since a building can stand wider on one; a building is skipped off screen by its own reach, not a fixed margin; a test keeps open ground between every two neighbours.
+- Snapshots re-baselined on purpose: every stop's card.
+
 ### 2026-12-23 — Unicamp: the plate, the Ciclo Básico and a lecture hall
 
 The first stop made on the shared mechanism: a design and its copy. André sent three photos: "the right is to have the plate and use the basic cycle 1 as reference to the building", and a lecture hall for the inside.

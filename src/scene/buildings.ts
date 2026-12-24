@@ -4,6 +4,7 @@ import { rect, type DrawOp } from "./draw-op";
 import type { Layer, LayerFrame } from "./layer";
 import { drawWith } from "./places/kit";
 import { STOP_ART } from "./stops";
+import type { Reach } from "./stops/building";
 
 type Emphasis = Stop["emphasis"];
 
@@ -24,8 +25,8 @@ type Box = { left: number; top: number; width: number; bottom: number; emphasis:
 export const BUILDING_REACH = 26;
 
 /** How far a stop's building reaches: its own building's, or its family's. */
-export function reachOf({ id }: { id: string }): number {
-  return STOP_ART[id]?.reach ?? BUILDING_REACH;
+export function reachOf({ id }: { id: string }): Reach {
+  return STOP_ART[id]?.reach ?? { left: BUILDING_REACH, right: BUILDING_REACH };
 }
 
 /** Emphasis decides weight (spec §3.3): landmarks tall, regular standard, minor small. */
@@ -161,9 +162,6 @@ export function drawStop(
   return FAMILIES[kind](box);
 }
 
-/** Buildings this far off either edge can't reach the screen, so they're skipped. */
-const OFFSCREEN_MARGIN = 80;
-
 /** The layer of every stop's building, lit behind the walker and dark ahead of it. */
 export function buildingsLayer(buildings: readonly Building[]): Layer {
   return {
@@ -172,7 +170,9 @@ export function buildingsLayer(buildings: readonly Building[]): Layer {
     draw(frame) {
       return buildings.flatMap((building) => {
         const screenX = building.x - frame.left;
-        if (screenX < -OFFSCREEN_MARGIN || screenX > frame.artWidth + OFFSCREEN_MARGIN) return [];
+        // Off either edge, none of it shows: skipped.
+        const { left, right } = reachOf(building);
+        if (screenX + right < 0 || screenX - left >= frame.artWidth) return [];
         const door = frame.doorway?.x === building.x ? frame.doorway.frame.door : 0;
         return drawStop(building, frame, { isLit: frame.walker !== undefined && frame.walker.x >= building.x, door });
       });

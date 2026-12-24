@@ -62,7 +62,7 @@ describe("stageView", () => {
 
 describe("stopAtScreenX", () => {
   const view = walkView(grid, { x: 910, mode: "idle", facing: "right" });
-  const targets = stopXs.map((x) => ({ x, reach: 26 }));
+  const targets = stopXs.map((x) => ({ x, reach: { left: 26, right: 26 } }));
   const screenX = (worldX: number) => worldX - Math.round(view.camera.x);
 
   it("finds the stop whose building is under a click", () => {
@@ -70,10 +70,11 @@ describe("stopAtScreenX", () => {
     expect(stopAtScreenX(screenX(1060) + 20, view, targets)).toBe(2);
   });
 
-  it("reaches each building as far as it is wide", () => {
-    const wide = [{ x: 910, reach: 46 }];
+  it("reaches each building as far as it is wide, on each side", () => {
+    const wide = [{ x: 910, reach: { left: 10, right: 46 } }];
 
     expect(stopAtScreenX(screenX(910) + 40, view, wide)).toBe(0);
+    expect(stopAtScreenX(screenX(910) - 40, view, wide)).toBe(-1);
     expect(stopAtScreenX(screenX(910) + 40, view, targets)).toBe(-1);
   });
 

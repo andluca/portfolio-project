@@ -60,10 +60,10 @@ describe("defineBuilding", () => {
     expect(colors(false)).not.toContain("amber");
   });
 
-  it("takes clicks as far as the building is drawn, either side", () => {
+  it("takes clicks as far as the building is drawn, on each side", () => {
     const wide = defineBuilding({ facade: (pen, x, base) => pen(x - 30, base - 10, 45, 10, "brick"), door: sliding, interior });
 
-    expect(wide.outside.reach).toBe(30);
+    expect(wide.outside.reach).toEqual({ left: 30, right: 14 });
   });
 
   it("draws what stands in front of the door over it", () => {

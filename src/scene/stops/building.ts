@@ -44,10 +44,12 @@ export type BuildingDesign = {
   interior: Interior;
 };
 
+/** How far a building reaches from its stop's x on each side: a click this close hits it. */
+export type Reach = { left: number; right: number };
+
 /** What the scene uses to draw a stop as its own building. */
 export type StopArt = {
-  /** How far from its x it reaches on either side: a click this close hits it. */
-  reach: number;
+  reach: Reach;
   draw: (pen: Pen, x: number, base: number, state: OutsideState) => void;
 };
 
@@ -62,10 +64,10 @@ export function defineBuilding({ facade, door, front, interior }: BuildingDesign
   return { outside: { reach: reachOf(draw), draw }, interior };
 }
 
-/** How far a building is drawn either side of its stop, closed and lit, in art pixels. */
-function reachOf(draw: StopArt["draw"]): number {
+/** How far a building is drawn on each side of its stop, reached or not, in art pixels. */
+function reachOf(draw: StopArt["draw"]): Reach {
   const ops = [false, true].flatMap((isLit) => drawWith((pen) => draw(pen, 0, 0, { isLit, door: 0 })));
-  return Math.max(...ops.map((op) => Math.max(-op.x, op.x + op.width - 1)));
+  return { left: Math.max(...ops.map((op) => -op.x)), right: Math.max(...ops.map((op) => op.x + op.width - 1)) };
 }
 
 function drawDoor(pen: Pen, x: number, base: number, door: Door, { isLit, door: open }: OutsideState): void {

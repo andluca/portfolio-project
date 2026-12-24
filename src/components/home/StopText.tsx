@@ -8,14 +8,16 @@ import type { StopView } from "@/domain/stop-view";
  */
 type Props = { view: StopView; locale: Locale };
 
-/** The short read: name, dates, role, summary and the numbers. */
-export function StopSummary({ view, locale, headingId, heading: Heading }: Props & { headingId: string; heading: "h2" | "h3" }) {
+/** The short read: name, dates, role, summary and the numbers. Compact, the dates sit beside the name. */
+export function StopSummary({ view, locale, headingId, heading: Heading, isCompact = false }: Props & { headingId: string; heading: "h2" | "h3"; isCompact?: boolean }) {
   return (
     <>
-      <Heading id={headingId} className="font-pixel text-2xl text-amber">
-        {view.name}
-      </Heading>
-      <p className="text-xs text-muted">{view.when}</p>
+      <div className={isCompact ? "flex flex-wrap items-baseline gap-x-4" : "contents"}>
+        <Heading id={headingId} className="font-pixel text-2xl text-amber">
+          {view.name}
+        </Heading>
+        <p className="text-xs text-muted">{view.when}</p>
+      </div>
       <p className="text-sm text-amber">{view.role}</p>
       <p className="leading-relaxed">{view.summary}</p>
       {view.stats.length > 0 && (

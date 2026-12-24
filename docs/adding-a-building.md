@@ -31,8 +31,8 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 
 - Draw in art pixels with palette colors only (pixel-craft). `isLit` is true once the walker has reached the stop: light whatever should glow.
 - A door opens by sliding (two leaves part; glass gets a `shine`) or swinging (one leaf narrows; it can have a `window` that lights and a `knob`). `raise` lifts its sill off the ground.
-- Click reach is measured from the drawing; there's nothing to set. Keep the whole building within 74 columns of the stop on each side.
-- About 60 rows is as tall as a building goes before the card covers it on a short window.
+- Click reach is measured from the drawing; there's nothing to set. Leave open ground to the neighbours (a test checks); at a city's first stop the road leaves extra room on the left. A phone shows about 86 columns left of the stop and 170 right.
+- About 60 rows is as tall as a building goes under a long card on a short, zoomed window (e2e checks every stop's card against its building).
 - Tall palms: `imperialPalm` in `scene/places/kit.ts`. A real sign may carry the stop's name (spec §3.6), nothing else.
 - Preview it in the real scene before coding it in (the design is decided with André).
 

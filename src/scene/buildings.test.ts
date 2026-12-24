@@ -101,8 +101,8 @@ describe("a stop with its own building", () => {
   });
 
   it("takes clicks as far as its own building reaches; the others, their family's reach", () => {
-    expect(reachOf(etec)).toBe(etecBuilding.outside.reach);
-    expect(reachOf({ id: "s" })).toBe(BUILDING_REACH);
+    expect(reachOf(etec)).toEqual(etecBuilding.outside.reach);
+    expect(reachOf({ id: "s" })).toEqual({ left: BUILDING_REACH, right: BUILDING_REACH });
   });
 });
 
@@ -120,6 +120,14 @@ describe("buildingsLayer", () => {
     const ops = layer.draw(frame);
 
     expect(placed.map((p) => glowAround(ops, p.x, frame.left))).toEqual([true, true, false]);
+  });
+
+  it("draws a wide building for as long as any of it shows: Unicamp's plate stands far to its left", () => {
+    const unicamp = { ...buildingsFrom(placed)[0], id: "unicamp", x: 1000 };
+    // The passage is 90 columns off the right edge; the plate, 100 to its left, still shows.
+    const ops = buildingsLayer([unicamp]).draw(layerFrame(wide, 0, { camera: { x: 1000 - wide.artWidth - 90, y: 0 } }, 1));
+
+    expect(paintGrid(ops, wide).flat().some(Boolean)).toBe(true);
   });
 
   it("keeps every stop dark when there is no walker (the banner)", () => {

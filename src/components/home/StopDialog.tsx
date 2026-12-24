@@ -18,15 +18,13 @@ type Props = {
   onGoInside?: (href: string) => void;
 };
 
-/** A summary past this many characters gets a wider card, so it stays above the building instead of over it. */
-const LONG_SUMMARY = 220;
-
 /**
  * The current stop's dialog (spec §3.2). Short by default, so it reads in about three seconds:
  * name, dates, role, summary and the numbers. "More", Enter, ↑ or E expand it with the details
  * and tags; Esc, ↓, "less" or walking on collapse it. A stop with a page offers the way in
  * instead, and the same keys go in (spec §3.6). At the Next stop it's the invitation to get in
- * touch (spec §3.3). It never runs past the screen: capped above the counter, it scrolls inside.
+ * touch (spec §3.3). Compact and at the top of the screen, beside the header, so it stays
+ * above the building (André, 2026-12-23). It never runs past the screen: capped above the counter, it scrolls inside.
  */
 export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Props) {
   const { canExpand, isExpanded, toggle, dialogRef, toggleRef, detailsRef } = useExpandable(view, isPinned, onGoInside);
@@ -34,8 +32,8 @@ export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Prop
   const headingId = `stop-${view.id}`;
   const detailsId = `stop-${view.id}-details`;
   return (
-    <section ref={dialogRef} aria-labelledby={headingId} className={`absolute left-5 top-20 flex max-h-[calc(100svh-11rem)] ${view.summary.length > LONG_SUMMARY ? "max-w-2xl" : "max-w-md"} flex-col gap-3 overflow-y-auto bg-ink/95 p-6 text-paper sm:left-16`}>
-      <StopSummary view={view} locale={locale} headingId={headingId} heading="h2" />
+    <section ref={dialogRef} aria-labelledby={headingId} className="absolute left-5 top-4 flex max-h-[calc(100svh-7rem)] max-w-lg flex-col gap-2 overflow-y-auto bg-ink/95 p-5 text-sm text-paper sm:left-16">
+      <StopSummary view={view} locale={locale} headingId={headingId} heading="h2" isCompact />
       {canExpand ? (
         <button
           ref={toggleRef}
