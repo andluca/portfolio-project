@@ -130,6 +130,11 @@ export const palette = {
   basicoConcrete: "#857a68",
   basicoConcreteShade: "#665d4f",
 
+  // ALL TAX: the navy of its logo
+  navy: "#072348",
+  navyDeep: "#041630",
+  navyLight: "#1d4a80",
+
   // André: brown skin, dark hair, a dark green tee, khaki cargo pants, grey sneakers (issue 010)
   hair: "#1f140e",
   skin: "#a86b45",

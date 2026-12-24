@@ -205,14 +205,28 @@ const raw = [
     end: "2025-10",
     role: { en: "software engineer · full stack", pt: "engenheiro de software · full stack" },
     summary: {
-      en: "AI-powered microservices in Node.js and TypeScript.",
-      pt: "Microsserviços com IA em Node.js e TypeScript.",
+      en: "A short stay, as a full stack engineer: AI-powered microservices in Node.js and TypeScript.",
+      pt: "Uma passagem curta, como engenheiro full stack: microsserviços com IA em Node.js e TypeScript.",
     },
     details: {
-      en: "AI-powered Node.js and TypeScript microservices, built with DDD, event-driven architecture and micro-frontends.",
-      pt: "Microsserviços com IA em Node.js e TypeScript, construídos com DDD, arquitetura orientada a eventos e micro-frontends.",
+      en: "At ALL TAX I worked as a full stack software engineer on its platform: AI-powered microservices in Node.js and TypeScript, built with DDD, event-driven architecture and micro-frontends.",
+      pt: "Na ALL TAX, trabalhei como engenheiro de software full stack na plataforma da empresa: microsserviços com IA em Node.js e TypeScript, construídos com DDD, arquitetura orientada a eventos e micro-frontends.",
     },
     tags: ["Node.js", "TypeScript", "DDD", "Event-driven", "Micro-frontends"],
+    inside: {
+      highlights: [
+        { value: { en: "Full stack", pt: "Full stack" }, label: { en: "from services to screens", pt: "dos serviços às telas" } },
+        { value: { en: "Microservices", pt: "Microsserviços" }, label: { en: "with AI, in Node.js and TypeScript", pt: "com IA, em Node.js e TypeScript" } },
+        { value: { en: "Events", pt: "Eventos" }, label: { en: "and DDD in the architecture", pt: "e DDD na arquitetura" } },
+        { value: { en: "Micro-frontends", pt: "Micro-frontends" }, label: { en: "in the interface", pt: "na interface" } },
+      ],
+      story: [
+        {
+          en: "At ALL TAX I worked as a full stack software engineer on its platform: AI-powered microservices in Node.js and TypeScript, built with DDD, event-driven architecture and micro-frontends.",
+          pt: "Na ALL TAX, trabalhei como engenheiro de software full stack na plataforma da empresa: microsserviços com IA em Node.js e TypeScript, construídos com DDD, arquitetura orientada a eventos e micro-frontends.",
+        },
+      ],
+    },
   },
   {
     id: "evidenceone",

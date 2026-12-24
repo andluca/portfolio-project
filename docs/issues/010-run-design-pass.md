@@ -1,3 +1,7 @@
+### 2026-12-24 — ALL TAX, a short stay
+
+André sent the logo and pointed at the resume: what it says is all there is to say, and the stop could even come off. Kept, and kept small: a plain corporate block in the logo's navy (`navy`, `navyDeep`, `navyLight` join the palette), the name across its top, windows lit once reached. Inside, an office with his work on the wall: services around an event bus, one of them with AI, and a page put together from micro-frontends. The card is one line and the story one paragraph, both from the resume.
+
 ### 2026-12-24 — Advolve, and Unicamp's open passage
 
 - **Advolve**, after a photo of the building its office was in (a startup hub that isn't on the allowlist, so it stays unnamed): a white frame with balconies that trade sides floor by floor, their undersides green, blue, yellow and red; a tall block of mirrored glass; both over an open floor with a garden and the company's sign, the arrow in its wordmark included. Inside, a new room type, the office: a mural with that arrow, the sprint board, the creatives' machine on the big screen, the team's desks. André's text, lightly fixed and translated; "Creative Studio", which he names in it, joins the allowlist.

@@ -178,7 +178,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | Unicamp | education | regular | Mar 2023 – 2027 | BSc computer science | — |
 | Symtropy (amended 2026-12-24) | work | regular | Jul 2023 – Aug 2024 | from trainee to systems architect | — |
 | Advolve (amended 2026-12-24) | work | regular | Aug 2024 – Jun 2025 | software engineering · from intern to trainee | — |
-| ALL TAX | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
+| ALL TAX (amended 2026-12-24) | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
 | EvidenceOne | work | landmark | Oct 2025 – now | co-founder · engineering lead | ≃960 users · 93% backend commits · v4 SDK on npm |
 | Doctor Assistant | work | landmark | May 2026 – now | engineering · reliability | 22→0 stuck reports/wk · 1.1M events, 0 failed · −50% duplicates |
 | LenePresentes | project | minor | [date] | e-commerce for a real shop | — |
