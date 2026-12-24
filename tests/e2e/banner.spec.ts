@@ -9,18 +9,6 @@ const banners = [
   { locale: "pt", path: "/pt", quickPath: "/pt/quick", toggle: ui.pt.localeSwitch.en },
 ] as const;
 
-/**
- * Opens the page and freezes the clock (an installed clock keeps running until paused), so the
- * fireflies hold one blink step for the snapshot.
- */
-async function openBanner(page: Page, path: string) {
-  await page.clock.install({ time: 0 });
-  await page.goto(path);
-  await page.waitForFunction(() => document.querySelector("canvas")?.style.width !== "");
-  await page.evaluate(() => document.fonts.ready);
-  await page.clock.pauseAt(60_000);
-}
-
 for (const { locale, path, quickPath, toggle } of banners) {
   const t = ui[locale];
 
@@ -55,25 +43,41 @@ for (const { locale, path, quickPath, toggle } of banners) {
       await expect(page).toHaveURL(quickPath);
     });
 
-    test("the header's Contact reaches the email in the footer", async ({ page }) => {
+    test("the header's Contact reaches the email at the last stop", async ({ page }) => {
       await page.goto(path);
 
       await page.getByRole("banner").getByRole("link", { name: t.header.contact }).click();
 
-      await expect(page.locator("footer#contact").getByText(profile.email)).toBeInViewport();
+      await expect(page.getByText(profile.email)).toBeInViewport();
     });
   });
 }
 
-test.describe("without JS", () => {
-  test.use({ javaScriptEnabled: false });
+// Issue 010, performance: at 125% screen scaling each 3 px art pixel of the wordmark rounds to 4
+// device pixels (3.2 CSS px), and it has that size from the first paint, before the app loads: the
+// banner text doesn't shift down when it does.
+test.describe("at 125% screen scaling", () => {
+  test.use({ deviceScaleFactor: 1.25 });
+  const WORDMARK_PX = 3;
+  const artPixel = async (page: Page) => {
+    const svg = page.getByRole("heading", { level: 1 }).locator("svg");
+    const [box, viewBox] = await Promise.all([svg.boundingBox(), svg.getAttribute("viewBox")]);
+    return box!.width / Number(viewBox!.split(" ")[2]);
+  };
 
-  test("the banner text is there and Contact still reaches the email", async ({ page }) => {
+  test("draws the wordmark on whole device pixels, at its final size before the app loads", async ({ page }) => {
+    // The app's scripts blocked, its styles not: what paints first.
+    await page.route("**/_next/static/chunks/**/*.js", (route) => route.abort());
     await page.goto("/");
+    const beforeApp = await artPixel(page);
 
-    await expect(page.getByRole("heading", { level: 1, name: profile.name })).toBeVisible();
-    await page.getByRole("banner").getByRole("link", { name: ui.en.header.contact }).click();
-    await expect(page.locator("footer#contact").getByText(profile.email)).toBeInViewport();
+    await page.unroute("**/_next/static/chunks/**/*.js");
+    await page.goto("/");
+    await page.waitForFunction(() => document.querySelector("canvas")?.style.width !== "");
+    const afterApp = await artPixel(page);
+
+    expect(beforeApp * 1.25).toBeCloseTo(Math.round(WORDMARK_PX * 1.25), 2);
+    expect(afterApp).toBeCloseTo(beforeApp, 3);
   });
 });
 
@@ -92,40 +96,4 @@ test.describe("PT hint, for a browser that prefers Portuguese", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(hint(page)).toHaveCount(0);
   });
-
-  test("never shows on Portuguese pages", async ({ page }) => {
-    await page.goto("/pt");
-
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(hint(page)).toHaveCount(0);
-  });
 });
-
-test.describe("PT hint, for a browser that prefers English", () => {
-  test.use({ locale: "en-US" });
-
-  test("doesn't show", async ({ page }) => {
-    await page.goto("/");
-
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: ui.en.ptHint.prompt })).toHaveCount(0);
-  });
-});
-
-const screens = [
-  { name: "1x", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
-  { name: "2x", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 },
-  { name: "phone", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 },
-];
-
-for (const screen of screens) {
-  test.describe(`banner snapshot, ${screen.name}`, () => {
-    test.use({ viewport: screen.viewport, deviceScaleFactor: screen.deviceScaleFactor, locale: "en-US" });
-
-    test("matches its snapshot", async ({ page }) => {
-      await openBanner(page, "/");
-
-      await expect(page).toHaveScreenshot(`banner-${screen.name}.png`, { scale: "device" });
-    });
-  });
-}

@@ -46,34 +46,28 @@ describe("formatWhen", () => {
     expect(formatWhen(stop, "pt")).toBe("out 2025 – atual");
   });
 
-  it("shows an open-ended arrow for the Next stop", () => {
-    expect(formatWhen(makeStop({ kind: "next", start: "2027" }), "en")).toBe("2027 →");
-  });
-
   it("shows a single date for a stop without an end", () => {
     expect(formatWhen(makeStop({ kind: "project", start: "2026-07" }), "en")).toBe("Jul 2026");
   });
 
-  it("shows a visible placeholder instead of placeholder dates", () => {
-    const stop = makeStop({ start: "2020", end: "2022", isDatePlaceholder: true });
-    expect(formatWhen(stop, "en")).toBe("[dates]");
-    expect(formatWhen(stop, "pt")).toBe("[datas]");
+  it("says its own words where a stop has them, instead of its dates", () => {
+    expect(formatWhen(makeStop({ start: "2026-06", when: { en: "2024 – now", pt: "2024 – atual" } }), "pt")).toBe("2024 – atual");
   });
+
 });
 
 describe("walkStops", () => {
   it("walks the career in date order, from ETEC to Next", () => {
     expect(walkStops.map((s) => s.id)).toEqual([
       "etec",
+      "tcc",
       "unicamp",
       "symtropy",
       "advolve",
       "all-tax",
       "evidenceone",
-      "research",
       "doctor-assistant",
-      "lenepresentes",
-      "ilexinventory",
+      "projects",
       "next",
     ]);
   });
@@ -85,6 +79,10 @@ describe("stopLabel", () => {
 
     expect(stopLabel(unicamp, "en")).toBe("Unicamp · BSc computer science");
     expect(stopLabel(unicamp, "pt")).toBe("Unicamp · bacharelado");
+  });
+
+  it("uses its own name for a stop that has one and no organization", () => {
+    expect(stopLabel(makeStop({ org: undefined, name: { en: "Projects", pt: "Projetos" }, role: { en: "a neighborhood", pt: "um bairro" } }), "pt")).toBe("Projetos · um bairro");
   });
 
   it("uses the role alone for a stop without an organization", () => {

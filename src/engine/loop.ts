@@ -80,3 +80,67 @@ export function documentVisibility(
     },
   };
 }
+
+/** Hidden while any part is: the tab in the background, or the canvas scrolled out of view. */
+export function eitherHidden(...parts: Visibility[]): Visibility {
+  return {
+    isHidden: () => parts.some((part) => part.isHidden()),
+    subscribe(listener) {
+      const unsubscribes = parts.map((part) => part.subscribe(listener));
+      return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+    },
+  };
+}
+
+/** The part of window that watches elements scroll in and out of view. */
+export type ObserverWindow = { IntersectionObserver: typeof IntersectionObserver };
+
+/**
+ * Whether an element is on screen, as an IntersectionObserver sees it. Counts as visible until the
+ * observer says otherwise, and tells its listener only when that changes.
+ */
+export function onScreenVisibility(element: Element, win: ObserverWindow): Visibility {
+  let isOnScreen = true;
+  return {
+    isHidden: () => !isOnScreen,
+    subscribe(listener) {
+      const observer = new win.IntersectionObserver((entries) => {
+        const latest = entries.at(-1);
+        if (!latest || latest.isIntersecting === isOnScreen) return;
+        isOnScreen = latest.isIntersecting;
+        listener();
+      });
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+  };
+}
+
+/** How far off screen a canvas wakes up, in viewport heights: it has painted before it arrives. */
+const NEAR_MARGIN = "100% 0px";
+
+/**
+ * Runs `start` while the element is on or near the screen, and the stop it returns once the element
+ * goes far: a canvas far down a long page costs nothing until it nears. The returned function
+ * stops everything.
+ */
+export function whileNear(element: Element, win: ObserverWindow, start: () => () => void): () => void {
+  let stop: (() => void) | undefined;
+  const observer = new win.IntersectionObserver(
+    (entries) => {
+      const isNear = entries.at(-1)?.isIntersecting;
+      if (isNear && !stop) stop = start();
+      else if (isNear === false && stop) {
+        stop();
+        stop = undefined;
+      }
+    },
+    { rootMargin: NEAR_MARGIN },
+  );
+  observer.observe(element);
+  return () => {
+    observer.disconnect();
+    stop?.();
+    stop = undefined;
+  };
+}

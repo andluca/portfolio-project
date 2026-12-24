@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertStatRefs, monthIndex, ProfileSchema, StopSchema } from "./schema";
+import { monthIndex, ProfileSchema, StopSchema } from "./schema";
 
 const text = (en: string) => ({ en, pt: `${en} (pt)` });
 
@@ -8,13 +8,11 @@ function makeStop(overrides: Record<string, unknown> = {}) {
     id: "acme",
     org: "Acme",
     kind: "work",
-    emphasis: "regular",
+    place: "campinas",
     start: "2024-08",
     end: "2025-06",
     role: text("engineer"),
     summary: text("Did things."),
-    details: text("Did more things."),
-    tags: ["TypeScript"],
     ...overrides,
   };
 }
@@ -22,6 +20,11 @@ function makeStop(overrides: Record<string, unknown> = {}) {
 const stat = { value: text("1"), label: text("thing") };
 
 describe("StopSchema", () => {
+  it("rejects a stop without a known place", () => {
+    expect(StopSchema.safeParse(makeStop({ place: undefined })).success).toBe(false);
+    expect(StopSchema.safeParse(makeStop({ place: "sao-paulo" })).success).toBe(false);
+  });
+
   it("accepts a valid stop", () => {
     expect(StopSchema.safeParse(makeStop()).success).toBe(true);
   });
@@ -43,12 +46,27 @@ describe("StopSchema", () => {
     expect(StopSchema.safeParse(makeStop({ start: "2025-06", end: "2024-08" })).success).toBe(false);
   });
 
-  it("allows stats only on landmarks, up to three", () => {
-    expect(StopSchema.safeParse(makeStop({ stats: [stat] })).success).toBe(false);
-    expect(StopSchema.safeParse(makeStop({ emphasis: "landmark", stats: [stat, stat, stat] })).success).toBe(true);
-    expect(
-      StopSchema.safeParse(makeStop({ emphasis: "landmark", stats: [stat, stat, stat, stat] })).success,
-    ).toBe(false);
+  it("allows up to three stats", () => {
+    expect(StopSchema.safeParse(makeStop({ stats: [stat, stat, stat] })).success).toBe(true);
+    expect(StopSchema.safeParse(makeStop({ stats: [stat, stat, stat, stat] })).success).toBe(false);
+  });
+
+  // Spec §3.6: a stop with a building can have a page inside it.
+  describe("inside page", () => {
+    const inside = { highlights: [stat, stat, stat, stat], story: [text("First."), text("Second.")] };
+
+    it("accepts up to four highlights and a story in paragraphs", () => {
+      expect(StopSchema.safeParse(makeStop({ inside })).success).toBe(true);
+      expect(StopSchema.safeParse(makeStop({ inside: { ...inside, highlights: [...inside.highlights, stat] } })).success).toBe(false);
+    });
+
+    it("needs at least one paragraph of story", () => {
+      expect(StopSchema.safeParse(makeStop({ inside: { ...inside, story: [] } })).success).toBe(false);
+    });
+
+    it("has no page at the Next stop, which has no building", () => {
+      expect(StopSchema.safeParse(makeStop({ kind: "next", inside })).success).toBe(false);
+    });
   });
 
   it("rejects unknown fields, so typos in content fail loudly", () => {
@@ -77,13 +95,7 @@ function makeProfile(overrides: Record<string, unknown> = {}) {
   return {
     name: "A",
     role: text("role"),
-    summary: text("summary"),
     email: "a@example.com",
-    quickStats: [
-      { stop: "acme", stat: 0 },
-      { stop: "acme", stat: 1 },
-      { stop: "acme", stat: 2 },
-    ],
     links: { linkedin: link, github: link },
     resume: { en: link, pt: link },
     ...overrides,
@@ -97,23 +109,5 @@ describe("ProfileSchema", () => {
 
   it("rejects an invalid email", () => {
     expect(ProfileSchema.safeParse(makeProfile({ email: "not-an-email" })).success).toBe(false);
-  });
-
-  it("needs exactly three quick-view stats", () => {
-    expect(ProfileSchema.safeParse(makeProfile({ quickStats: [{ stop: "acme", stat: 0 }] })).success).toBe(false);
-  });
-});
-
-describe("assertStatRefs", () => {
-  const landmark = StopSchema.parse(makeStop({ emphasis: "landmark", stats: [stat, stat, stat] }));
-  const profile = ProfileSchema.parse(makeProfile());
-
-  it("passes when every quick stat points at a real stop stat", () => {
-    expect(assertStatRefs(profile, [landmark])).toBe(profile);
-  });
-
-  it("throws when a quick stat points at a missing stat", () => {
-    const broken = { ...profile, quickStats: [{ stop: "acme", stat: 7 }, ...profile.quickStats.slice(1)] };
-    expect(() => assertStatRefs(broken, [landmark])).toThrow(/acme\[7\]/);
   });
 });

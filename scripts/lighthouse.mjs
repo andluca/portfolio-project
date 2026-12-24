@@ -5,7 +5,7 @@ import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
 
 const base = process.env.LH_BASE_URL ?? "http://localhost:3210";
-const paths = process.argv.slice(2).length ? process.argv.slice(2) : ["/quick", "/pt/quick"];
+const paths = process.argv.slice(2).length ? process.argv.slice(2) : ["/", "/pt", "/quick", "/stops/unicamp"];
 const categories = ["performance", "accessibility", "best-practices", "seo"];
 
 const chrome = await chromeLauncher.launch({

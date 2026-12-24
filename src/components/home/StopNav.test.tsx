@@ -8,7 +8,7 @@ import { StopNav } from "./StopNav";
 // with scroll because they read the same store.
 
 const labels = ["ETEC", "Unicamp", "Symtropy"];
-const layout = walkLayout(800, labels.length);
+const layout = walkLayout(800, labels.map((_, i) => 1060 + i * 150));
 
 describe("StopNav", () => {
   it("stays out of the banner: no dots until the walk has begun", () => {

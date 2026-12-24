@@ -1,19 +1,22 @@
-import { drawWalker, walkStep } from "./avatar";
-import { drawBannerProps, fireflyStep } from "./banner-props";
+import { drawSeated, drawWalker, walkStep } from "./avatar";
+import { backdropLayer, farHillsLayer } from "./backdrop";
+import { drawBannerProps } from "./banner-props";
+import { lifeStep } from "./places/kit";
 import { buildingsLayer, type Building } from "./buildings";
 import { drawClouds } from "./clouds";
 import type { DrawOp, Scene } from "./draw-op";
+import { fossilsLayer } from "./fossils";
 import { drawGround } from "./ground";
-import { drawMountains, drawSkyline } from "./landscape";
-import { layerFrame, type Grid, type Layer, type Walker, type WorldView } from "./layer";
+import { pixelBlocks } from "./pixel-blocks";
+import { BANNER_RISE, layerFrame, type Grid, type Layer, type Walker, type WorldView } from "./layer";
 import { drawSky } from "./sky";
+import { skyLifeLayer } from "./sky-life";
+import { STOP_ART } from "./stops";
 import { walkLineLayer } from "./walk-line";
 
-/** Stands in for the walker's x when there is none; unlike NaN, it equals itself. */
+/** Stand in for the walker's x and the going-in frame when there are none; unlike NaN, they equal themselves. */
 const NO_WALKER = -Infinity;
-
-/** How far above the walk the banner camera looks, in rows: the ground line sits lower. */
-const BANNER_RISE = 30;
+const NO_DOORWAY = -1;
 
 /** The opening view: the banner, before the walk begins. */
 export const BANNER_VIEW: WorldView = { camera: { x: 0, y: -BANNER_RISE } };
@@ -31,62 +34,86 @@ export type World = {
   draw: (grid: Grid, time: number, view: WorldView) => DrawOp[];
   /**
    * A canvas scene, seen from whatever view `getView` returns for the grid and frame time. Between
-   * changes (the grid, the camera, the walker, a visible blink or a walk step) it hands back the
+   * changes (the grid, the camera, the walker, a walk step or a life step) it hands back the
    * same ops without allocating, so the canvas skips repainting: an idle scene costs nothing.
    */
   scene: (getView: (grid: Grid, time: number) => WorldView) => Scene;
 };
 
+/** The walker, on his feet; resting at a stop with a bench, he sits on it. */
+function walkerLayer(buildings: readonly Building[]): Layer {
+  const benches = buildings.filter(({ id }) => STOP_ART[id].hasBench).map(({ x }) => x);
+  return {
+    name: "walker",
+    factor: 1,
+    draw(frame) {
+      const { walker, left, horizon, time } = frame;
+      return walker?.mode === "idle" && benches.includes(walker.x) ? drawSeated(walker.x - left, horizon, lifeStep(time)) : drawWalker(frame);
+    },
+  };
+}
+
 export function createWorld(buildings: readonly Building[]): World {
   const layers: readonly Layer[] = [
     { name: "sky", factor: 0.1, draw: drawSky },
     { name: "clouds", factor: 0.2, draw: drawClouds },
-    { name: "mountains", factor: 0.3, draw: drawMountains },
-    { name: "skyline", factor: 0.6, draw: drawSkyline },
+    skyLifeLayer,
+    farHillsLayer(buildings),
+    backdropLayer(buildings),
     { name: "ground", factor: 1, draw: drawGround },
+    fossilsLayer(buildings),
     walkLineLayer(buildings),
     buildingsLayer(buildings),
     { name: "banner props", factor: 1, draw: drawBannerProps },
-    { name: "walker", factor: 1, draw: drawWalker },
+    walkerLayer(buildings),
+    // Over everything: the pixel blocks at a building's door, going in or coming out (spec §3.6).
+    { name: "doorway blocks", factor: 1, draw: (frame) => (frame.doorway ? pixelBlocks(frame, frame.doorway.frame.blocks) : []) },
   ];
 
-  function draw(grid: Grid, time: number, view: WorldView): DrawOp[] {
-    // The walker snaps to whole art pixels once, so every layer that places it agrees (pixel-craft).
-    const snapped = view.walker ? { ...view, walker: { ...view.walker, x: Math.round(view.walker.x) } } : view;
+  function draw(grid: Grid, time: number, { camera, walker, doorway }: WorldView): DrawOp[] {
+    // The camera and the walker snap to whole art pixels once, before any layer moves, so every
+    // layer agrees and a slow layer never steps while the ground holds still (pixel-craft).
+    const snapped: WorldView = { camera: { x: Math.round(camera.x), y: Math.round(camera.y) }, walker: walker && { ...walker, x: Math.round(walker.x) }, doorway };
     return layers.flatMap((layer) => layer.draw(layerFrame(grid, time, snapped, layer.factor)));
   }
 
   function scene(getView: (grid: Grid, time: number) => WorldView): Scene {
     let ops: DrawOp[] = [];
     // What the last drawn frame showed; NaN never equals anything, so the first frame draws.
-    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", blink: NaN, step: NaN };
+    const last = { artWidth: NaN, artHeight: NaN, cameraX: NaN, cameraY: NaN, walkerX: NaN, mode: "", facing: "", step: NaN, life: NaN, doorway: NaN };
     return (grid, time) => {
-      const { camera, walker } = getView(grid, time);
-      const blink = fireflyStep(grid.artWidth, camera.x, time);
+      const { camera, walker, doorway } = getView(grid, time);
+      const doorwayStep = doorway?.frame.step ?? NO_DOORWAY;
       const step = walkStep(walker, time);
+      // The cities are alive (issue 010): the scene moves on once per life step.
+      const life = lifeStep(time);
+      // Compared as drawn: snapped to whole art pixels, so a fraction of scroll doesn't repaint.
+      const [cameraX, cameraY, walkerX] = [Math.round(camera.x), Math.round(camera.y), walker ? Math.round(walker.x) : NO_WALKER];
       const isSame =
         grid.artWidth === last.artWidth &&
         grid.artHeight === last.artHeight &&
-        camera.x === last.cameraX &&
-        camera.y === last.cameraY &&
-        (walker?.x ?? NO_WALKER) === last.walkerX &&
+        cameraX === last.cameraX &&
+        cameraY === last.cameraY &&
+        walkerX === last.walkerX &&
         (walker?.mode ?? "") === last.mode &&
         (walker?.facing ?? "") === last.facing &&
-        blink === last.blink &&
-        step === last.step;
+        step === last.step &&
+        life === last.life &&
+        doorwayStep === last.doorway;
       if (isSame) return ops;
       Object.assign(last, {
         artWidth: grid.artWidth,
         artHeight: grid.artHeight,
-        cameraX: camera.x,
-        cameraY: camera.y,
-        walkerX: walker?.x ?? NO_WALKER,
+        cameraX,
+        cameraY,
+        walkerX,
         mode: walker?.mode ?? "",
         facing: walker?.facing ?? "",
-        blink,
         step,
+        life,
+        doorway: doorwayStep,
       });
-      ops = draw(grid, time, { camera, walker });
+      ops = draw(grid, time, { camera, walker, doorway });
       return ops;
     };
   }

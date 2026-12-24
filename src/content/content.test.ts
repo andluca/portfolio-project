@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALLOWLIST } from "./allowlist";
 import { profile } from "./profile";
-import { EMPHASES, STOP_KINDS } from "./schema";
+import { projects } from "./projects";
 import { stopEntries } from "./stops";
 import { ui } from "./ui";
 
@@ -10,11 +10,17 @@ import { ui } from "./ui";
  * A new capitalized word in content must be on the allowlist or here, so every name is a decision.
  */
 const GLOSSARY = [
-  "AI", "IA", "API", "APIs", "B2B", "BSc", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
-  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI",
+  "AI", "IA", "API", "APIs", "B2B", "BSc", "DAG", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
+  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS", "Kotlin", "Web", "Components", "Laravel", "Forge", "QR",
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
-  "Ciência", "Computação", "André", "Lucas", "Code",
+  "Scrum", "Ciência", "Computação", "André", "Lucas", "Code",
+  // Brazil's instant payment system.
+  "Pix",
+  // Months, capitalized in English.
+  "June", "October", "November",
+  // Trabalho de Conclusão de Curso: the generic Brazilian term for a final project, not a name.
+  "TCC",
 ];
 
 type Pair = { en: unknown; pt: unknown };
@@ -44,45 +50,31 @@ function properNouns(text: string): string[] {
 }
 
 function allText(): string[] {
-  const pairs = localizedPairs([stopEntries, profile]);
+  const pairs = localizedPairs([stopEntries, projects, profile]);
   const strings = pairs.flatMap(({ en, pt }) => [en, pt]).filter((v): v is string => typeof v === "string");
-  return [...strings, ...stopEntries.flatMap((s) => s.tags)];
+  return [...strings, ...projects.flatMap((s) => s.tags)];
 }
 
 describe("content", () => {
-  it("gives every stop a known kind and emphasis", () => {
-    for (const stop of stopEntries) {
-      expect(STOP_KINDS).toContain(stop.kind);
-      expect(EMPHASES).toContain(stop.emphasis);
-    }
-  });
-
-  it("uses unique stop ids", () => {
-    const ids = stopEntries.map((s) => s.id);
+  it.each([["stop", stopEntries], ["project", projects]])("uses unique %s ids", (_, entries) => {
+    const ids = entries.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  // Stops and the profile are parsed by the schema at import, which already demands every
+  // localized field in both locales and a known kind (schema.test).
   describe("EN/PT parity", () => {
     it("has the same UI string keys in both locales", () => {
       expect(shape(ui.pt)).toEqual(shape(ui.en));
     });
-
-    it("fills every localized field of stops and profile in both locales", () => {
-      const pairs = localizedPairs([stopEntries, profile]);
-      expect(pairs.length).toBeGreaterThan(0);
-      for (const { en, pt } of pairs) {
-        expect(typeof pt).toBe(typeof en);
-        expect(en).toBeTruthy();
-        expect(pt).toBeTruthy();
-      }
-    });
   });
 
   describe("disclosure", () => {
-    it("names only allowlisted organizations as a stop's org", () => {
+    it("names only allowlisted organizations and projects", () => {
       for (const stop of stopEntries) {
         if (stop.org) expect(ALLOWLIST).toContain(stop.org);
       }
+      for (const project of projects) expect(ALLOWLIST).toContain(project.name);
     });
 
     it("mentions no name in any text or tag that isn't allowlisted or in the glossary", () => {

@@ -5,7 +5,10 @@ import { createWalkStore } from "./walk-store";
 // Issue 007, step 3. Spec §2.3: one small store between the walk and React. React reads only the
 // current stop, so it re-renders when the stop changes, never per frame.
 
-const layout = walkLayout(800, 5);
+// Five stops 150 apart, in one place.
+const XS = [1060, 1210, 1360, 1510, 1660];
+const layout = walkLayout(800, XS);
+const step = stopScroll(1, layout) - stopScroll(0, layout);
 const make = () => createWalkStore(layout);
 
 describe("createWalkStore", () => {
@@ -21,7 +24,7 @@ describe("createWalkStore", () => {
   it("follows scroll to the nearest stop", () => {
     const store = make();
 
-    store.setScroll(stopScroll(2, layout) + layout.perStopPx * 0.6, 0);
+    store.setScroll(stopScroll(2, layout) + step * 0.6, 0);
 
     expect(store.getStop()).toBe(3);
   });
@@ -106,7 +109,7 @@ describe("createWalkStore", () => {
 
     it("halts if the scroll settles between stops", () => {
       const store = make();
-      store.setScroll(stopScroll(2, layout) + layout.perStopPx / 2, 0);
+      store.setScroll(stopScroll(2, layout) + step / 2, 0);
 
       expect(store.state(SETTLE_MS).avatar.mode).toBe("idle");
     });
@@ -129,9 +132,49 @@ describe("createWalkStore", () => {
     const store = make();
     store.setScroll(stopScroll(3, layout), 0);
 
-    store.setLayout(walkLayout(600, 5));
+    store.setLayout(walkLayout(600, XS));
 
     expect(store.getStop()).toBe(3);
-    expect(store.layout().introPx).toBe(600);
+    expect(store.layout()).toEqual(walkLayout(600, XS));
+  });
+
+  // Spec §3.6: going inside the building at the current stop.
+  describe("going inside", () => {
+    it("goes inside the stop it's at, from when it was asked, once", () => {
+      const store = createWalkStore(layout);
+      store.setScroll(stopScroll(2, layout), 0);
+
+      expect(store.goInside(500)).toBe(true);
+      expect(store.goInside(900)).toBe(false);
+      expect(store.doorway()).toEqual({ stop: 2, since: 500, way: "in" });
+    });
+
+    it("goes nowhere from the banner, where there's no stop", () => {
+      const store = createWalkStore(layout);
+
+      expect(store.goInside(500)).toBe(false);
+      expect(store.doorway()).toBeNull();
+    });
+  });
+
+  // Coming back from a building (André, 2026-12-23): at the same stop, out of its door.
+  describe("coming back", () => {
+    it("arrives at a stop already standing there, without walking to it", () => {
+      const store = createWalkStore(layout);
+
+      store.arriveAt(stopScroll(2, layout));
+
+      expect(store.getStop()).toBe(2);
+      expect(store.state(0).avatar.mode).toBe("idle");
+    });
+
+    it("comes out of the building at the stop it arrived at, and can go back in", () => {
+      const store = createWalkStore(layout);
+      store.arriveAt(stopScroll(2, layout));
+
+      store.comeOut(100);
+      expect(store.doorway()).toEqual({ stop: 2, since: 100, way: "out" });
+      expect(store.goInside(5_000)).toBe(true);
+    });
   });
 });

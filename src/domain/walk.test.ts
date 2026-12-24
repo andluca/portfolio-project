@@ -1,41 +1,64 @@
 import { describe, expect, it } from "vitest";
 import type { Avatar } from "./avatar";
-import { ARRIVED_MS, avatarEventAt, nearestStop, positionAt, SETTLE_MS, settle, snapScroll, stepStop, stopScroll, walkAt, walkLayout } from "./walk";
+import { ARRIVED_MS, ART_PX_PER_VIEWPORT, avatarEventAt, INTRO, nearestStop, positionAt, scrollAt, SETTLE_MS, settle, snapScroll, stepStop, stopScroll, walkAt, walkLayout } from "./walk";
+import { INTRO_WALK } from "./world";
 
-// Issue 007, step 1. Spec §3.1 and §3.2: on desktop, scroll drives the walk. The first viewport
-// height drops the camera from the banner onto the walk; then each stop gets an equal stretch.
+// Issue 007, step 1. Spec §3.1 and §3.2: on desktop, scroll drives the walk.
+// Issue 010: at one walking pace. Each step's scroll is in proportion to the ground it covers, so the
+// road between cities takes longer than a step within one, and the intro (the camera drops, the
+// avatar stands up, then walks in from the hill) isn't a dash.
 
 const VIEWPORT = 800;
-const layout = walkLayout(VIEWPORT, 11);
+// Stops as the world places them: 150 apart within a place, a road apart between places.
+const XS = [1060, 1210, 1760, 1910, 2060];
+const layout = walkLayout(VIEWPORT, XS);
+const scrollFor = (artPx: number) => Math.round((VIEWPORT * artPx) / ART_PX_PER_VIEWPORT);
+const step = (from: number) => stopScroll(from + 1, layout) - stopScroll(from, layout);
 
 describe("walkLayout", () => {
-  it("gives the intro one viewport height and each step between stops the same stretch", () => {
-    expect(layout.introPx).toBe(VIEWPORT);
-    expect(layout.perStopPx).toBeGreaterThan(0);
-    expect(stopScroll(0, layout)).toBe(VIEWPORT);
-    expect(stopScroll(3, layout) - stopScroll(2, layout)).toBe(layout.perStopPx);
+  it("walks at one pace: each step takes scroll in proportion to the ground it covers", () => {
+    XS.slice(1).forEach((x, i) => expect(step(i)).toBe(scrollFor(x - XS[i])));
+    // Neighbors in one place take 0.6 of a viewport, as the walk always has.
+    expect(step(0)).toBe(VIEWPORT * 0.6);
+    expect(step(1)).toBeGreaterThan(3 * step(0));
   });
 
-  it("ends the track when the walker reaches the last stop, so the stage releases into the footer", () => {
+  it("opens with the intro: the drop and the stand-up, then the walk in from the hill at the same pace", () => {
+    expect(stopScroll(0, layout)).toBe(layout.introPx);
+    // The intro's last part, from the hill to the first stop, takes the walk's pace.
+    expect(layout.introPx * (1 - INTRO.walkFrom)).toBeCloseTo(scrollFor(INTRO_WALK), -1);
+  });
+
+  it("ends the track when the walker reaches the last stop: the page ends there too", () => {
     // The sticky stage stays while local scroll ≤ track − viewport.
-    expect(layout.trackPx - VIEWPORT).toBe(stopScroll(10, layout));
+    expect(layout.trackPx - VIEWPORT).toBe(stopScroll(XS.length - 1, layout));
   });
 });
 
 describe("walkAt", () => {
-  it.each([
-    { scroll: 0, intro: 0, progress: 0, why: "the banner" },
-    { scroll: VIEWPORT / 2, intro: 0.5, progress: 0, why: "halfway through the camera drop" },
-    { scroll: VIEWPORT, intro: 1, progress: 0, why: "the walk starts at the first stop" },
-    { scroll: -50, intro: 0, progress: 0, why: "overscroll above the page" },
-  ])("is intro $intro, progress $progress at $why", ({ scroll, intro, progress }) => {
-    expect(walkAt(scroll, layout)).toEqual({ intro, progress });
+  it("is at the start of the intro on the banner, and on overscroll above the page", () => {
+    expect(walkAt(0, layout)).toEqual({ intro: 0, progress: 0 });
+    expect(walkAt(-50, layout)).toEqual({ intro: 0, progress: 0 });
   });
 
-  it("walks one stop per stretch, between stops too, and stops at the last one", () => {
-    expect(walkAt(stopScroll(4, layout), layout).progress).toBe(4);
-    expect(walkAt(stopScroll(4, layout) + layout.perStopPx / 4, layout).progress).toBeCloseTo(4.25);
-    expect(walkAt(layout.trackPx + 500, layout)).toEqual({ intro: 1, progress: 10 });
+  it("is halfway through the intro halfway to the first stop, and done on it", () => {
+    expect(walkAt(layout.introPx / 2, layout)).toEqual({ intro: 0.5, progress: 0 });
+    expect(walkAt(stopScroll(0, layout), layout)).toEqual({ intro: 1, progress: 0 });
+  });
+
+  it("walks one stop per step, between stops too, along the road too, and stops at the last one", () => {
+    expect(walkAt(stopScroll(3, layout), layout).progress).toBe(3);
+    expect(walkAt(stopScroll(0, layout) + step(0) / 4, layout).progress).toBeCloseTo(0.25);
+    expect(walkAt(stopScroll(1, layout) + step(1) / 2, layout).progress).toBeCloseTo(1.5);
+    expect(walkAt(layout.trackPx + 500, layout)).toEqual({ intro: 1, progress: XS.length - 1 });
+  });
+});
+
+describe("scrollAt", () => {
+  it("is the scroll for a progress, on stops and part way along a step, the inverse of walkAt", () => {
+    expect(scrollAt(2, layout)).toBe(stopScroll(2, layout));
+    expect(scrollAt(1.5, layout)).toBe(stopScroll(1, layout) + step(1) / 2);
+    for (const progress of [0, 0.3, 1.75, 3.2]) expect(walkAt(scrollAt(progress, layout), layout).progress).toBeCloseTo(progress);
   });
 });
 
@@ -54,30 +77,33 @@ describe("positionAt", () => {
 });
 
 describe("nearestStop", () => {
-  it.each([
-    [0.4, 0],
-    [0.5, 1],
-    [3.7, 4],
-    [12, 10],
-    [-2, 0],
-  ])("from progress %d is stop %d", (progress, stop) => {
-    expect(nearestStop(progress, 11)).toBe(stop);
+  it("rounds progress to the nearest stop, halfway rounding on", () => {
+    expect(nearestStop(0.4, 11)).toBe(0);
+    expect(nearestStop(0.5, 11)).toBe(1);
+    expect(nearestStop(3.7, 11)).toBe(4);
+  });
+
+  it("stays within the first and last stop", () => {
+    expect(nearestStop(12, 11)).toBe(10);
+    expect(nearestStop(-2, 11)).toBe(0);
   });
 });
 
 describe("snapScroll", () => {
-  it("settles on the nearest stop during the walk", () => {
-    expect(snapScroll(stopScroll(2, layout) + layout.perStopPx * 0.3, layout)).toBe(stopScroll(2, layout));
-    expect(snapScroll(stopScroll(2, layout) + layout.perStopPx * 0.7, layout)).toBe(stopScroll(3, layout));
+  it("settles on the nearest stop during the walk, on the road too", () => {
+    expect(snapScroll(stopScroll(1, layout) + step(1) * 0.3, layout)).toBe(stopScroll(1, layout));
+    expect(snapScroll(stopScroll(1, layout) + step(1) * 0.7, layout)).toBe(stopScroll(2, layout));
   });
 
-  it("settles on the banner or the walk start during the camera drop", () => {
-    expect(snapScroll(VIEWPORT * 0.3, layout)).toBe(0);
-    expect(snapScroll(VIEWPORT * 0.7, layout)).toBe(VIEWPORT);
+  // Issue 010: the intro is long now, so once he starts getting up he walks on instead of going back.
+  it("settles back on the banner only while he still sits, else walks on to the first stop", () => {
+    expect(snapScroll(layout.introPx * INTRO.standUpAt * 0.4, layout)).toBe(0);
+    expect(snapScroll(layout.introPx * INTRO.standUpAt * 0.6, layout)).toBe(layout.introPx);
+    expect(snapScroll(layout.introPx * 0.3, layout)).toBe(layout.introPx);
   });
 
-  it("leaves the footer alone, past the end of the walk", () => {
-    expect(snapScroll(layout.trackPx + 100, layout)).toBe(layout.trackPx + 100);
+  it("settles on the last stop past the walk's end, where the page ends (a fraction of a pixel, or overscroll)", () => {
+    expect(snapScroll(stopScroll(XS.length - 1, layout) + 20, layout)).toBe(stopScroll(XS.length - 1, layout));
   });
 });
 

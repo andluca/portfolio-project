@@ -8,7 +8,7 @@ beforeEach(() => localStorage.clear());
 
 describe("LocaleToggle", () => {
   it("links to the same page in the other locale, marked with that language", () => {
-    render(<LocaleToggle locale="en" page="quick" />);
+    render(<LocaleToggle locale="en" path="/quick" />);
     const link = screen.getByRole("link", { name: ui.en.localeSwitch.pt });
 
     expect(link).toHaveAttribute("href", "/pt/quick");
@@ -16,13 +16,13 @@ describe("LocaleToggle", () => {
   });
 
   it("links Portuguese pages back to the unprefixed English page", () => {
-    render(<LocaleToggle locale="pt" page="home" />);
+    render(<LocaleToggle locale="pt" path="/" />);
 
     expect(screen.getByRole("link", { name: ui.pt.localeSwitch.en })).toHaveAttribute("href", "/");
   });
 
   it("remembers that the visitor chose a locale, so the PT hint doesn't show again", () => {
-    render(<LocaleToggle locale="en" page="home" />);
+    render(<LocaleToggle locale="en" path="/" />);
 
     fireEvent.click(screen.getByRole("link", { name: ui.en.localeSwitch.pt }));
 

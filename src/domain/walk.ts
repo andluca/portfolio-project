@@ -1,36 +1,72 @@
 import { nextAvatar, type Avatar, type AvatarEvent } from "./avatar";
+import { INTRO_WALK, STOP_SPACING } from "./world";
 
-/** Each step from one stop to the next takes this share of a viewport height of scrolling. */
+/** Each step from one stop to the next (150 art px) takes this share of a viewport height of scrolling. */
 const STOP_STRETCH = 0.6;
+/** Scrolling one viewport height walks this many art pixels: one pace for the whole walk (issue 010). */
+export const ART_PX_PER_VIEWPORT = STOP_SPACING / STOP_STRETCH;
+
+/** The intro's first two parts, in viewport heights: the camera drops while the avatar sits, then he stands up. */
+const DROP = 0.6;
+const STAND_UP = 0.25;
+const INTRO_HEIGHTS = DROP + STAND_UP + INTRO_WALK / ART_PX_PER_VIEWPORT;
+/** Where the intro's parts start, as shares of it: he stands up at `standUpAt`, walks in from `walkFrom`. */
+export const INTRO = { standUpAt: DROP / INTRO_HEIGHTS, walkFrom: (DROP + STAND_UP) / INTRO_HEIGHTS };
 
 /**
  * How the walk's scroll track is laid out, in CSS px of scrolling from the top of the track: the
- * first viewport height drops the camera from the banner onto the walk (the intro), then each
- * step between stops gets an equal stretch.
+ * intro, then each step between stops, its scroll in proportion to the ground it covers.
+ * `stopPx` is the scroll at which the walker stands on each stop.
  */
-export type WalkLayout = { introPx: number; perStopPx: number; stopCount: number; trackPx: number };
+export type WalkLayout = {
+  introPx: number;
+  stopPx: readonly number[];
+  stopXs: readonly number[];
+  stopCount: number;
+  trackPx: number;
+  /** The scroll for one step between neighbors in a place (150 art px): the unit of walking time. */
+  stepPx: number;
+};
 
-export function walkLayout(viewportHeight: number, stopCount: number): WalkLayout {
-  const introPx = Math.round(viewportHeight);
-  const perStopPx = Math.round(viewportHeight * STOP_STRETCH);
-  const walkPx = perStopPx * Math.max(0, stopCount - 1);
-  // One more viewport height: the sticky stage stays until the walker reaches the last stop.
-  return { introPx, perStopPx, stopCount, trackPx: introPx + walkPx + Math.round(viewportHeight) };
+/** The track for a viewport height and the stops' world x, in walk order. */
+export function walkLayout(viewportHeight: number, stopXs: readonly number[]): WalkLayout {
+  const scrollFor = (artPx: number) => Math.round((viewportHeight * artPx) / ART_PX_PER_VIEWPORT);
+  const introPx = Math.round(viewportHeight * INTRO_HEIGHTS);
+  const stopPx: number[] = [];
+  stopXs.forEach((x, i) => stopPx.push(i === 0 ? introPx : stopPx[i - 1] + scrollFor(x - stopXs[i - 1])));
+  const lastStop = stopPx.at(-1) ?? introPx;
+  // One more viewport height, the sticky stage's own: the page ends as the walker reaches the last stop.
+  return { introPx, stopPx, stopXs, stopCount: stopXs.length, trackPx: lastStop + Math.round(viewportHeight), stepPx: scrollFor(STOP_SPACING) };
 }
 
 /** The scroll (from the top of the track) at which the walker stands on stop `index`. */
-export function stopScroll(index: number, { introPx, perStopPx }: WalkLayout): number {
-  return introPx + index * perStopPx;
+export function stopScroll(index: number, { introPx, stopPx }: WalkLayout): number {
+  return stopPx[index] ?? introPx;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/** Where the walk is for a scroll: the camera drop's share (0–1) and the progress in stops. */
-export function walkAt(localScroll: number, { introPx, perStopPx, stopCount }: WalkLayout): { intro: number; progress: number } {
-  return {
-    intro: clamp(localScroll / introPx, 0, 1),
-    progress: clamp((localScroll - introPx) / perStopPx, 0, Math.max(0, stopCount - 1)),
-  };
+/** Where the walk is for a scroll: the intro's share (0–1) and the progress in stops. */
+export function walkAt(localScroll: number, { introPx, stopPx }: WalkLayout): { intro: number; progress: number } {
+  return { intro: clamp(localScroll / introPx, 0, 1), progress: progressAt(localScroll, stopPx) };
+}
+
+/** The scroll for a progress in stops: the inverse of `walkAt` once the intro is done. */
+export function scrollAt(progress: number, { introPx, stopPx }: WalkLayout): number {
+  const last = stopPx.length - 1;
+  if (last <= 0) return stopPx[0] ?? introPx;
+  const at = clamp(progress, 0, last);
+  const index = Math.min(Math.floor(at), last - 1);
+  return stopPx[index] + (stopPx[index + 1] - stopPx[index]) * (at - index);
+}
+
+/** The progress in stops for a scroll: whole on a stop, fractional on the step it's part way along. */
+function progressAt(localScroll: number, stopPx: readonly number[]): number {
+  const last = stopPx.length - 1;
+  if (last <= 0 || localScroll <= stopPx[0]) return 0;
+  if (localScroll >= stopPx[last]) return last;
+  const index = stopPx.findIndex((_, i) => localScroll < stopPx[i + 1]);
+  return index + (localScroll - stopPx[index]) / (stopPx[index + 1] - stopPx[index]);
 }
 
 /** The walker's world x for a progress in stops: on a stop's x, or between two. */
@@ -47,13 +83,12 @@ export function nearestStop(progress: number, stopCount: number): number {
 }
 
 /**
- * Where a released scroll settles (spec §3.2): the nearest stop during the walk, the banner or the
- * walk start during the camera drop, and nowhere special past the walk's end.
+ * Where a released scroll settles (spec §3.2): the nearest stop during the walk; during the intro,
+ * the banner if the camera has barely moved, else the first stop.
  */
 export function snapScroll(localScroll: number, layout: WalkLayout): number {
-  const lastStop = stopScroll(layout.stopCount - 1, layout);
-  if (localScroll > lastStop) return localScroll;
-  if (localScroll < layout.introPx) return localScroll < layout.introPx / 2 ? 0 : layout.introPx;
+  // Back to the banner only while he still sits; once the camera has mostly dropped, he walks on.
+  if (localScroll < layout.introPx) return localScroll < (layout.introPx * INTRO.standUpAt) / 2 ? 0 : layout.introPx;
   return stopScroll(nearestStop(walkAt(localScroll, layout).progress, layout.stopCount), layout);
 }
 

@@ -19,7 +19,7 @@ const prompt = () => screen.queryByRole("link", { name: ui.en.ptHint.prompt });
 describe("PtHint", () => {
   it("invites a Portuguese-preferring browser to the PT version of the same page", () => {
     browserLanguages("pt-BR", "en-US");
-    render(<PtHint locale="en" page="quick" />);
+    render(<PtHint locale="en" path="/quick" />);
 
     expect(prompt()).toHaveAttribute("href", "/pt/quick");
     expect(prompt()).toHaveAttribute("lang", "pt-BR");
@@ -27,7 +27,7 @@ describe("PtHint", () => {
 
   it("stays hidden for a browser that prefers English", () => {
     browserLanguages("en-US", "pt-BR");
-    render(<PtHint locale="en" page="home" />);
+    render(<PtHint locale="en" path="/" />);
 
     expect(prompt()).toBeNull();
   });
@@ -35,14 +35,14 @@ describe("PtHint", () => {
   it("stays hidden once dismissed or once the locale was switched", () => {
     browserLanguages("pt-BR");
     localStorage.setItem(PT_HINT_STORAGE_KEY, "1");
-    render(<PtHint locale="en" page="home" />);
+    render(<PtHint locale="en" path="/" />);
 
     expect(prompt()).toBeNull();
   });
 
   it("hides on 'No thanks'", () => {
     browserLanguages("pt-BR");
-    render(<PtHint locale="en" page="home" />);
+    render(<PtHint locale="en" path="/" />);
 
     fireEvent.click(screen.getByRole("button", { name: ui.en.ptHint.dismiss }));
 
@@ -51,18 +51,18 @@ describe("PtHint", () => {
 
   it("shows once: the next page load doesn't repeat it, even if it was ignored", () => {
     browserLanguages("pt-BR");
-    const { unmount } = render(<PtHint locale="en" page="home" />);
+    const { unmount } = render(<PtHint locale="en" path="/" />);
     expect(prompt()).not.toBeNull();
     unmount();
 
-    render(<PtHint locale="en" page="quick" />);
+    render(<PtHint locale="en" path="/quick" />);
 
     expect(prompt()).toBeNull();
   });
 
   it("never shows on Portuguese pages", () => {
     browserLanguages("pt-BR");
-    render(<PtHint locale="pt" page="home" />);
+    render(<PtHint locale="pt" path="/" />);
 
     expect(prompt()).toBeNull();
   });
@@ -75,9 +75,9 @@ describe("PtHint", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
-    const { unmount } = render(<PtHint locale="en" page="home" />);
+    const { unmount } = render(<PtHint locale="en" path="/" />);
     unmount();
-    render(<PtHint locale="en" page="home" />);
+    render(<PtHint locale="en" path="/" />);
 
     expect(prompt()).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: ui.en.ptHint.dismiss }));

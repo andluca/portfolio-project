@@ -19,14 +19,20 @@ function formatDate(date: string, locale: Locale): string {
 /** The stop's date range as shown in the dialog and lists. */
 export function formatWhen(stop: Stop, locale: Locale): string {
   const { dates } = ui[locale];
-  if (stop.isDatePlaceholder) return dates.placeholder;
+  if (stop.when) return stop.when[locale];
   const start = formatDate(stop.start, locale);
-  if (!stop.end) return stop.kind === "next" ? `${start} →` : start;
+  if (!stop.end) return start;
   const end = stop.end === "now" ? dates.now : formatDate(stop.end, locale);
   return `${start} – ${end}`;
 }
 
-/** A stop's name for controls and lists: organization and role, or the role alone (Next). */
+/** A stop's name: its organization, or its own. The Next stop has none. */
+export function stopName(stop: Stop, locale: Locale): string | undefined {
+  return stop.org ?? stop.name?.[locale];
+}
+
+/** What controls and lists call a stop: its name and role, or the role alone (Next). */
 export function stopLabel(stop: Stop, locale: Locale): string {
-  return stop.org ? `${stop.org} · ${stop.role[locale]}` : stop.role[locale];
+  const name = stopName(stop, locale);
+  return name ? `${name} · ${stop.role[locale]}` : stop.role[locale];
 }

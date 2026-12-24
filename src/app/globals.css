@@ -7,14 +7,426 @@
   --color-amber: var(--palette-amber);
   --color-muted: var(--palette-muted);
   --color-sky-high: var(--palette-sky-high);
+  --color-lime: var(--palette-lime);
+  --color-lime-light: var(--palette-lime-light);
+  --color-red-orange: var(--palette-red-orange);
+  --color-red-orange-deep: var(--palette-red-orange-deep);
   --font-pixel: var(--font-silkscreen), monospace;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/*
+ * Pixel art drawn in HTML (PixelArt): --cols × --rows art pixels of --px CSS px each, rounded to
+ * whole device pixels where CSS can round. --dpr comes from the first script in <body>, before the
+ * first paint.
+ */
+.pixel-art {
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows) * var(--px));
+}
+@supports (width: round(1.5px, 1px)) {
+  .pixel-art {
+    --snapped: calc(max(1px, round(calc(var(--px) * var(--dpr, 1)), 1px)) / var(--dpr, 1));
+    width: calc(var(--cols) * var(--snapped));
+    height: calc(var(--rows) * var(--snapped));
+  }
+}
+
+/*
+ * The slow-load walker (CanvasLoader, spec §2.4), shown while <html data-load> is "slow". One art
+ * pixel is the engine's: the canvas container's height in device pixels over --art-rows, floored,
+ * at least 1 (pixelLayout). He's --cols × --rows art pixels, centered on whole device pixels, his
+ * feet --ground rows above the bottom, where the grass will be. The strip holds --frames walk
+ * frames side by side; stepping it under the window walks him, on the compositor.
+ */
+.canvas-loader {
+  --art: 4px;
+  display: none;
+  position: absolute;
+  bottom: calc(var(--ground) * var(--art));
+  left: calc(50% - var(--cols) * var(--art) / 2);
+  width: calc(var(--cols) * var(--art));
+  height: calc(var(--rows) * var(--art));
+  overflow: hidden;
+  pointer-events: none;
+}
+@supports (width: round(1.5px, 1px)) {
+  .canvas-loader {
+    --art: calc(max(1px, round(down, calc(100cqh * var(--dpr, 1) / var(--art-rows)), 1px)) / var(--dpr, 1));
+    left: round(down, calc(50% - var(--cols) * var(--art) / 2), calc(1px / var(--dpr, 1)));
+  }
+}
+html[data-load="slow"] .canvas-loader {
+  display: block;
+}
+.canvas-loader svg {
+  display: block;
+  width: calc(var(--frames) * 100%);
+  height: 100%;
+  animation: walk-in-place var(--cycle) steps(var(--frames)) infinite;
+}
+@keyframes walk-in-place {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-loader svg {
+    animation: none;
+  }
+}
+
+/*
+ * A heading in the wordmark's colors (spec §3.6, André): lime letters over a stepped red-orange
+ * depth with an ink edge, like the name on the banner. It stays text.
+ */
+@utility wordmark-text {
+  color: var(--color-lime);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow:
+    2px 2px 0 var(--color-red-orange),
+    4px 4px 0 var(--color-red-orange),
+    6px 6px 0 var(--color-red-orange-deep),
+    8px 8px 0 var(--color-ink);
+}
+
+/*
+ * The name on a building's page: as large as its longest word (--letters; Silkscreen's capitals
+ * are about 0.86em each, spacing included) lets it be, so it never runs off a phone.
+ */
+.inside-name {
+  font-size: min(3rem, calc((100vw - 4rem) / (var(--letters, 8) * 0.86)));
+}
+@media (min-width: 40rem) {
+  .inside-name {
+    font-size: min(4.5rem, calc((100vw - 4rem) / (var(--letters, 8) * 0.86)));
+  }
+}
+
+/*
+ * The room inside a stop's building (InteriorArt): --cols × --rows art pixels, each as large as
+ * fits the viewport up to 7 CSS px, floored to whole device pixels.
+ */
+.interior-art {
+  display: block;
+  --px: min(7px, calc((100vw - 2rem) / var(--cols)));
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows) * var(--px));
+}
+@supports (width: round(1.5px, 1px)) {
+  .interior-art {
+    --px: calc(max(1px, round(down, calc(min(7px, calc((100vw - 2rem) / var(--cols))) * var(--dpr, 1)), 1px)) / var(--dpr, 1));
+  }
+}
+/*
+ * The sheet a building's page is written on (André, 2026-12-23): it slides over the room as the
+ * page scrolls, and arriving, it's pulled up from below, overshoots and settles, then its lime
+ * handle bobs: there's a page to read. Through the door, it waits for André to walk in
+ * (<html data-arriving>, --arrive-after).
+ */
+.arrive-sheet {
+  animation: sheet-pull 720ms steps(9) both;
+  animation-delay: var(--cue-from, 0ms);
+}
+html[data-arriving] .arrive-sheet {
+  --cue-from: var(--arrive-after);
+}
+.arrive-handle {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 72px;
+  height: 24px;
+  margin-left: -36px;
+  background: var(--color-lime);
+  clip-path: polygon(0 100%, 12% 0, 88% 0, 100% 100%);
+  cursor: grab;
+  touch-action: none;
+  animation: handle-bob 480ms steps(2) 4;
+  animation-delay: calc(var(--cue-from, 0ms) + 720ms);
+}
+.arrive-handle:active {
+  cursor: grabbing;
+}
+@keyframes sheet-pull {
+  0% {
+    transform: translateY(70vh);
+  }
+  70% {
+    transform: translateY(-18px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes handle-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrive-sheet,
+  .arrive-handle {
+    animation: none;
+  }
+}
+
+/*
+ * The projects' neighborhood, played (spec §3.8): the map on the left and what he's at on the
+ * right; on phones, one over the other. A little less than the screen, so the sheet's handle shows.
+ */
+.neighborhood {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 21rem);
+  height: calc(100svh - 3rem);
+}
+@media (min-width: 64rem) {
+  .neighborhood {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 28rem;
+  }
+}
+.neighborhood-view {
+  position: relative;
+  /* Clipped, not scrollable: focus on a name out of view mustn't shift the map. */
+  overflow: clip;
+  container-type: size;
+  background: var(--palette-hill-mid);
+}
+/*
+ * The map, --cols × --rows art pixels, each a whole number of device pixels. The camera is this
+ * position: André (--x, --y) in the middle and low, since the buildings stand above their street,
+ * held at the map's edges (--over past the top on phones, from under the header); a map smaller
+ * than the view sits in its middle.
+ */
+.neighborhood-ground {
+  --px: 3px;
+  --width: calc(var(--cols) * var(--px));
+  --height: calc(var(--rows) * var(--px));
+  --free-x: calc(100cqw - var(--width));
+  --free-y: calc(100cqh - var(--height));
+  --over: 5.5rem;
+  position: absolute;
+  left: clamp(min(var(--free-x), var(--free-x) / 2), 50cqw - var(--x) * var(--px), max(0px, var(--free-x) / 2));
+  top: clamp(min(var(--free-y), var(--free-y) / 2), 70cqh - var(--y) * var(--px), max(var(--over), var(--free-y) / 2));
+  width: var(--width);
+  height: var(--height);
+  cursor: pointer;
+}
+@media (min-width: 64rem) {
+  .neighborhood-ground {
+    --px: 4px;
+    --over: 0px;
+  }
+}
+@supports (width: round(1.5px, 1px)) {
+  .neighborhood-ground {
+    --px: calc(max(1px, round(down, calc(3px * var(--dpr, 1)), 1px)) / var(--dpr, 1));
+    left: round(down, clamp(min(var(--free-x), var(--free-x) / 2), 50cqw - var(--x) * var(--px), max(0px, var(--free-x) / 2)), calc(1px / var(--dpr, 1)));
+    top: round(down, clamp(min(var(--free-y), var(--free-y) / 2), 70cqh - var(--y) * var(--px), max(var(--over), var(--free-y) / 2)), calc(1px / var(--dpr, 1)));
+  }
+  @media (min-width: 64rem) {
+    .neighborhood-ground {
+      --px: calc(max(1px, round(down, calc(4px * var(--dpr, 1)), 1px)) / var(--dpr, 1));
+    }
+  }
+}
+/* His feet on (--x, --y): 10 columns by 12 rows. */
+.neighborhood-andre {
+  position: absolute;
+  left: calc((var(--x) - 5) * var(--px));
+  top: calc((var(--y) - 12) * var(--px));
+  width: calc(10 * var(--px));
+  height: calc(12 * var(--px));
+  pointer-events: none;
+}
+.neighborhood-plate {
+  position: absolute;
+  left: calc(var(--at-x) * var(--px));
+  top: calc(var(--at-y) * var(--px));
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+/*
+ * André walking the vertical path as it scrolls (PathWalker, spec §3.5): the path is the timeline,
+ * from its first stop at the top of the screen to its last at the bottom. The strip sticks to the
+ * bottom of the screen while the path lasts; he crosses it, his line lime up to him, and his walk
+ * cycle turns as he goes.
+ */
+.path-walker {
+  display: none;
+}
+@supports (animation-timeline: view()) and (animation-range: contain) {
+  .path-timeline {
+    view-timeline: --path block;
+  }
+  .path-walker {
+    --px: 2px;
+    --him: calc(var(--cols) * var(--px));
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    height: 3rem;
+    padding: 0 1.75rem;
+    border-top: 2px solid var(--color-muted);
+    background: var(--color-ink);
+  }
+  .path-walker-line {
+    position: relative;
+    height: calc(100% - 0.875rem);
+    border-bottom: 3px solid var(--color-muted);
+  }
+  .path-walker-line::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 3px;
+    background: var(--color-lime);
+    transform-origin: 0 0;
+    animation: path-line linear both;
+    animation-timeline: --path;
+    animation-range: contain;
+  }
+  .path-walker-line > span {
+    position: absolute;
+    bottom: -5px;
+    width: 7px;
+    height: 7px;
+    margin-left: -3px;
+    background: var(--color-muted);
+  }
+  .path-walker-him {
+    position: absolute;
+    bottom: 0;
+    width: var(--him);
+    height: calc(var(--rows) * var(--px));
+    margin-left: calc(var(--him) / -2);
+    animation: path-walk linear both;
+    animation-timeline: --path;
+    animation-range: contain;
+  }
+  /* His steps come from the scroll too: still when it is. */
+  .path-walker-him svg {
+    animation: walk-in-place 1ms steps(var(--frames)) 48;
+    animation-timeline: --path;
+    animation-range: contain;
+  }
+}
+@keyframes path-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes path-walk {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/*
+ * André walking along the foot of the quick view: the strip steps under its window (as the loader's
+ * does), the window crosses the page, and his line is lime up to him.
+ */
+.walking-andre {
+  --px: 4px;
+  --him: calc(var(--cols) * var(--px));
+  position: relative;
+  height: calc((var(--rows) + 3) * var(--px));
+  margin-top: 2.5rem;
+  overflow: hidden;
+  background: linear-gradient(var(--color-muted), var(--color-muted)) 0 100% / 100% calc(3 * var(--px)) no-repeat;
+}
+.walking-andre-him {
+  position: absolute;
+  bottom: calc(3 * var(--px));
+  width: var(--him);
+  height: calc(var(--rows) * var(--px));
+  animation: cross-the-page 26s steps(240) infinite;
+}
+/* His line, as long as the page, trailing from his feet. */
+.walking-andre-him::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: calc(var(--him) / 2);
+  width: 100vw;
+  height: calc(3 * var(--px));
+  background: var(--color-lime);
+}
+.walker-window {
+  overflow: hidden;
+}
+.walker-window svg {
+  display: block;
+  width: calc(var(--frames) * 100%);
+  height: calc(var(--rows) * var(--px));
+  animation: walk-in-place var(--cycle, 480ms) steps(var(--frames)) infinite;
+}
+@keyframes cross-the-page {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walking-andre-him {
+    left: 2rem;
+    animation: none;
+  }
+  .walker-window svg {
+    animation: none;
+  }
+}
+
+/* What to do, by what the visitor has: keys, or a finger. */
+.hint-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .hint-touch {
+    display: block;
+  }
+  .hint-keys {
+    display: none;
+  }
+}
+
+/*
+ * A building page's highlight tiles (StopPage): two by two on phones, --columns from sm up (all in a
+ * row, or two by two when a value has a long word). A value is the pixel font at most 1.5rem,
+ * smaller only when the longest word (--longest characters; Silkscreen's capitals about 0.82em
+ * each) wouldn't fit its tile: it never runs into the next one.
+ */
+.highlights {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 40rem) {
+  .highlights {
+    grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+  }
+}
+.highlight-value {
+  font-size: min(1.5rem, calc(100cqi / (var(--longest, 8) * 0.82)));
 }
 
 /* Nearest-neighbor scaling for pixel art; crisp-edges first for browsers without pixelated. */
 @utility pixelated {
   image-rendering: crisp-edges;
   image-rendering: pixelated;
+}
+
+/* No scrollbar (André, 2026-12-24): the page still scrolls, and the walk's dots or André's strip say how far along it is. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 
 /*

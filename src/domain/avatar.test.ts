@@ -23,15 +23,16 @@ describe("nextAvatar", () => {
     expect(nextAvatar(from, event)).toEqual(to);
   });
 
-  it.each([
-    { from: idle, event: { type: "arrive" } },
-    { from: idle, event: { type: "rest" } },
-    { from: walkingRight, event: { type: "rest" } },
-    { from: arrived, event: { type: "arrive" } },
-    { from: walkingRight, event: walkRight },
-    { from: idle, event: { type: "halt" } },
-    { from: arrived, event: { type: "halt" } },
-  ] satisfies { from: Avatar; event: AvatarEvent }[])("changes nothing on $event.type while $from.mode", ({ from, event }) => {
-    expect(nextAvatar(from, event)).toBe(from);
+  it("changes nothing on an event that doesn't apply to its mode", () => {
+    const ignored: { from: Avatar; event: AvatarEvent }[] = [
+      { from: idle, event: { type: "arrive" } },
+      { from: idle, event: { type: "rest" } },
+      { from: walkingRight, event: { type: "rest" } },
+      { from: arrived, event: { type: "arrive" } },
+      { from: walkingRight, event: walkRight },
+      { from: idle, event: { type: "halt" } },
+      { from: arrived, event: { type: "halt" } },
+    ];
+    for (const { from, event } of ignored) expect(nextAvatar(from, event), `${event.type} while ${from.mode}`).toBe(from);
   });
 });

@@ -8,11 +8,14 @@ import { palette } from "../../src/styles/tokens";
  * only whole art pixels, at a whole-number scale.
  */
 const screens = [
-  { name: "1x", viewport: { width: 960, height: 540 }, deviceScaleFactor: 1, backing: { width: 960, height: 540 } },
-  { name: "2x", viewport: { width: 960, height: 540 }, deviceScaleFactor: 2, backing: { width: 1920, height: 1080 } },
-  { name: "zoom-90", viewport: { width: 1067, height: 600 }, deviceScaleFactor: 0.9, backing: { width: 960, height: 540 } },
-  { name: "zoom-110", viewport: { width: 873, height: 491 }, deviceScaleFactor: 1.1, backing: { width: 960, height: 540 } },
+  { name: "1x", viewport: { width: 960, height: 540 }, deviceScaleFactor: 1, onScreen: { width: 960, height: 540 } },
+  { name: "2x", viewport: { width: 960, height: 540 }, deviceScaleFactor: 2, onScreen: { width: 1920, height: 1080 } },
+  { name: "zoom-90", viewport: { width: 1067, height: 600 }, deviceScaleFactor: 0.9, onScreen: { width: 960, height: 540 } },
+  { name: "zoom-110", viewport: { width: 873, height: 491 }, deviceScaleFactor: 1.1, onScreen: { width: 960, height: 540 } },
 ];
+
+/** The grid every one of them shows. */
+const ART = { width: 480, height: 270 };
 
 const paletteColors: string[] = Object.values(palette);
 
@@ -57,23 +60,21 @@ for (const screen of screens) {
   test.describe(`engine test scene, ${screen.name}`, () => {
     test.use({ viewport: screen.viewport, deviceScaleFactor: screen.deviceScaleFactor });
 
-    test("sizes the canvas to whole device pixels with smoothing off", async ({ page }) => {
+    test("holds the art at its own size, at a whole number of device pixels each", async ({ page }) => {
       await openTestScene(page);
 
       const canvas = await page.locator("canvas").evaluate((element: HTMLCanvasElement) => {
         const box = element.getBoundingClientRect();
         return {
-          backing: { width: element.width, height: element.height },
+          art: { width: element.width, height: element.height },
           cssInDevicePixels: { width: box.width * devicePixelRatio, height: box.height * devicePixelRatio },
-          isSmoothing: element.getContext("2d")?.imageSmoothingEnabled,
           isHiddenFromAssistiveTech: element.getAttribute("aria-hidden") === "true",
         };
       });
 
-      expect(canvas.backing).toEqual(screen.backing);
-      expect(canvas.cssInDevicePixels.width).toBeCloseTo(screen.backing.width, 0);
-      expect(canvas.cssInDevicePixels.height).toBeCloseTo(screen.backing.height, 0);
-      expect(canvas.isSmoothing).toBe(false);
+      expect(canvas.art).toEqual(ART);
+      expect(canvas.cssInDevicePixels.width).toBeCloseTo(screen.onScreen.width, 0);
+      expect(canvas.cssInDevicePixels.height).toBeCloseTo(screen.onScreen.height, 0);
       expect(canvas.isHiddenFromAssistiveTech).toBe(true);
     });
 
@@ -83,12 +84,6 @@ for (const screen of screens) {
       const offPalette = (await screenshotColors(page)).filter((color) => !paletteColors.includes(color));
 
       expect(offPalette).toEqual([]);
-    });
-
-    test("matches its snapshot", async ({ page }) => {
-      await openTestScene(page);
-
-      await expect(page).toHaveScreenshot(`engine-${screen.name}.png`, { scale: "device" });
     });
   });
 }

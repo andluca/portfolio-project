@@ -1,5 +1,5 @@
 import { nextAvatar, type Avatar } from "@/domain/avatar";
-import { nearestStop, settle, walkAt, type WalkLayout } from "@/domain/walk";
+import { nearestStop, scrollAt, settle, walkAt, type WalkLayout } from "@/domain/walk";
 import type { WalkState } from "@/scene/walk-view";
 
 /** Progress this close to a whole stop counts as standing on it. */
@@ -29,7 +29,17 @@ export type WalkStore = {
   layout: () => WalkLayout;
   /** The scroll, from the top of the track, that shows the current walk in the current layout. */
   localScroll: () => number;
+  /** Goes inside the current stop's building (spec §3.6), from `since` on the scene clock: once, and only at a stop. */
+  goInside: (since: number) => boolean;
+  /** Comes out of the current stop's building, from `since`: back from its page. */
+  comeOut: (since: number) => void;
+  /** Where he is at a building's door, and since when, going in or coming out; null when he's on the walk. */
+  doorway: () => Doorway | null;
+  /** Puts the walk at a scroll already settled, as if he had stood there a while: back from a building's page. */
+  arriveAt: (localScroll: number) => void;
 };
+
+export type Doorway = { stop: number; since: number; way: "in" | "out" };
 
 /** Whether the walk stands on a stop (not between two, and not still in the camera drop). */
 const isOnStop = ({ intro, progress }: WalkState) => intro >= 1 && Math.abs(progress - Math.round(progress)) < ON_STOP_TOLERANCE;
@@ -42,6 +52,7 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
   let lastScroll = 0;
   let stop = -1;
   let walked = false;
+  let doorway: Doorway | null = null;
   const stopListeners = new Set<() => void>();
   const avatarListeners = new Set<(avatar: Avatar) => void>();
 
@@ -52,6 +63,18 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
   }
 
   return {
+    goInside(since) {
+      if (stop < 0 || doorway?.way === "in") return false;
+      doorway = { stop, since, way: "in" };
+      return true;
+    },
+    comeOut(since) {
+      if (stop >= 0) doorway = { stop, since, way: "out" };
+    },
+    doorway: () => doorway,
+    arriveAt(localScroll) {
+      this.setScroll(localScroll, -Infinity);
+    },
     subscribe(listener) {
       stopListeners.add(listener);
       return () => stopListeners.delete(listener);
@@ -83,6 +106,6 @@ export function createWalkStore(initialLayout: WalkLayout): WalkStore {
       layout = next;
     },
     layout: () => layout,
-    localScroll: () => (walk.intro < 1 ? walk.intro * layout.introPx : layout.introPx + walk.progress * layout.perStopPx),
+    localScroll: () => (walk.intro < 1 ? walk.intro * layout.introPx : scrollAt(walk.progress, layout)),
   };
 }

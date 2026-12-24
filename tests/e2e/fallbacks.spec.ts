@@ -13,7 +13,16 @@ const stage = (page: Page) => page.getByRole("region", { name: t.hud.region });
 /** The HUD's counter; at Next the email's copy button has a status region of its own. */
 const counter = (page: Page) => stage(page).getByRole("status").filter({ hasText: /\d+ \/ \d+/ });
 const pathStops = (page: Page) => page.locator("#horizon").getByRole("list", { name: t.stops.title }).locator(":scope > li");
-const canvasesPainted = (page: Page) => page.waitForFunction(() => [...document.querySelectorAll("canvas")].every((canvas) => canvas.style.width !== ""));
+/** The canvases on screen have been sized and painted; ones further down wake up as they near it. */
+const canvasesPainted = (page: Page) =>
+  page.waitForFunction(() =>
+    [...document.querySelectorAll("canvas")]
+      .filter((canvas) => {
+        const box = canvas.parentElement!.getBoundingClientRect();
+        return box.bottom > 0 && box.top < window.innerHeight;
+      })
+      .every((canvas) => canvas.style.width !== ""),
+  );
 
 /** Whether the focused element draws a focus indicator. */
 const hasFocusRing = (locator: Locator) =>
@@ -50,7 +59,7 @@ test.describe("with reduced motion, on desktop", () => {
     const banner = page.locator("canvas").first();
     const before = await banner.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
 
-    // With motion, the fireflies blink every 400 ms.
+    // With motion, the scene moves on every 100 ms (clouds, birds, the cities).
     await page.waitForTimeout(1_200);
 
     expect(await banner.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).toBe(before);
@@ -76,28 +85,15 @@ test.describe("on a phone (390px)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test("lets the banner scroll away, with nothing pinned", async ({ page }) => {
+  test("the header's Contact reaches the last stop, with the ways to reach him on screen", async ({ page }) => {
     await page.goto("/");
 
-    await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.5, behavior: "instant" }));
+    await page.getByRole("banner").getByRole("link", { name: t.header.contact }).click();
 
-    await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+    await expect(pathStops(page).last().getByText(profile.email)).toBeInViewport({ timeout: 10_000 });
+    await expect(pathStops(page).last().getByRole("link", { name: t.next.linkedin })).toBeInViewport();
   });
 
-  test.describe("snapshot", () => {
-    test.use({ deviceScaleFactor: 2 });
-
-    test("the path's first stop matches its snapshot", async ({ page }) => {
-      await page.clock.install({ time: 0 });
-      await page.goto("/");
-      await pathStops(page).first().evaluate((item) => item.scrollIntoView({ behavior: "instant" }));
-      await canvasesPainted(page);
-      await page.evaluate(() => document.fonts.ready);
-      await page.clock.pauseAt(60_000);
-
-      await expect(page).toHaveScreenshot("path-first-stop-2x.png", { scale: "device" });
-    });
-  });
 });
 
 test.describe("without JavaScript", () => {
@@ -112,7 +108,7 @@ test.describe("without JavaScript", () => {
     for (const [index, view] of views.entries()) {
       await expect(pathStops(page).nth(index).getByText(view.summary, { exact: true }).first()).toBeAttached();
     }
-    await expect(page.locator("footer#contact").getByText(profile.email)).toBeAttached();
+    await expect(pathStops(page).last().getByText(profile.email)).toBeAttached();
   });
 });
 
@@ -124,17 +120,17 @@ test.describe("by keyboard", () => {
       await page.goto("/");
       await expect(page.locator('[data-walk="ready"]')).toBeAttached();
       await page.getByRole("link", { name: t.banner.walk }).click();
-      await expect(counter(page)).toHaveText("STOP 01 / 11");
+      await expect(counter(page)).toHaveText(`STOP 01 / ${String(views.length).padStart(2, "0")}`);
       const dots = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button");
 
-      // From the stage: the dialog's toggle, then the dots in walk order.
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
+      // From the stage: the dialog's controls (its toggle, and the way inside a stop with a page), then the dots in walk order.
+      const dialogControls = await page.locator(`section[aria-labelledby="stop-${views[0].id}"]`).locator("a, button").count();
+      for (let press = 0; press <= dialogControls; press++) await page.keyboard.press("Tab");
       for (let stop = 0; stop < views.length; stop++) {
         await expect(dots.nth(stop)).toBeFocused();
         expect(await hasFocusRing(dots.nth(stop))).toBe(true);
         await page.keyboard.press("Enter");
-        await expect(counter(page)).toHaveText(`STOP ${String(stop + 1).padStart(2, "0")} / 11`);
+        await expect(counter(page)).toHaveText(`STOP ${String(stop + 1).padStart(2, "0")} / ${String(views.length).padStart(2, "0")}`);
         await page.keyboard.press("Tab");
       }
     });

@@ -7,22 +7,22 @@ type PageMeta = { title: string; description: string };
 export const pageMeta: Record<Locale, Record<PageId, PageMeta>> = {
   en: {
     home: {
-      title: "André Lucas — Software engineer",
-      description: "A pixel horizon walk through André Lucas's career.",
+      title: "André Lucas — Software & AI engineer",
+      description: "I build AI products, and I lead the people who build them with me. Walk my career in pixel art.",
     },
     quick: {
-      title: "André Lucas — The 30-second version",
-      description: "André Lucas's career in 30 seconds.",
+      title: "André Lucas — Software & AI engineer, in 30 seconds",
+      description: "What I've built, where I've worked and how to reach me: co-founder of EvidenceOne, software and AI engineer.",
     },
   },
   pt: {
     home: {
-      title: "André Lucas — Engenheiro de software",
-      description: "Uma caminhada em pixel art pela carreira de André Lucas.",
+      title: "André Lucas — Engenheiro de software e IA",
+      description: "Construo produtos com IA e lidero quem constrói comigo. Percorra minha carreira em pixel art.",
     },
     quick: {
-      title: "André Lucas — A versão de 30 segundos",
-      description: "A carreira de André Lucas em 30 segundos.",
+      title: "André Lucas — Engenheiro de software e IA, em 30 segundos",
+      description: "O que construí, onde trabalhei e como falar comigo: cofundador da EvidenceOne, engenheiro de software e IA.",
     },
   },
 };

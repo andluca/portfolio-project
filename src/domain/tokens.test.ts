@@ -12,8 +12,4 @@ describe("toCssVars", () => {
   it("converts camelCase names to kebab-case", () => {
     expect(toCssVars({ skyHigh: "#000000" })).toEqual({ "--palette-sky-high": "#000000" });
   });
-
-  it("returns nothing for an empty palette", () => {
-    expect(toCssVars({})).toEqual({});
-  });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ui } from "@/content/ui";
 import { stopView, type StopView } from "@/domain/stop-view";
@@ -10,9 +10,8 @@ import { StopList } from "./StopList";
 // text as its dialog.
 
 const views = walkStops.map((stop) => stopView(stop, "en"));
-const contact = { email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
-/** The text a stop's dialog shows once expanded. At Next it has no details to expand: its actions say the rest. */
-const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary, ...(view.kind === "next" ? [] : [view.details, ...view.tags])];
+const contact = { name: "Someone", email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
+const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary];
 const items = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLElement>("ol > li"));
 
 describe("StopList", () => {
@@ -23,25 +22,35 @@ describe("StopList", () => {
     expect(items(list).map((item) => within(item).getByRole("heading").textContent)).toEqual(views.map((view) => view.name));
   });
 
-  it.each(views.map((view, index) => ({ name: view.id, view, index })))("shows the same text for $name as its expanded dialog", ({ view, index }) => {
-    const item = items(render(<StopList views={views} locale="en" />).container)[index];
-    const dialog = render(<StopDialog view={view} locale="en" contact={contact} isPinned={() => true} />).container;
-    const toggle = within(dialog).queryByRole("button", { name: ui.en.dialog.more });
-    if (toggle) fireEvent.click(toggle);
-
-    for (const text of dialogTextOf(view)) {
-      expect(within(item).getAllByText(text).length).toBeGreaterThan(0);
-      expect(within(dialog).getAllByText(text).length).toBeGreaterThan(0);
-    }
+  it("shows the same text for every stop as its dialog", () => {
+    const list = items(render(<StopList views={views} locale="en" />).container);
     const stats = (root: HTMLElement) => within(root).queryByRole("list", { name: ui.en.dialog.stats })?.textContent;
-    expect(stats(item)).toBe(stats(dialog));
+
+    for (const [index, view] of views.entries()) {
+      const item = list[index];
+      const { container: dialog, unmount } = render(<StopDialog view={view} locale="en" contact={contact} isPinned={() => true} />);
+      for (const text of dialogTextOf(view)) {
+        expect(within(item).getAllByText(text).length, `${view.id}: ${text}`).toBeGreaterThan(0);
+        expect(within(dialog).getAllByText(text).length, `${view.id}: ${text}`).toBeGreaterThan(0);
+      }
+      expect(stats(item), view.id).toBe(stats(dialog));
+      unmount();
+    }
   });
 
-  it("says the Next stop's invitation in words, and leaves its actions to the footer that follows", () => {
+  it("carries the ways to reach him at the last stop where the list is seen, and only there", () => {
+    const { container } = render(<StopList views={views} locale="en" art={() => null} contact={contact} />);
+    const email = screen.getByText(contact.email);
+
+    expect(items(container).at(-1)).toContainElement(email);
+    expect(within(items(container).at(-1)!).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["#cv", "#li", "#gh"]);
+  });
+
+  it("says the Next stop's invitation in words beside the walk, whose card has the ways to reach him", () => {
     const { container } = render(<StopList views={views} locale="en" />);
     const next = items(container).at(-1)!;
 
-    expect(within(next).getByText(views.at(-1)!.details)).toBeInTheDocument();
+    expect(within(next).getByText(views.at(-1)!.summary)).toBeInTheDocument();
     // Hidden beside the walk, so nothing in it may take focus: an invisible tab stop.
     expect(container.querySelectorAll("a, button, input, [tabindex]")).toHaveLength(0);
   });
@@ -54,4 +63,19 @@ describe("StopList", () => {
       expect(art.compareDocumentPosition(within(item).getByRole("heading")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
+
+  // Spec §3.6: as the path, a stop with a page leads inside its building; beside the walk, the
+  // hidden list takes no focus, so the dialog carries the way in.
+  it("links each stop with a page inside its building on the path, and nowhere beside the walk", () => {
+    const withPage = views.filter((view) => view.inside);
+    const { unmount } = render(<StopList views={views} locale="en" art={() => null} />);
+    const links = screen.queryAllByRole("link", { name: ui.en.dialog.goInside });
+
+    expect(withPage.length).toBeGreaterThan(0);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(withPage.map((view) => view.inside));
+    unmount();
+    render(<StopList views={views} locale="en" className="sr-only" />);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
 });

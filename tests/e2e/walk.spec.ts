@@ -2,12 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { pixelLayout } from "../../src/domain/pixel-scale";
 import { stopScroll, walkLayout } from "../../src/domain/walk";
 import { stopLabel, walkStops } from "../../src/domain/stops";
-import { STOP_SPACING } from "../../src/domain/world";
+import { placeStops } from "../../src/domain/world";
 
 // Issue 007. Spec §3.1 (the camera drop) and §3.2 (desktop walk, other controls).
 
 const VIEWPORT = { width: 1280, height: 800 };
-const layout = walkLayout(VIEWPORT.height, walkStops.length);
+const layout = walkLayout(VIEWPORT.height, placeStops(walkStops).map((placed) => placed.x));
 const at = (stop: number) => stopScroll(stop, layout);
 const lastStop = walkStops.length - 1;
 const dot = (page: Page, stop: number) => page.getByRole("navigation", { name: "Stops" }).getByRole("button").nth(stop);
@@ -30,7 +30,7 @@ const dotName = (stop: number) => stopLabel(walkStops[stop], "en");
 test.describe("the desktop walk", () => {
   test.use({ viewport: VIEWPORT });
 
-  test("pins the stage through the walk and releases it into the footer without a jump", async ({ page }) => {
+  test("pins the stage from the banner to the end of the page", async ({ page }) => {
     await openWalk(page);
     const lastY = at(lastStop);
 
@@ -43,7 +43,7 @@ test.describe("the desktop walk", () => {
       [0, 400, lastY - 10, lastY, lastY + 10, lastY + 100],
     );
 
-    expect(tops).toEqual([0, 0, 0, 0, -10, -100]);
+    expect(tops).toEqual([0, 0, 0, 0, 0, 0]);
   });
 
   test("keeps scroll and the timeline dots in step", async ({ page }) => {
@@ -59,7 +59,7 @@ test.describe("the desktop walk", () => {
     // ScrollTrigger doesn't snap for its first half second after loading, so retry the release.
     await expect(async () => {
       await scrollToStop(page, 2);
-      await page.mouse.wheel(0, layout.perStopPx * 0.7);
+      await page.mouse.wheel(0, (stopScroll(3, layout) - stopScroll(2, layout)) * 0.7);
       await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 3000 }).toBe(at(3));
     }).toPass({ timeout: 10_000 });
     await expect(currentDot(page)).toHaveAccessibleName(dotName(3));
@@ -116,14 +116,17 @@ test.describe("the desktop walk", () => {
 
     await page.setViewportSize({ width: VIEWPORT.width, height: 700 });
 
-    const resized = walkLayout(700, walkStops.length);
+    const resized = walkLayout(700, placeStops(walkStops).map((placed) => placed.x));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(stopScroll(3, resized));
     await expect(currentDot(page)).toHaveAccessibleName(dotName(3));
   });
 
   test("walks to a clicked building at walking speed, through the stops in between", async ({ page }) => {
+    // Three stops in Campinas, so the clicked building is on screen (no road between them).
+    const from = walkStops.findIndex((stop) => stop.id === "symtropy");
+    const [start, , target] = placeStops(walkStops).slice(from, from + 3);
     await openWalk(page);
-    await scrollToStop(page, 1);
+    await scrollToStop(page, from);
     // Record every stop the dots pass through.
     await page.evaluate(() => {
       const seen: string[] = [];
@@ -134,16 +137,16 @@ test.describe("the desktop walk", () => {
       }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
     });
 
-    // The walker stands at the left third; two stops ahead is 2 × 150 art pixels to the right.
+    // The walker stands at the left third; the target building is its distance in art pixels to the right.
     // The art grid depends on the device pixel ratio (WebKit's profile is 2×), as in the engine.
     const dpr = await page.evaluate(() => devicePixelRatio);
     const { artWidth } = pixelLayout({ cssWidth: VIEWPORT.width, cssHeight: VIEWPORT.height, dpr });
     const box = (await page.locator("[data-state] canvas").boundingBox())!;
-    const column = Math.floor(artWidth / 3) + 2 * STOP_SPACING;
+    const column = Math.floor(artWidth / 3) + (target.x - start.x);
     await page.mouse.click(box.x + ((column + 0.5) * box.width) / artWidth, box.y + box.height - 100);
 
-    await expect(currentDot(page)).toHaveAccessibleName(dotName(3), { timeout: 6000 });
-    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([dotName(2), dotName(3)]);
+    await expect(currentDot(page)).toHaveAccessibleName(dotName(from + 2), { timeout: 6000 });
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([dotName(from + 1), dotName(from + 2)]);
   });
 
   test("starts the walk from the banner's button, and scrolling back up returns the banner", async ({ page }) => {
@@ -153,10 +156,11 @@ test.describe("the desktop walk", () => {
     await page.getByRole("link", { name: "Walk my horizon" }).click();
     await expect(currentDot(page)).toHaveAccessibleName(dotName(0));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(at(0));
-    // Focus moves with the visitor, onto the walk: the next Tab reaches the stop's dialog.
+    // Focus moves with the visitor, onto the walk: the next Tab reaches the stop's dialog (at ETEC,
+    // the way into its building, which takes the place of "more").
     await expect(page.getByRole("region", { name: "The walk" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "more" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Go inside" })).toBeFocused();
 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
@@ -164,15 +168,22 @@ test.describe("the desktop walk", () => {
   });
 });
 
-test.describe("below 1024px", () => {
-  test.use({ viewport: { width: 900, height: 800 } });
+test.describe("a window crossing 1024px", () => {
+  test.use({ viewport: VIEWPORT });
 
-  test("keeps the banner and the horizon as plain sections, with nothing pinned", async ({ page }) => {
-    await page.goto("/");
+  test("changes from the walk to the path and back, each working", async ({ page }) => {
+    await openWalk(page);
+    await scrollToStop(page, 3);
 
-    // The vertical path (spec §3.5, fallbacks.spec.ts): the world at each stop, the walker resting.
+    await page.setViewportSize({ width: 900, height: VIEWPORT.height });
     await expect(page.locator("#horizon canvas")).toHaveCount(walkStops.length);
-    await expect(page.locator("[data-state]")).toHaveCount(1);
-    await expect(page.locator("#horizon")).toHaveAttribute("data-state", "idle");
+    await expect(page.getByRole("region", { name: "The walk" })).toHaveCount(0);
+
+    await page.setViewportSize(VIEWPORT);
+    await expect(page.locator('[data-walk="ready"]')).toBeAttached();
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await scrollToStop(page, 5);
+    await page.keyboard.press("ArrowRight");
+    await expect(currentDot(page)).toHaveAccessibleName(dotName(6));
   });
 });

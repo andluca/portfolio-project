@@ -4,13 +4,17 @@ import { useMemo, type MouseEvent } from "react";
 import type { WalkStore } from "@/engine/walk-store";
 import type { Building } from "@/scene/buildings";
 import type { Scene } from "@/scene/draw-op";
-import type { Grid, WorldView } from "@/scene/layer";
+import { COMING_OUT_MS, comingOutAt, goingInAt } from "@/scene/going-in";
+import { BANNER_GROUND, type Grid, type WorldView } from "@/scene/layer";
+import { STOP_ART } from "@/scene/stops";
 import { stageView, stopAtScreenX } from "@/scene/walk-view";
 import { createWorld } from "@/scene/world";
 import { PixelCanvas } from "../PixelCanvas";
+import { sceneNow } from "@/engine/scene-clock";
 
 /** The grid of the last frame drawn: a click maps through it. */
 type LastGrid = { current?: Grid };
+
 
 /**
  * The stage's scene: the world as the walk store says, remembering the grid for clicks. The view
@@ -27,7 +31,13 @@ function stageScene(buildings: readonly Building[], stopXs: readonly number[], s
       seen = { width: grid.artWidth, intro: walk.intro, progress: walk.progress, avatar: walk.avatar };
       view = stageView(walk, grid, stopXs);
     }
-    return view;
+    // At a building's door (spec §3.6): its door, his shadow and the blocks, frame by frame, going
+    // in or coming out; once he's out, the walk goes on as before.
+    const doorway = store.doorway();
+    const elapsed = doorway ? time - doorway.since : 0;
+    if (!doorway || (doorway.way === "out" && elapsed >= COMING_OUT_MS)) return view;
+    const { passage, isStreet } = STOP_ART[buildings[doorway.stop].id];
+    return { ...view, doorway: { x: stopXs[doorway.stop], passage, isStreet, frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
   });
   return { scene, last };
 }
@@ -40,6 +50,7 @@ type Props = { buildings: readonly Building[]; store: WalkStore; onPickStop: (st
  */
 export function StageCanvas({ buildings, store, onPickStop }: Props) {
   const stopXs = useMemo(() => buildings.map((building) => building.x), [buildings]);
+  const targets = useMemo(() => buildings.map((building) => ({ x: building.x, reach: STOP_ART[building.id].reach })), [buildings]);
   // Memoized: the canvas remounts the engine whenever its scene function changes.
   const { scene, last } = useMemo(() => stageScene(buildings, stopXs, store), [buildings, stopXs, store]);
 
@@ -49,14 +60,15 @@ export function StageCanvas({ buildings, store, onPickStop }: Props) {
     const box = canvas.getBoundingClientRect();
     const column = Math.floor(((event.clientX - box.left) / box.width) * last.current.artWidth);
     // The view as the store has it now, not as the last frame drew it: frames can lag a scroll.
-    const view = stageView(store.state(performance.now()), last.current, stopXs);
-    const stop = stopAtScreenX(column, view, stopXs);
+    const view = stageView(store.state(sceneNow()), last.current, stopXs);
+    const stop = stopAtScreenX(column, view, targets);
     if (stop >= 0) onPickStop(stop);
   }
 
   return (
     <div className="absolute inset-0" onClick={pick}>
-      <PixelCanvas scene={scene} />
+      {/* The stage opens on the banner's view. */}
+      <PixelCanvas scene={scene} ground={BANNER_GROUND} />
     </div>
   );
 }

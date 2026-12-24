@@ -5,9 +5,10 @@ import type { WalkStore } from "@/engine/walk-store";
 
 type Props = { store: WalkStore; labels: readonly string[]; label: string; onJumpTo: (stop: number) => void };
 
+/** Each dot has a dark ring, so it stays clear over the fossils in the soil. */
 function dotClass(stop: number, current: number): string {
-  if (stop === current) return "size-4 bg-amber";
-  return stop < current ? "size-2.5 bg-amber" : "size-2.5 bg-muted";
+  if (stop === current) return "size-4 bg-amber ring-2 ring-ink";
+  return stop < current ? "size-2.5 bg-amber ring-2 ring-ink" : "size-2.5 bg-muted ring-2 ring-ink";
 }
 
 /**

@@ -7,7 +7,7 @@ import { Hud } from "./Hud";
 
 // Issue 008, step 4. Spec §3.2: the HUD's stop counter, and the control hint until the first input.
 
-const layout = walkLayout(800, 11);
+const layout = walkLayout(800, Array.from({ length: 11 }, (_, i) => 1060 + i * 150));
 
 describe("Hud", () => {
   it("stays out of the banner: nothing to read until the walk has begun", () => {

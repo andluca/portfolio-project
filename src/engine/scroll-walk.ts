@@ -3,6 +3,7 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { snapScroll, stepStop, stopScroll, walkLayout } from "@/domain/walk";
 import type { WalkStore } from "./walk-store";
+import { sceneNow } from "./scene-clock";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -12,6 +13,11 @@ export const STOP_WALK_MS = 700;
 export const JUMP_MS = 450;
 /** A walk never takes less than this, even for a short hop. */
 const MIN_WALK_MS = 300;
+/**
+ * A walk the visitor asked for (the banner button, a key across the road, a far building) never
+ * takes longer than this: past it, it hurries. Scrolling keeps the walking pace (issue 010).
+ */
+export const MAX_WALK_MS = 2500;
 /** Snapping a released scroll: how long the settle takes, and how long to wait for the release. */
 const SNAP_SECONDS = { min: 0.15, max: 0.5 };
 const SNAP_DELAY_SECONDS = 0.12;
@@ -27,7 +33,7 @@ export type ScrollWalk = {
   destroy: () => void;
 };
 
-const now = () => performance.now();
+const now = sceneNow;
 
 /**
  * Reports the track's scroll to the store and snaps a released scroll to the nearest stop. Scroll
@@ -65,10 +71,17 @@ function createWalkTrigger(track: HTMLElement, store: WalkStore, isResizing: () 
     },
   });
   store.setScroll(trigger.scroll() - trigger.start, now());
+  // Scroll events fire before animation frames, ScrollTrigger's updates after the engine's frame:
+  // reporting here too lets the canvas paint the scroll the page shows, not the one before it.
+  const onScroll = () => {
+    if (!isRefreshing) store.setScroll(trigger.scroll() - trigger.start, now());
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   return {
     trigger,
     destroy() {
+      window.removeEventListener("scroll", onScroll);
       ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       trigger.kill();
@@ -84,8 +97,9 @@ function createWalkTween(store: WalkStore, trigger: ScrollTrigger) {
     from: () => heading ?? store.getStop(),
     walkTo(stop: number, pace: Pace) {
       const target = trigger.start + stopScroll(stop, store.layout());
-      const stops = Math.abs(target - window.scrollY) / store.layout().perStopPx;
-      const ms = pace === "jump" ? JUMP_MS : Math.max(MIN_WALK_MS, stops * STOP_WALK_MS);
+      // Walking takes as long as scrolling the same ground would: one step's time per step of scroll.
+      const stops = Math.abs(target - window.scrollY) / store.layout().stepPx;
+      const ms = pace === "jump" ? JUMP_MS : Math.min(MAX_WALK_MS, Math.max(MIN_WALK_MS, stops * STOP_WALK_MS));
       // Overwriting the previous tween interrupts it synchronously; only clear its own heading.
       const arrive = () => heading === stop && (heading = undefined);
       gsap.to(window, { scrollTo: { y: target, autoKill: true }, duration: ms / 1000, ease: "none", overwrite: true, onComplete: arrive, onInterrupt: arrive });
@@ -105,7 +119,7 @@ const KEY_DIRECTIONS: Record<string, 1 | -1> = { ArrowRight: 1, d: 1, D: 1, Arro
  */
 export function attachScrollWalk({ track, store }: { track: HTMLElement; store: WalkStore }): ScrollWalk {
   const sizeTrack = () => {
-    store.setLayout(walkLayout(window.innerHeight, store.layout().stopCount));
+    store.setLayout(walkLayout(window.innerHeight, store.layout().stopXs));
     track.style.height = `${store.layout().trackPx}px`;
   };
   sizeTrack();
@@ -117,9 +131,18 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
     return local >= 0 && local <= walk.trigger.end - walk.trigger.start;
   };
 
+  // A key held down from before the walk was here (← walking him out of a building) keeps
+  // repeating: it doesn't walk until it's pressed again (André, 2026-12-23).
+  const pressedHere = new Set<string>();
+  function onKeyUp(event: KeyboardEvent) {
+    pressedHere.delete(event.key);
+  }
+
   function onKey(event: KeyboardEvent) {
     const direction = KEY_DIRECTIONS[event.key];
     if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || !isOnStage()) return;
+    if (event.repeat && !pressedHere.has(event.key)) return;
+    pressedHere.add(event.key);
     const from = tween.from();
     const to = stepStop(from, direction, store.layout().stopCount);
     if (to === from) return;
@@ -138,16 +161,19 @@ export function attachScrollWalk({ track, store }: { track: HTMLElement; store: 
   }
 
   window.addEventListener("keydown", onKey);
+  window.addEventListener("keyup", onKeyUp);
   window.addEventListener("resize", onResize);
   return {
     walkTo: tween.walkTo,
     isOnStage,
     destroy() {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", onResize);
       tween.destroy();
       walk.destroy();
-      track.style.height = "";
+      // The track keeps its height: React set it, and a page kept hidden by the router (Back
+      // from a building) must come back as tall as it was, or the scroll would drop to the top.
     },
   };
 }

@@ -1,39 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { profile } from "@/content/profile";
-import type { Stop } from "@/content/schema";
-import { resolveQuickStats, timeline } from "./quick";
-import { walkStops } from "./stops";
+import { makeStop } from "@/test/factories";
+import { history } from "./quick";
 
-describe("resolveQuickStats", () => {
-  it("returns each referenced stat with its value, label and organization, in order", () => {
-    expect(resolveQuickStats(profile, walkStops, "en")).toEqual([
-      { value: "≃960", label: "users", org: "EvidenceOne" },
-      { value: "22→0", label: "stuck reports a week", org: "Doctor Assistant" },
-      { value: "1.1M", label: "events, 0 failed", org: "Doctor Assistant" },
-    ]);
-  });
+describe("history", () => {
+  it("lists the stops of a kind that have a result to tell, newest first", () => {
+    const result = { en: "x", pt: "x" };
+    const walk = [
+      makeStop({ id: "school", kind: "education", result }),
+      makeStop({ id: "first", result }),
+      makeStop({ id: "untold" }),
+      makeStop({ id: "latest", result }),
+      makeStop({ id: "next", kind: "next" }),
+    ];
 
-  it("uses the locale's value and label", () => {
-    expect(resolveQuickStats(profile, walkStops, "pt")[2]).toEqual({
-      value: "1,1M",
-      label: "eventos, 0 falhas",
-      org: "Doctor Assistant",
-    });
-  });
-});
-
-describe("timeline", () => {
-  it("lists past stops newest first, without the Next invitation", () => {
-    const ids = timeline(walkStops).map((s) => s.id);
-    expect(ids[0]).toBe("ilexinventory");
-    expect(ids.at(-1)).toBe("etec");
-    expect(ids).not.toContain("next");
-    expect(ids).toHaveLength(walkStops.length - 1);
-  });
-
-  it("leaves its input untouched", () => {
-    const stops: Stop[] = [...walkStops];
-    timeline(stops);
-    expect(stops).toEqual(walkStops);
+    expect(history(walk, "work").map(({ id }) => id)).toEqual(["latest", "first"]);
+    expect(history(walk, "education").map(({ id }) => id)).toEqual(["school"]);
   });
 });
