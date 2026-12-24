@@ -1,3 +1,11 @@
+### 2026-12-24 — Doctor Assistant's copy, from the commits
+
+André: the copy shrank his part to reliability; he's the core of development and product. Rewritten from the git history of its repos, counted on 2026-12-24:
+
+- 76% of the commits on the backend's main branch since 2026-06-01, no merges: 132 of 174, and 82 of 108 without releases, CI and docs. Since May, his first month, it's 169 of 269 (63%).
+- The free plan and subscriptions (34 of 46 features and fixes), the backoffice's access control and audit log (all of them), the quality gates (all of them), EvidenceOne inside the platform.
+- Not claimed: "everything new". Teammates shipped features too in the same months, and the ingestion split was shared. Work not live yet stays out.
+
 ### 2026-12-24 — Doctor Assistant, the clinic
 
 André: same as EvidenceOne, infer it from the resume, the public site and the local repos; the medical concept graph belongs here.

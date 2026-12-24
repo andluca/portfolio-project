@@ -15,7 +15,7 @@ const GLOSSARY = [
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
   "Scrum", "Ciência", "Computação", "André", "Lucas", "Code",
   // Months, capitalized in English.
-  "October", "November",
+  "June", "October", "November",
   // Trabalho de Conclusão de Curso: the generic Brazilian term for a final project, not a name.
   "TCC",
 ];

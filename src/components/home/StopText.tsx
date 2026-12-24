@@ -21,7 +21,7 @@ export function StopSummary({ view, locale, headingId, heading: Heading, isCompa
       <p className="text-sm text-amber">{view.role}</p>
       <p className="leading-relaxed">{view.summary}</p>
       {view.stats.length > 0 && (
-        <ul aria-label={ui[locale].dialog.stats} className="flex flex-wrap gap-6">
+        <ul aria-label={ui[locale].dialog.stats} className="grid grid-cols-3 gap-x-4">
           {view.stats.map((stat) => (
             <li key={stat.label} className="flex flex-col">
               <span className="font-pixel text-xl">{stat.value}</span> <span className="text-xs text-muted">{stat.label}</span>

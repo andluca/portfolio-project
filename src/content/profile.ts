@@ -9,14 +9,14 @@ export const profile = assertStatRefs(ProfileSchema.parse({
     pt: "engenheiro de software e IA · cofundador da EvidenceOne",
   },
   summary: {
-    en: "Software and AI engineer from Campinas, Brazil, studying computer science at Unicamp. I co-founded EvidenceOne and lead its engineering, and I build reliability at Doctor Assistant.",
-    pt: "Engenheiro de software e IA de Campinas, estudando ciência da computação na Unicamp. Cofundei a EvidenceOne, onde lidero a engenharia, e cuido da confiabilidade na Doctor Assistant.",
+    en: "Software and AI engineer from Campinas, Brazil, studying computer science at Unicamp. I co-founded EvidenceOne and lead its engineering, and I'm at the core of Doctor Assistant's development.",
+    pt: "Engenheiro de software e IA de Campinas, estudando ciência da computação na Unicamp. Cofundei a EvidenceOne, onde lidero a engenharia, e estou no centro do desenvolvimento do Doctor Assistant.",
   },
   email: "contact.andreloubet@gmail.com",
   quickStats: [
     { stop: "evidenceone", stat: 0 },
-    { stop: "doctor-assistant", stat: 0 },
     { stop: "doctor-assistant", stat: 1 },
+    { stop: "doctor-assistant", stat: 2 },
   ],
   links: {
     linkedin: { href: "#linkedin", isPlaceholder: true },

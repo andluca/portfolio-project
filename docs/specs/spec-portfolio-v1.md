@@ -180,7 +180,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | Advolve (amended 2026-12-24) | work | regular | Aug 2024 – Jun 2025 | software engineering · from intern to trainee | — |
 | ALL TAX (amended 2026-12-24) | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
 | EvidenceOne (amended 2026-12-24) | work | landmark | Oct 2025 – now | co-founder · engineering lead | 1,000 users · 93% backend commits · v4 SDK on npm |
-| Doctor Assistant (amended 2026-12-24) | work | landmark | May 2026 – now | engineering · reliability | 22→0 stuck reports/wk · 1.1M events, 0 failed · −50% duplicates |
+| Doctor Assistant (amended 2026-12-24) | work | landmark | May 2026 – now | engineering · product · reliability | 76% backend commits since Jun 2026 · 22→0 stuck reports/wk · 1.1M events, 0 failed |
 | LenePresentes | project | minor | [date] | e-commerce for a real shop | — |
 | IlexInventory | project | minor | [date] | FIFO inventory ledger | — |
 | Next | next | — | 2027 → | the rest of the horizon | — |
