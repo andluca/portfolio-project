@@ -125,16 +125,38 @@ const raw = [
     place: "campinas",
     start: "2023-07",
     end: "2024-08",
-    role: { en: "software engineering trainee · full stack", pt: "trainee de engenharia de software · full stack" },
+    role: { en: "from trainee to systems architect", pt: "de trainee a arquiteto de sistemas" },
     summary: {
-      en: "First real codebase: web apps with TypeScript, Node.js, React and Next.js.",
-      pt: "Primeira codebase de verdade: aplicações web com TypeScript, Node.js, React e Next.js.",
+      en: "Still in my first semester at Unicamp, I went looking for my first job. After 4 months of searching, I got the chance to join a small software factory with a very large and diverse catalog of clients. That put me in touch with all kinds of problems, and started the generalist profile I carry to this day.",
+      pt: "Ainda no primeiro semestre na Unicamp, procurei minha primeira experiência. Depois de 4 meses buscando, tive a oportunidade de integrar uma pequena fábrica de software com um catálogo bem grande e diverso de clientes. Por isso, tive contato com diversos tipos de problema, iniciando o perfil generalista que carrego até o presente.",
     },
     details: {
-      en: "Shipped web apps with TypeScript, Node.js, React and Next.js, and helped turn requirements into early product design.",
-      pt: "Entreguei aplicações web com TypeScript, Node.js, React e Next.js, e ajudei a transformar requisitos no design inicial do produto.",
+      en: "Symtropy left a deep mark on my professional profile. It was a lean team handling more than 10 clients: in my very first job, I already had to become versatile and take on every kind of software challenge. I joined as a trainee, since I couldn't take an internship yet, and within a few months I was recognized and became a junior developer. For my level of experience I delivered very well, and I was always finding bugs and technical debt and documenting them. That pattern got noticed, and a few months later they recognized my ability to write and to understand problems, so I became a kind of systems architect. I finished my time there designing systems from the client's requirements and delegating tasks to the developers. It was little more than a year, but it felt like a lifetime: a very diverse experience that laid the foundation of my generalist profile, used to building everything software touches and to learning on demand. I don't turn down any project; I just ask for some time to study first.",
+      pt: "A Symtropy foi muito marcante pro meu perfil profissional. Era um time enxuto que lidava com mais de 10 clientes: logo na primeira experiência, já tive que me tornar polivalente e lidar com todo tipo de desafio em software. Entrei como trainee, pois ainda não podia estagiar, e em alguns meses recebi o reconhecimento e virei desenvolvedor júnior. Pra minha experiência, tive uma entrega muito boa, além de sempre achar bugs e débitos técnicos e documentá-los. Esse padrão foi percebido, e em mais alguns meses reconheceram minha capacidade de redigir textos e compreender problemas, então virei uma espécie de arquiteto de sistemas. Finalizei meu tempo na empresa arquitetando sistemas a partir dos requisitos do cliente e delegando tarefas para os desenvolvedores. Foi pouco mais de um ano, mas pareceu uma vida: uma vivência muito diversa que fundamentou o meu perfil generalista, acostumado a construir tudo que tange ao software e a aprender sob demanda. Não nego nenhum projeto, só peço um tempo de estudo antes.",
     },
     tags: ["TypeScript", "Node.js", "React", "Next.js"],
+    inside: {
+      highlights: [
+        { value: { en: "10+", pt: "10+" }, label: { en: "clients, one lean team", pt: "clientes, num time enxuto" } },
+        { value: { en: "Junior", pt: "Júnior" }, label: { en: "within a few months", pt: "em alguns meses" } },
+        { value: { en: "Architect", pt: "Arquiteto" }, label: { en: "of systems, in the last 5 months", pt: "de sistemas, nos últimos 5 meses" } },
+        { value: { en: "Generalist", pt: "Generalista" }, label: { en: "the profile that started here", pt: "o perfil que começou aqui" } },
+      ],
+      story: [
+        {
+          en: "Symtropy left a deep mark on my professional profile. It was a lean team handling more than 10 clients: in my very first job, I already had to become versatile and take on every kind of software challenge.",
+          pt: "A Symtropy foi muito marcante pro meu perfil profissional. Era um time enxuto que lidava com mais de 10 clientes: logo na primeira experiência, já tive que me tornar polivalente e lidar com todo tipo de desafio em software.",
+        },
+        {
+          en: "I joined as a trainee, since I couldn't take an internship yet, and within a few months I was recognized and became a junior developer. For my level of experience I delivered very well, and I was always finding bugs and technical debt and documenting them. That pattern got noticed, and a few months later they recognized my ability to write and to understand problems, so I became a kind of systems architect. I finished my time there designing systems from the client's requirements and delegating tasks to the developers.",
+          pt: "Entrei como trainee, pois ainda não podia estagiar, e em alguns meses recebi o reconhecimento e virei desenvolvedor júnior. Pra minha experiência, tive uma entrega muito boa, além de sempre achar bugs e débitos técnicos e documentá-los. Esse padrão foi percebido, e em mais alguns meses reconheceram minha capacidade de redigir textos e compreender problemas, então virei uma espécie de arquiteto de sistemas. Finalizei meu tempo na empresa arquitetando sistemas a partir dos requisitos do cliente e delegando tarefas para os desenvolvedores.",
+        },
+        {
+          en: "It was little more than a year, but it felt like a lifetime: a very diverse experience that laid the foundation of my generalist profile, used to building everything software touches and to learning on demand. I don't turn down any project; I just ask for some time to study first.",
+          pt: "Foi pouco mais de um ano, mas pareceu uma vida: uma vivência muito diversa que fundamentou o meu perfil generalista, acostumado a construir tudo que tange ao software e a aprender sob demanda. Não nego nenhum projeto, só peço um tempo de estudo antes.",
+        },
+      ],
+    },
   },
   {
     id: "advolve",

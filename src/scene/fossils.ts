@@ -323,8 +323,8 @@ export function fossilsAlong(points: readonly Point[]): Fossil[] {
     { kind: "tyrannosaur", x: plus(rioPreto.at(-1), -4), depth: rising("tyrannosaur") },
     // The road to Campinas: eggs.
     { kind: "eggs", x: plus(rioPreto.at(-1), 180), depth: deep },
-    // Campinas: Mesosaurus, the trilobite under EvidenceOne, the griffinfly under Doctor Assistant.
-    { kind: "mesosaurus", x: plus(campinas[1], UNDER), depth: shallow },
+    // Campinas: Mesosaurus under Unicamp (Symtropy's foundation fills the soil next door), the trilobite under EvidenceOne, the griffinfly under Doctor Assistant.
+    { kind: "mesosaurus", x: plus(campinas[0], UNDER), depth: shallow },
     { kind: "fish", x: plus(campinas[2], 8), depth: deep },
     { kind: "trilobite", x: plus(campinas[4], UNDER), depth: middle },
     { kind: "leaf", x: plus(campinas[5], 10), depth: shallow },

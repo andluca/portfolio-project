@@ -2,7 +2,6 @@ import type { Stop } from "@/content/schema";
 import type { PlacedStop } from "@/domain/world";
 import { rect, type DrawOp } from "./draw-op";
 import type { Layer, LayerFrame } from "./layer";
-import { drawWith } from "./places/kit";
 import { STOP_ART } from "./stops";
 import type { Reach } from "./stops/building";
 
@@ -155,7 +154,7 @@ export function drawStop(
   { isLit, door = 0 }: { isLit: boolean; door?: number },
 ): DrawOp[] {
   const own = id === undefined ? undefined : STOP_ART[id];
-  if (own) return drawWith((pen) => own.draw(pen, x - left, horizon, { isLit, door }));
+  if (own) return own.ops({ isLit, door }).map((op) => ({ ...op, x: op.x + x - left, y: op.y + horizon }));
   if (kind === "next") return [];
   const { width, height } = SIZES[emphasis];
   const box = { left: x - left - Math.floor(width / 2), top: horizon - height, width, bottom: horizon, emphasis, isLit };

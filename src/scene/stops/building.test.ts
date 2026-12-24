@@ -73,6 +73,24 @@ describe("defineBuilding", () => {
     expect(rows[BASE - 2][X]).toBe("lightGray");
   });
 
+  it("draws once per state and hands back the same rects after, looking like its strokes", () => {
+    const { outside } = defineBuilding({ facade: wall, door: sliding, interior });
+    const strokes = drawWith((pen) => outside.draw(pen, X, BASE, { isLit: true, door: 0.5 }));
+    const moved = outside.ops({ isLit: true, door: 0.5 }).map((op) => ({ ...op, x: op.x + X, y: op.y + BASE }));
+
+    expect(paintGrid(moved, grid)).toEqual(paintGrid(strokes, grid));
+    expect(outside.ops({ isLit: true, door: 0.5 })).toBe(outside.ops({ isLit: true, door: 0.5 }));
+    expect(outside.ops({ isLit: true, door: 1 })).not.toBe(outside.ops({ isLit: true, door: 0.5 }));
+  });
+
+  it("draws its foundations in the soil, below the ground line, and nothing there without them", () => {
+    const deep = defineBuilding({ facade: wall, door: sliding, below: (pen, x, ground) => pen(x - 8, ground + 2, 16, 6, "concrete"), interior });
+    const soil = (building: typeof deep) => paintGrid(drawWith((pen) => building.outside.draw(pen, X, BASE, { isLit: false, door: 0 })), grid).slice(BASE);
+
+    expect(soil(deep)[3][X]).toBe("concrete");
+    expect(soil(defineBuilding({ facade: wall, door: sliding, interior })).flat().some(Boolean)).toBe(false);
+  });
+
   it("keeps the building's room", () => {
     expect(defineBuilding({ facade: wall, door: sliding, interior }).interior).toBe(interior);
     expect(roomFrame(room).stand).toBeLessThan(room.height);

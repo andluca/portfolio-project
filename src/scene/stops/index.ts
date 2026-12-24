@@ -1,6 +1,7 @@
 import type { Interior } from "../interior";
 import type { StopArt, StopBuilding } from "./building";
 import { etec } from "./etec";
+import { symtropy } from "./symtropy";
 import { tcc } from "./tcc";
 import { unicamp } from "./unicamp";
 
@@ -8,7 +9,7 @@ import { unicamp } from "./unicamp";
  * Every stop drawn as its own building, by stop id (issue 010): a design (`defineBuilding`) and,
  * in content, its copy. The rest of the stops use their kind's family until they get one.
  */
-export const STOP_BUILDINGS: Readonly<Record<string, StopBuilding>> = { etec, tcc, unicamp };
+export const STOP_BUILDINGS: Readonly<Record<string, StopBuilding>> = { etec, tcc, unicamp, symtropy };
 
 const each = <T,>(pick: (building: StopBuilding) => T) => Object.fromEntries(Object.entries(STOP_BUILDINGS).map(([id, building]) => [id, pick(building)]));
 

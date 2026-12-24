@@ -152,8 +152,14 @@ function useBackFromBuilding(store: WalkStore, stops: readonly WalkStop[], track
     store.comeOut(sceneNow());
     const stage = stageRef.current;
     stage?.setAttribute("data-doorway", "");
-    const out = window.setTimeout(() => stage?.removeAttribute("data-doorway"), COMING_OUT_MS);
-    return () => window.clearTimeout(out);
+    const isOut = () => stage?.removeAttribute("data-doorway");
+    const out = window.setTimeout(isOut, COMING_OUT_MS);
+    // Left before he was out (Back and Forward, quickly): he's out all the same, or the dialog,
+    // HUD and dots would stay hidden when the walk shows again.
+    return () => {
+      window.clearTimeout(out);
+      isOut();
+    };
   }, [store, stops, trackRef, stageRef]);
 }
 

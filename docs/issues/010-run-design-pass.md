@@ -1,3 +1,10 @@
+### 2026-12-24 — Symtropy, the foundation; and no tests per building
+
+- **Symtropy.** It never had an office; André's idea was the foundation of his generalist profile. Of three sketches he picked A: more than ten projects as ten stones in the soil, no two alike, under a building still going up with its crane. The stones are bare concrete until he arrives, then light in color. Inside, a new room type, the workshop: the architect's blueprint, the drafting table, the projects on the belt and the shelf. His text, lightly fixed and translated. No client is named.
+- **Shared:** a building can have foundations (`below`). Each building is drawn once per state and reused, as fewer rects when that's shorter (Unicamp: 2,339 to 873 per frame, same pixels). The Mesosaurus moved under Unicamp, out of the stones.
+- **Bug fixed:** leaving the walk while he was still coming out of a door kept the card, HUD and dots hidden for good.
+- **Tests, cut (André):** every new building was adding its own tests, browser runs and snapshots of its looks and copy. What's worth testing is what the buildings share, once. Gone: the test files per building, the browser tests looping over every stop (one building stands for all, and not the first stop, where bugs hid), and the snapshots of every stop but the last. Browser tests 411 to 264, stop snapshots 72 to 6. `docs/adding-a-building.md` and CLAUDE.md say so.
+
 ### 2026-12-24 — software and AI engineer
 
 André: "I'm a software/ai engineer". The banner's role, the quick view's summary and the home page's title say so in both languages. Banner snapshots re-baselined on purpose: the role line.

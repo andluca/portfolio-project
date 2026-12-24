@@ -12,7 +12,7 @@ Last updated: 2026-12-23
 - [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
 - [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
 - [x] 009-add-fallbacks.md — completed (PR #9)
-- [ ] 010-run-design-pass.md — in progress (hands-on): wordmark, day palette, hometown banner, career horizon, TCC stop, life on the horizon, avatar, fossils and sky, performance pass, slow-load walker, ETEC and Investyo, the TCC (building, card, page), the quick view in the banner palette done; Unicamp done; next: Symtropy
+- [ ] 010-run-design-pass.md — in progress (hands-on): wordmark, day palette, hometown banner, career horizon, TCC stop, life on the horizon, avatar, fossils and sky, performance pass, slow-load walker, ETEC and Investyo, the TCC (building, card, page), the quick view in the banner palette done; Unicamp and Symtropy done; next: Advolve
 - [ ] 011-launch-site.md — pending (now also after 012)
 - [ ] 012 building pages — started inside 010, stop by stop (André, 2026-12-23): the page structure, the shared interior and the transition are built with ETEC
 

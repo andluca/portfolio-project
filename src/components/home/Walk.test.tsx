@@ -170,6 +170,29 @@ describe("Walk", () => {
       vi.useRealTimers();
     });
 
+    it("shows the dialog again even if the walk was hidden while he was coming out (Back and Forward, quickly)", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      allowScrollWalk(true);
+      const shown = (mode: "visible" | "hidden") => (
+        <Activity mode={mode}>
+          <Walk {...props} />
+        </Activity>
+      );
+      markDoorway("out");
+      const { rerender } = render(shown("visible"));
+      const stage = () => document.querySelector("[data-state]")!;
+      expect(stage()).toHaveAttribute("data-doorway");
+      act(() => vi.advanceTimersByTime(COMING_OUT_MS / 2));
+
+      rerender(shown("hidden"));
+      sessionStorage.clear(); // by the time it shows again, the crossing is long past
+      rerender(shown("visible"));
+      act(() => vi.advanceTimersByTime(COMING_OUT_MS));
+
+      expect(stage()).not.toHaveAttribute("data-doorway");
+      vi.useRealTimers();
+    });
+
     it("through the transition, keeps the dialog aside until he has come out of the door", () => {
       vi.useFakeTimers({ toFake: ["setTimeout"] });
       allowScrollWalk(true);

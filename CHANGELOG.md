@@ -28,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - ETEC has its own building on the walk, drawn after a photo of the school, and a page inside it at `/stops/etec`: the computer lab with André's trophy and medals, his story there, and the highlights (first place in the entrance exam, a bronze at OBMEP, two silvers at Canguru). "Go inside" on the walk opens the door, André steps in, and the screen turns to pixel blocks that clear off the room as he walks in.
 - Going into a building a second time shows its page again instead of a screen stuck in pixel blocks.
 - Walking out of a building with ← held lands at that building on the walk, instead of the held key walking on back to the start.
+- Symtropy, a software factory with no office, is drawn as the foundation it was: ten projects as ten colored stones in the soil, under a building still going up. Inside, the workshop with the architect's blueprint, and André's story from trainee to systems architect.
+- Leaving the walk while André is still coming out of a building no longer leaves its card and dots hidden.
 - André introduces himself as a software and AI engineer, on the banner, the quick view and the page titles.
 - Each stop's card on the walk is smaller and sits at the top of the screen, so it no longer covers the building.
 - Unicamp has its building: the campus plate and the Ciclo Básico, its two round buildings around the passage, lit once reached. Inside, a lecture hall with its tiered seats and green boards, and André's years there in his own words.

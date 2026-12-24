@@ -10,8 +10,8 @@ import { drawWith, type Pen } from "./places/kit";
 /** The room's shell: its size and the colors of its two-tone wall and its floor. */
 export type Room = { width: number; height: number; wall: PaletteColor; dado: PaletteColor; floor: PaletteColor; floorSpeck: PaletteColor };
 
-/** What a room type furnishes it with. More come with the other buildings (office, workshop). */
-export type RoomKind = "lab" | "classroom" | "auditorium";
+/** What a room type furnishes it with. More come with the other buildings (an office). */
+export type RoomKind = "lab" | "classroom" | "auditorium" | "workshop";
 
 /** Where things go in a room: people and furniture stand on `stand`, the wall meets the floor at `wallBottom`. */
 export type RoomFrame = { width: number; height: number; stand: number; wallBottom: number };
@@ -124,7 +124,15 @@ function seatBank(pen: Pen, x: number, stand: number): void {
   }
 }
 
-const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair, auditorium: seatBank };
+/** A stretch of a workshop's conveyor belt, to line up into a longer one: its belt, its rollers, a leg. 26 columns. */
+function conveyor(pen: Pen, x: number, stand: number): void {
+  pen(x, stand - 9, 26, 3, "roadDark");
+  pen(x, stand - 9, 26, 1, "road");
+  for (let k = 2; k < 26; k += 6) pen(x + k, stand - 8, 2, 2, "lightGray");
+  pen(x + 11, stand - 6, 3, 6, "roadDark");
+}
+
+const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair, auditorium: seatBank, workshop: conveyor };
 
 /** Art pixels he covers per frame walking in a room: the walk's pace on the horizon. */
 export const ROOM_STEP = 3;

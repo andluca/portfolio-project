@@ -98,7 +98,7 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 - **Domain and scene:** unit tests on inputs and outputs, with no mocks.
 - **Components:** Testing Library, asserting what the user sees and can operate.
 - **Flows:** Playwright, covering keyboard walk, scroll walk, locale switch, reduced motion and mobile viewport.
-- **Visual snapshots:** Playwright, for the banner and each stop at 1× and 2× device scale, in three browsers.
+- **Visual snapshots:** Playwright, for the banner and one stop of the walk (the last, which has no building) at 1× and 2× device scale, in three browsers. Buildings and their copy aren't snapshotted or tested one by one (amended 2026-12-24): what they share is tested once, and how they look is checked by eye with André.
 - Content tests:
   - schema validation;
   - EN/PT key parity;
@@ -176,7 +176,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | ETEC | education | regular | [dates] | technician in systems development | — |
 | Investyo, the TCC (amended 2026-12-23) | project | minor | Nov 2022 | final project (TCC) at ETEC: an app for financial education | — |
 | Unicamp | education | regular | Mar 2023 – 2027 | BSc computer science | — |
-| Symtropy | work | regular | Jul 2023 – Aug 2024 | software engineering trainee · full stack | — |
+| Symtropy (amended 2026-12-24) | work | regular | Jul 2023 – Aug 2024 | from trainee to systems architect | — |
 | Advolve | work | regular | Aug 2024 – Jun 2025 | software engineering intern | — |
 | ALL TAX | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
 | EvidenceOne | work | landmark | Oct 2025 – now | co-founder · engineering lead | ≃960 users · 93% backend commits · v4 SDK on npm |
@@ -240,7 +240,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
   - The page uses the banner's palette, not the quick view's: ink, white text, red-orange and lime. The stop's number and city, its name as text in the wordmark's colors, the role and dates, up to four highlight tiles (`inside.highlights`; the first leads on red-orange), the story in paragraphs (`inside.story`, one size and color throughout), then back to the walk and on to the next stop that has a page.
   - **Coming back (2026-12-23):** the same transition the other way, at the same stop: the page fills with blocks, the walk opens straight at the stop (never at the banner), the blocks clear off the building, its door opens, the avatar steps out of the dark and it closes. The browser's Back plays the same; going in rewrites the history entry to `/#stop`.
   - **Signs (2026-12-23):** a building may carry its real sign in the art (Unicamp's plate, André's choice). It's the one lettering allowed on the canvas: only the stop's own name, which its card and page already say in HTML.
-  - **The card at a stop with a page (2026-12-23):** it doesn't expand; its long read is the page. "Go inside" takes the place of "more", and the keys that expand a card (Enter, ↑, E) go in. The HTML list keeps matching it: the short read and, on the path, the way in. A card that still expands never runs past the screen: capped above the counter, it scrolls inside. Every card is compact and sits at the top of the screen, beside the header, so it stays above the building (2026-12-23), checked at real windows and zooms against each building's drawn height.
+  - **The card at a stop with a page (2026-12-23):** it doesn't expand; its long read is the page. "Go inside" takes the place of "more", and the keys that expand a card (Enter, ↑, E) go in. The HTML list keeps matching it: the short read and, on the path, the way in. A card that still expands never runs past the screen: capped above the counter, it scrolls inside. Every card is compact and sits at the top of the screen, beside the header, so it stays above the building (2026-12-23).
   - **Inside, by hand (2026-12-23):** the text is a sheet over the room: the room holds still while the sheet slides over it as the page scrolls, and its lime handle pulls it by hand (dragged, up or down) or opens and closes it (tapped). Arriving, the sheet is pulled up from below and its handle bobs: there's a page to read. ←/→ (and A/D) walk the avatar around the room; walking out the side he came in leaves the building. (A "pop" cue was tried and dropped.)
   - The quick view follows the same palette (done 2026-12-23): ink, the name as the banner's wordmark, the numbers as highlight tiles, the timeline in white and lime, André on his line.
 

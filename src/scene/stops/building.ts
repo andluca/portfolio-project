@@ -1,11 +1,12 @@
-import type { PaletteColor } from "../draw-op";
+import type { PaletteColor, RectOp } from "../draw-op";
+import { flatten } from "../flatten";
 import type { Interior } from "../interior";
 import { drawWith, type Pen } from "../places/kit";
 
 /**
  * A stop's own building (issue 010, André 2026-12-23): every one works the same, so a stop is only
  * its design and its copy. The design is a facade, a door described in a few words, what stands in
- * front, and the room inside; this module draws the door on the stop, opens it for the transition
+ * front or lies below, and the room inside; this module draws the door on the stop, opens it for the transition
  * (spec §3.6) and works out how far clicks reach. Content gives the stop its card and its page.
  */
 
@@ -41,6 +42,8 @@ export type BuildingDesign = {
   door: Door;
   /** What stands in front of the door, drawn over it. */
   front?: Part;
+  /** Its foundations: what's under it in the soil, from the ground line down, above the timeline dots (FOSSIL_FLOOR). */
+  below?: Part;
   interior: Interior;
 };
 
@@ -51,17 +54,31 @@ export type Reach = { left: number; right: number };
 export type StopArt = {
   reach: Reach;
   draw: (pen: Pen, x: number, base: number, state: OutsideState) => void;
+  /** The same drawing with the stop at x 0 and the ground line at y 0, as few rects as it takes: made once per state, for the frames. */
+  ops: (state: OutsideState) => readonly RectOp[];
 };
 
 export type StopBuilding = { outside: StopArt; interior: Interior };
 
-export function defineBuilding({ facade, door, front, interior }: BuildingDesign): StopBuilding {
+export function defineBuilding({ facade, door, front, below, interior }: BuildingDesign): StopBuilding {
   const draw = (pen: Pen, x: number, base: number, state: OutsideState) => {
+    below?.(pen, x, base, state.isLit);
     facade(pen, x, base, state.isLit);
     drawDoor(pen, x, base, door, state);
     front?.(pen, x, base, state.isLit);
   };
-  return { outside: { reach: reachOf(draw), draw }, interior };
+  const drawn = new Map<string, readonly RectOp[]>();
+  const ops = (state: OutsideState) => {
+    const key = `${state.isLit} ${state.door}`;
+    let made = drawn.get(key);
+    if (!made) {
+      const strokes = drawWith((pen) => draw(pen, 0, 0, state));
+      const flat = flatten(strokes);
+      drawn.set(key, (made = flat.length < strokes.length ? flat : strokes));
+    }
+    return made;
+  };
+  return { outside: { reach: reachOf(draw), draw, ops }, interior };
 }
 
 /** How far a building is drawn on each side of its stop, reached or not, in art pixels. */
