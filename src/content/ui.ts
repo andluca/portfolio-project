@@ -43,7 +43,6 @@ const en = {
   dates: {
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     now: "now",
-    placeholder: "[dates]",
   },
 };
 
@@ -88,7 +87,6 @@ const pt: UiStrings = {
   dates: {
     months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
     now: "atual",
-    placeholder: "[datas]",
   },
 };
 

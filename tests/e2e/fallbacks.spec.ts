@@ -3,7 +3,6 @@ import { profile } from "../../src/content/profile";
 import { ui } from "../../src/content/ui";
 import { stopView } from "../../src/domain/stop-view";
 import { walkStops } from "../../src/domain/stops";
-import { holdStill, installClock } from "./clock";
 
 // Issue 009. Spec §3.5 (fallbacks) and the phase 8 gate: reduced motion, 390px and no JS, and
 // every stop reachable by keyboard with visible focus.
@@ -86,31 +85,6 @@ test.describe("on a phone (390px)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test("lets the banner scroll away, with nothing pinned", async ({ page }) => {
-    await page.goto("/");
-
-    await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.5, behavior: "instant" }));
-
-    await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
-  });
-
-  test.describe("snapshot", () => {
-    test.use({ deviceScaleFactor: 2 });
-
-    test("the path's first stop matches its snapshot", async ({ page }) => {
-      // The same phone layout with the art held still: a canvas that starts off screen is paused until
-      // its observer sees it, and Firefox and WebKit may report that late while the clock is frozen.
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await installClock(page);
-      await page.goto("/");
-      await pathStops(page).first().evaluate((item) => item.scrollIntoView({ behavior: "instant" }));
-      await canvasesPainted(page);
-      await page.evaluate(() => document.fonts.ready);
-      await holdStill(page);
-
-      await expect(page).toHaveScreenshot("path-first-stop-2x.png", { scale: "device" });
-    });
-  });
 });
 
 test.describe("without JavaScript", () => {

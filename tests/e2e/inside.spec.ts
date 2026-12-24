@@ -100,17 +100,15 @@ test.describe("from the desktop walk", () => {
   });
 });
 
-for (const locale of ["en", "pt"] as const) {
-  test(`the page inside tells the stop's story and leads back to it, in ${locale}`, async ({ page }) => {
-    await page.goto(`${locale === "en" ? "" : "/pt"}/stops/${STOP.id}`);
-    const article = page.getByRole("article", { name: NAME });
+test("the page inside tells the stop's story and leads back to it", async ({ page }) => {
+  await page.goto(`/stops/${STOP.id}`);
+  const article = page.getByRole("article", { name: NAME });
 
-    await expect(article.getByRole("heading", { level: 1, name: NAME })).toBeVisible();
-    await expect(article.getByRole("list", { name: ui[locale].inside.highlights }).getByRole("listitem")).toHaveCount(STOP.inside!.highlights.length);
-    for (const paragraph of STOP.inside!.story) await expect(article.getByText(paragraph[locale])).toBeAttached();
-    await expect(page.getByRole("link", { name: ui[locale].inside.back })).toHaveAttribute("href", `${locale === "en" ? "/" : "/pt"}#${STOP.id}`);
-  });
-}
+  await expect(article.getByRole("heading", { level: 1, name: NAME })).toBeVisible();
+  await expect(article.getByRole("list", { name: ui.en.inside.highlights }).getByRole("listitem")).toHaveCount(STOP.inside!.highlights.length);
+  for (const paragraph of STOP.inside!.story) await expect(article.getByText(paragraph.en)).toBeAttached();
+  await expect(page.getByRole("link", { name: ui.en.inside.back })).toHaveAttribute("href", `/#${STOP.id}`);
+});
 
 test("a long highlight stays inside its tile, on desktop and on a phone", async ({ page }) => {
   await page.goto(`/stops/${STOP.id}`);

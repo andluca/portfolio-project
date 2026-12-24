@@ -12,8 +12,7 @@ import { tcc } from "./tcc";
 import { unicamp } from "./unicamp";
 
 /**
- * Every stop drawn as its own building, by stop id (issue 010): a design (`defineBuilding`) and,
- * in content, its copy. The rest of the stops use their kind's family until they get one.
+ * Every stop's building, by stop id (issue 010): a design (`defineBuilding`) and, in content, its copy.
  */
 export const STOP_BUILDINGS: Readonly<Record<string, StopBuilding>> = { etec, tcc, unicamp, symtropy, advolve, "all-tax": allTax, evidenceone, "doctor-assistant": doctorAssistant, projects, next };
 

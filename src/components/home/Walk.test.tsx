@@ -24,8 +24,10 @@ vi.mock("@/engine/scroll-walk", () => ({
   },
 }));
 
-const view = (i: number) => ({ id: `s${i}`, kind: "work" as const, name: `Stop ${i}`, when: "2024", role: "role", summary: "summary", stats: [] });
-const stops = [760, 910].map((x, i) => ({ id: `s${i}`, x, kind: "work" as const, emphasis: "regular" as const, place: "campinas" as const, label: `Stop ${i}`, view: view(i) }));
+/** Two stops with a building, so the stage can draw them. */
+const IDS = ["symtropy", "advolve"];
+const view = (i: number) => ({ id: IDS[i], kind: "work" as const, name: `Stop ${i}`, when: "2024", role: "role", summary: "summary", stats: [] });
+const stops = [760, 910].map((x, i) => ({ id: IDS[i], x, place: "campinas" as const, label: `Stop ${i}`, view: view(i) }));
 const contact = { name: "Someone", email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
 const props = { stops, labels: { nav: "Stops", region: "The walk" }, banner: <h1>André Lucas</h1>, contact, locale: "en" as const };
 
@@ -117,7 +119,7 @@ describe("Walk", () => {
   it("goes inside through the transition, then opens the page and tells it how he came", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     allowScrollWalk(true);
-    const inside = { ...props, stops: stops.map((stop, i) => (i === 1 ? { ...stop, view: { ...stop.view, inside: "/stops/s1" } } : stop)) };
+    const inside = { ...props, stops: stops.map((stop, i) => (i === 1 ? { ...stop, view: { ...stop.view, inside: "/stops/advolve" } } : stop)) };
     render(<Walk {...inside} />);
     await vi.waitFor(() => expect(attached.store).toBeDefined());
     const store = attached.store!;
@@ -127,7 +129,7 @@ describe("Walk", () => {
     expect(router.push).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(GOING_IN_MS));
 
-    expect(router.push).toHaveBeenCalledWith("/stops/s1");
+    expect(router.push).toHaveBeenCalledWith("/stops/advolve");
     expect(crossedDoorway("in")).toBe(true);
     vi.useRealTimers();
   });
@@ -136,7 +138,7 @@ describe("Walk", () => {
   describe("back from a building", () => {
     beforeEach(() => {
       vi.stubGlobal("scrollTo", () => {});
-      window.location.hash = "#s1";
+      window.location.hash = "#advolve";
     });
     afterEach(() => {
       window.location.hash = "";
@@ -153,7 +155,7 @@ describe("Walk", () => {
     it("comes out of the door when the walk shows again after he went inside (the browser's Back)", async () => {
       vi.useFakeTimers({ toFake: ["setTimeout"] });
       allowScrollWalk(true);
-      const inside = { ...props, stops: stops.map((stop, i) => (i === 1 ? { ...stop, view: { ...stop.view, inside: "/stops/s1" } } : stop)) };
+      const inside = { ...props, stops: stops.map((stop, i) => (i === 1 ? { ...stop, view: { ...stop.view, inside: "/stops/advolve" } } : stop)) };
       const shown = (mode: "visible" | "hidden") => (
         <Activity mode={mode}>
           <Walk {...inside} />

@@ -4,14 +4,12 @@ import { StopsSchema } from "./schema";
 /**
  * Every stop on the walk. Draft copy, refined hands-on in the design pass.
  * Order here doesn't matter. Read stops through `walkStops` in domain/stops, which orders them by date.
- * Placeholder dates (`isDatePlaceholder`) keep a stop in its best-known position until André confirms them.
  */
 const raw = [
   {
     id: "etec",
     org: "ETEC",
     kind: "education",
-    emphasis: "regular",
     place: "rio-preto",
     start: "2020-02",
     end: "2022-12",
@@ -47,7 +45,6 @@ const raw = [
     id: "tcc",
     org: "Investyo",
     kind: "project",
-    emphasis: "minor",
     place: "rio-preto",
     start: "2022-11",
     role: { en: "final project (TCC) · ETEC", pt: "TCC · ETEC" },
@@ -78,7 +75,6 @@ const raw = [
     id: "unicamp",
     org: "Unicamp",
     kind: "education",
-    emphasis: "regular",
     place: "campinas",
     start: "2023-03",
     end: "2028",
@@ -114,7 +110,6 @@ const raw = [
     id: "symtropy",
     org: "Symtropy",
     kind: "work",
-    emphasis: "regular",
     place: "campinas",
     start: "2023-07",
     end: "2024-08",
@@ -154,7 +149,6 @@ const raw = [
     id: "advolve",
     org: "Advolve",
     kind: "work",
-    emphasis: "regular",
     place: "campinas",
     start: "2024-08",
     end: "2025-06",
@@ -190,7 +184,6 @@ const raw = [
     id: "all-tax",
     org: "ALL TAX",
     kind: "work",
-    emphasis: "regular",
     place: "campinas",
     start: "2025-06",
     end: "2025-10",
@@ -222,7 +215,6 @@ const raw = [
     id: "evidenceone",
     org: "EvidenceOne",
     kind: "work",
-    emphasis: "landmark",
     place: "campinas",
     start: "2025-10",
     end: "now",
@@ -276,7 +268,6 @@ const raw = [
     id: "doctor-assistant",
     org: "Doctor Assistant",
     kind: "work",
-    emphasis: "landmark",
     place: "campinas",
     start: "2026-01",
     end: "now",
@@ -331,7 +322,6 @@ const raw = [
     id: "projects",
     name: { en: "Projects", pt: "Projetos" },
     kind: "project",
-    emphasis: "regular",
     place: "campinas",
     start: "2026-06",
     when: { en: "2024 – now", pt: "2024 – atual" },
@@ -353,7 +343,6 @@ const raw = [
   {
     id: "next",
     kind: "next",
-    emphasis: "regular",
     place: "road",
     // Only places it last: it says its own words instead (`when`).
     start: "2028",

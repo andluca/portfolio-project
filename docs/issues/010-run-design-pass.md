@@ -1,3 +1,22 @@
+### 2026-12-24 — A lighter engine, and a review of the tests
+
+André asked for "a code review on the tests and performance". Measured on the production build, in his window (1256×583 at 1.5×) and on a phone (390×844 at 3×, processor slowed 4×): how much of the main thread the page takes.
+
+| | at rest, before | after | scrolling, before | after |
+|---|---|---|---|---|
+| Desktop | 17–25% | 5–8% | 50–64% | 20–28% |
+| Phone, 4× slower | 70% | 17% | 86% | 32% |
+
+- **The cause** wasn't the drawing, as first guessed, but sending a screen-sized picture to the screen ten times a second. The canvas is now the art's own size (480×270 instead of 1920×1080) and CSS enlarges it by the same whole number. `engine/frame.ts` composes a frame in memory; the painter sends only the rows that changed.
+- **Fonts:** only the weights in use: 47 → 35 KB on every page.
+- **Tried and dropped:** loading the drawing code as a file of its own. It would pass the 150 KB gate on paper (167 → 145 KB up front), but on a slow phone the art came at the same time and on desktop 0.4 s later. Sharing one world between the phone's canvases: building one takes 0.03 ms.
+- **Tests:** 564 → 434 unit tests, and 75 browser tests in each browser. Gone: the generic building families, which no stop used any more, and their catalog page; tests of what the art looks like (fossils, wordmark, skylines, the banner's props); snapshots of everything but the last stop; browser tests repeating a unit test or each other. Added: every stop has a building, and a room if it has a page; the walk survives a window crossing 1024 px both ways; the scripts asked for up front can't grow past today's (170 KB).
+- `stop-next` snapshots re-recorded on purpose: the stop is a bus stop now, with André on its bench.
+
+**Refactor:** with a building for every stop, `emphasis`, the `research` kind and placeholder dates had no reader left, so they left the content model (spec §3.3). A scene `Building` is an id, a place and an x. `paint` stays for the pixel blocks over a page, which are see-through and few.
+
+**Left for 011:** the 150 KB gate. The page asks for 167 KB up front, of which React and Next are most; André decides whether the gate moves.
+
 ### 2026-12-24 — The quick view that tells something, the last stop, the phone
 
 - **Quick view**, André: "not so useful", "this timeline isn't talking much", the projects shouldn't be there, the character should walk. Rebuilt around results after looking up how recruiters and web readers scan (spec §3.4). The numbers without context became three cards with his part in each; the timeline became where he worked with what came of it.

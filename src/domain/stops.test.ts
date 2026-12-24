@@ -54,11 +54,6 @@ describe("formatWhen", () => {
     expect(formatWhen(makeStop({ start: "2026-06", when: { en: "2024 – now", pt: "2024 – atual" } }), "pt")).toBe("2024 – atual");
   });
 
-  it("shows a visible placeholder instead of placeholder dates", () => {
-    const stop = makeStop({ start: "2020", end: "2022", isDatePlaceholder: true });
-    expect(formatWhen(stop, "en")).toBe("[dates]");
-    expect(formatWhen(stop, "pt")).toBe("[datas]");
-  });
 });
 
 describe("walkStops", () => {

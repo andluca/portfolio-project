@@ -2,7 +2,7 @@
 
 import { useMemo, type MouseEvent } from "react";
 import type { WalkStore } from "@/engine/walk-store";
-import { reachOf, type Building } from "@/scene/buildings";
+import type { Building } from "@/scene/buildings";
 import type { Scene } from "@/scene/draw-op";
 import { COMING_OUT_MS, comingOutAt, goingInAt } from "@/scene/going-in";
 import { BANNER_GROUND, type Grid, type WorldView } from "@/scene/layer";
@@ -36,7 +36,7 @@ function stageScene(buildings: readonly Building[], stopXs: readonly number[], s
     const doorway = store.doorway();
     const elapsed = doorway ? time - doorway.since : 0;
     if (!doorway || (doorway.way === "out" && elapsed >= COMING_OUT_MS)) return view;
-    const { passage, isStreet } = STOP_ART[buildings[doorway.stop].id] ?? {};
+    const { passage, isStreet } = STOP_ART[buildings[doorway.stop].id];
     return { ...view, doorway: { x: stopXs[doorway.stop], passage, isStreet, frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
   });
   return { scene, last };
@@ -50,7 +50,7 @@ type Props = { buildings: readonly Building[]; store: WalkStore; onPickStop: (st
  */
 export function StageCanvas({ buildings, store, onPickStop }: Props) {
   const stopXs = useMemo(() => buildings.map((building) => building.x), [buildings]);
-  const targets = useMemo(() => buildings.map((building) => ({ x: building.x, reach: reachOf(building) })), [buildings]);
+  const targets = useMemo(() => buildings.map((building) => ({ x: building.x, reach: STOP_ART[building.id].reach })), [buildings]);
   // Memoized: the canvas remounts the engine whenever its scene function changes.
   const { scene, last } = useMemo(() => stageScene(buildings, stopXs, store), [buildings, stopXs, store]);
 

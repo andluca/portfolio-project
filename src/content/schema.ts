@@ -28,8 +28,7 @@ const MAX_HIGHLIGHTS = 4;
  */
 export const Inside = z.object({ highlights: z.array(Stat).max(MAX_HIGHLIGHTS), story: z.array(Localized).min(1), site: z.url().optional() }).strict();
 
-export const STOP_KINDS = ["education", "work", "project", "research", "next"] as const;
-export const EMPHASES = ["landmark", "regular", "minor"] as const;
+export const STOP_KINDS = ["education", "work", "project", "next"] as const;
 /** Where a stop happened, which sets the city on the horizon behind it (issue 010). The road leads past the last city. */
 export const PLACES = ["rio-preto", "campinas", "road"] as const;
 export type Place = (typeof PLACES)[number];
@@ -42,11 +41,9 @@ export const StopSchema = z
     /** For a stop that isn't an organization (the projects' neighborhood). */
     name: Localized.optional(),
     kind: z.enum(STOP_KINDS),
-    emphasis: z.enum(EMPHASES),
     place: z.enum(PLACES),
     start: YearMonth,
     end: z.union([YearMonth, z.literal("now")]).optional(),
-    isDatePlaceholder: z.boolean().optional(),
     /** Said instead of the dates, where they only place the stop on the walk. */
     when: Localized.optional(),
     role: Localized,
@@ -60,10 +57,6 @@ export const StopSchema = z
   .refine((s) => !s.end || s.end === "now" || monthIndex(s.end, "end") >= monthIndex(s.start, "start"), {
     message: "end is before start",
     path: ["end"],
-  })
-  .refine((s) => !s.stats || s.emphasis === "landmark", {
-    message: "only landmarks have stats",
-    path: ["stats"],
   })
   .refine((s) => !s.inside || s.kind !== "next", {
     message: "the Next stop has no building to go inside",

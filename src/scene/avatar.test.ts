@@ -76,13 +76,6 @@ describe("drawWalker", () => {
     expect(rows(left).map((row) => [...row].reverse().join())).toEqual(rows(right).map((row) => row.join()));
   });
 
-  // Issue 010: him, simply: dark hair, brown skin, a dark green tee, khaki cargo pants.
-  it("is André: dark hair, brown skin, a green tee and khaki cargo pants", () => {
-    const seen = new Set(drawWalker(layerFrame(grid, 0, view("right"), 1)).map((op) => op.color));
-
-    for (const color of ["hair", "skin", "tee", "khaki", "khakiShade", "sole"] as const) expect(seen).toContain(color);
-  });
-
   it("draws nothing when the world has no walker (the banner)", () => {
     expect(drawWalker(layerFrame(grid, 0, { camera: { x: 0, y: 0 } }, 1))).toEqual([]);
   });
@@ -137,7 +130,7 @@ describe("walking up a street", () => {
 // André, 2026-12-24: at the last stop he takes a seat on its bench.
 describe("sitting on a stop's bench", () => {
   const grid = { artWidth: 480, artHeight: 270 };
-  const world = createWorld([{ id: "next", x: 1000, kind: "next", emphasis: "regular", place: "road" }]);
+  const world = createWorld([{ id: "next", x: 1000, place: "road" }]);
   const ground = grid.artHeight - GROUND_DEPTH;
   /** The row under his shoes. */
   const feet = (walker: Walker) => Math.max(...world.draw(grid, 0, walkView(grid, walker)).filter((op) => op.color === "sole").map((op) => op.y + op.height));

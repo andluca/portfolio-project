@@ -17,17 +17,16 @@ function px(value: number): string {
 const sameLayout = (a: PixelLayout, b: PixelLayout) => (Object.keys(a) as (keyof PixelLayout)[]).every((key) => a[key] === b[key]);
 
 /**
- * Keeps the canvas at a whole-number scale of its viewport (pixel-craft): backing size, CSS size and
- * position come from pixelLayout, and smoothing goes off again after every resize, which resets it.
+ * Keeps the canvas the size of its art, one pixel for each of the art's, shown at a whole number of
+ * device pixels each (pixel-craft): the browser enlarges it, unsmoothed (.pixelated), so what a frame
+ * hands to the screen is the art and not the screen (2026-12-24). Sizes and position come from pixelLayout.
  */
 export function createSurface({
   canvas,
-  context,
   viewport,
   onResize,
 }: {
   canvas: SurfaceCanvas;
-  context: { imageSmoothingEnabled: boolean };
   viewport: ViewportSource;
   onResize?: (layout: PixelLayout) => void;
 }): Surface {
@@ -42,15 +41,14 @@ export function createSurface({
     hasApplied = true;
     current = next;
     // Setting the size clears the bitmap even to the same value, so only touch it when it changes.
-    if (canvas.width !== current.backingWidth || canvas.height !== current.backingHeight) {
-      canvas.width = current.backingWidth;
-      canvas.height = current.backingHeight;
+    if (canvas.width !== current.artWidth || canvas.height !== current.artHeight) {
+      canvas.width = current.artWidth;
+      canvas.height = current.artHeight;
     }
     canvas.style.width = px(current.cssWidth);
     canvas.style.height = px(current.cssHeight);
     canvas.style.left = px(current.left);
     canvas.style.top = px(current.top);
-    context.imageSmoothingEnabled = false;
     onResize?.(current);
   }
 

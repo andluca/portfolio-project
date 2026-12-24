@@ -62,7 +62,7 @@ describe("content", () => {
   });
 
   // Stops and the profile are parsed by the schema at import, which already demands every
-  // localized field in both locales and a known kind and emphasis (schema.test).
+  // localized field in both locales and a known kind (schema.test).
   describe("EN/PT parity", () => {
     it("has the same UI string keys in both locales", () => {
       expect(shape(ui.pt)).toEqual(shape(ui.en));

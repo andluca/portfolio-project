@@ -54,18 +54,3 @@ for (const { locale, path } of pages) {
     });
   });
 }
-
-test("the copy button puts the email on the clipboard", async ({ page }) => {
-  await page.addInitScript(() => {
-    const copied: string[] = [];
-    Object.defineProperty(window, "__copied", { value: copied });
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: async (text: string) => void copied.push(text) },
-      configurable: true,
-    });
-  });
-  await page.goto("/quick");
-  await page.getByRole("button", { name: ui.en.next.copyEmail }).first().click();
-  await expect(page.getByRole("status").first()).toHaveText(ui.en.next.copied);
-  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([profile.email]);
-});

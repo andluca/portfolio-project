@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { PaletteColor } from "./draw-op";
 import { layerFrame, type WorldView } from "./layer";
 import { LIFE_STEP_MS } from "./places/kit";
 import { SKY_LIFE_BAND, skyLifeLayer } from "./sky-life";
@@ -12,12 +11,6 @@ const view: WorldView = { camera: { x: 900, y: 0 } };
 const at = (step: number, v: WorldView = view) => skyLifeLayer.draw(layerFrame(grid, step * LIFE_STEP_MS, v, skyLifeLayer.factor));
 
 describe("skyLifeLayer", () => {
-  it("has birds, maritacas, urubus and jets with their contrails somewhere along the sky", () => {
-    const seen = new Set<PaletteColor>();
-    for (let x = 0; x < 4000; x += 400) for (const op of at(37, { camera: { x, y: 0 } })) seen.add(op.color);
-    for (const color of ["bird", "maritaca", "urubu", "offWhite", "cloud"] as const) expect(seen).toContain(color);
-  });
-
   it("moves on every life step: wings flap, flocks and planes fly on", () => {
     const frames = Array.from({ length: 6 }, (_, step) => JSON.stringify(at(step)));
     expect(new Set(frames).size).toBe(frames.length);

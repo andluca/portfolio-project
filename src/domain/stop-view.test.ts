@@ -10,7 +10,6 @@ describe("stopView", () => {
   const landmark = makeStop({
     id: "e1",
     org: "EvidenceOne",
-    emphasis: "landmark",
     start: "2025-10",
     end: "now",
     role: { en: "co-founder", pt: "cofundador" },

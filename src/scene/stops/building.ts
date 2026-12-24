@@ -49,7 +49,7 @@ export type BuildingDesign = {
   front?: Part;
   /** Whether there's a bench on the stop, its board 5 rows up: resting there, he takes a seat. */
   hasBench?: boolean;
-  /** Its foundations: what's under it in the soil, from the ground line down, above the timeline dots (FOSSIL_FLOOR). */
+  /** Its foundations: what's under it in the soil, from the ground line down: at most 31 rows, where the timeline dots start. */
   below?: Part;
   /** The room inside; the projects' neighborhood has a map instead (spec §3.8). */
   interior?: Interior;

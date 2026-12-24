@@ -22,7 +22,7 @@ describe("playBlocks", () => {
   it("covers the page in ink at once, before the browser paints it", () => {
     playBlocks({ canvas: document.createElement("canvas"), win: window, ...comingIn, onDone: () => {} });
 
-    expect(canvasEnv.fills()).toBeGreaterThan(0);
+    expect(canvasEnv.paints()).toBeGreaterThan(0);
   });
 
   it("covers the whole viewport in whole device pixels, even its leftover edge", () => {

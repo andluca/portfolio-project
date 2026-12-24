@@ -13,7 +13,7 @@ import { spriteOps, type SpriteColors, type SpriteGrid } from "./sprite";
  * necks from below the screen, their bodies out of sight, one under Rio Preto and one under Campinas.
  */
 
-export type FossilKind =
+type FossilKind =
   | "tyrannosaur"
   | "sauropod"
   | "titanosaur"
@@ -30,7 +30,7 @@ export type FossilKind =
   | "mouse";
 
 /** A fossil: its kind, its left edge's world x, and how many rows below the ground line its top lies. */
-export type Fossil = { kind: FossilKind; x: number; depth: number };
+type Fossil = { kind: FossilKind; x: number; depth: number };
 
 const COLORS: SpriteColors = { o: "bone", O: "boneShade", x: "groundDark" };
 
@@ -272,31 +272,12 @@ const SPRITES: Record<FossilKind, SpriteGrid> = {
   ],
 };
 
-export function fossilSize(kind: FossilKind): { width: number; height: number } {
+function fossilSize(kind: FossilKind): { width: number; height: number } {
   return { width: SPRITES[kind][0].length, height: SPRITES[kind].length };
 }
 
-/** No fossil comes closer to the grass than this many rows below the ground line. */
-export const FOSSIL_TOP = 7;
 /** The three depths the finds lie at, but for the giants rising from below: rows of a find's top. */
-export const FOSSIL_LEVELS = [8, 15, 22] as const;
-/**
- * Only the rising giants reach this row below the ground line: past it, at the smallest scale (2),
- * the timeline dots sit over the soil.
- */
-export const FOSSIL_FLOOR = 31;
-/**
- * World columns kept clear of fossils, so the banner's "scroll to walk" caption, centered on the
- * banner whatever its width, never sits on bone. (The stop counter has its own plate.)
- */
-export const BANNER_CAPTION_CLEAR = [0, 410] as const;
-/**
- * Where the stop counter can sit, in columns right of a stop's x: centered 80 to 115 columns right
- * of him at a stop, depending on the screen, and up to 30 columns either side of that at the
- * smallest scale. A giant stays out of it; just under a building, or on the road between places, is
- * clear.
- */
-export const COUNTER_REACH = [50, 145] as const;
+const FOSSIL_LEVELS = [8, 15, 22] as const;
 
 type Point = { place: Place; x: number };
 type Placement = { kind: FossilKind; x: number | undefined; depth: number };
@@ -304,8 +285,12 @@ type Placement = { kind: FossilKind; x: number | undefined; depth: number };
 /** Columns in from a building's x for a find lying just under it, where no stop counter reaches. */
 const UNDER = 3;
 
-/** The fossils under a route of stops, left to right: placed by hand, a few per screen. */
-export function fossilsAlong(points: readonly Point[]): Fossil[] {
+/**
+ * The fossils under a route of stops, left to right: placed by hand, a few per screen. Two places
+ * stay clear of them: the world's first 410 columns, where the banner's caption can sit, and, for
+ * the giants, 50 to 145 columns right of a stop, where the stop counter can.
+ */
+function fossilsAlong(points: readonly Point[]): Fossil[] {
   const stopsIn = (place: Place) => points.filter((point) => point.place === place).map((point) => point.x);
   const [rioPreto, campinas, road] = [stopsIn("rio-preto"), stopsIn("campinas"), stopsIn("road")];
   const plus = (x: number | undefined, dx: number) => (x === undefined ? undefined : x + dx);

@@ -1,7 +1,7 @@
 import type { PixelLayout } from "@/domain/pixel-scale";
 import type { DrawOp, Scene } from "@/scene/draw-op";
 import { browserClock, createLoop, documentVisibility, eitherHidden, onScreenVisibility } from "./loop";
-import { paint } from "./painter";
+import { createScenePainter } from "./painter";
 import { sceneNow } from "./scene-clock";
 import { createSurface } from "./surface";
 import { elementViewport } from "./viewport";
@@ -23,8 +23,10 @@ export function mountPixelCanvas({
   canvas: HTMLCanvasElement;
   scene: Scene;
 }): () => void {
-  const context = canvas.getContext("2d");
+  // A scene covers its whole canvas, so the browser needn't blend it with what's behind.
+  const context = canvas.getContext("2d", { alpha: false });
   if (!context) return () => {};
+  const paintScene = createScenePainter(context);
 
   // The first paint is already at the scene clock's time, so the first frame finds nothing new to
   // draw. With reduced motion the scene holds one still moment: time 0.
@@ -37,13 +39,12 @@ export function mountPixelCanvas({
     const ops = scene(layout, lastFrameTime);
     if (ops === painted && !isForced) return;
     painted = ops;
-    paint(context, ops, layout);
+    paintScene(ops, layout, isForced);
   };
 
   // A resize can clear the canvas, so it always repaints at once instead of showing a blank frame.
   const surface = createSurface({
     canvas,
-    context,
     viewport: elementViewport(container, window),
     onResize: (layout) => draw(layout, true),
   });

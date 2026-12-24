@@ -8,7 +8,7 @@ import { spriteOps, type SpriteColors, type SpriteGrid } from "./sprite";
  */
 
 /** How many art pixels the letters are extruded. */
-export const WORDMARK_DEPTH = 5;
+const WORDMARK_DEPTH = 5;
 
 const CAP_HEIGHT = 12;
 /** Rows above the caps that an accent takes. */

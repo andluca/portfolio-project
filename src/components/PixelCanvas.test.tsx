@@ -4,7 +4,9 @@ import { rect } from "@/scene/draw-op";
 import { stubCanvasEnvironment } from "@/test/canvas-env";
 import { PixelCanvas } from "./PixelCanvas";
 
-const scene = () => [rect(0, 0, 4, 4, "ink")];
+/** Something moves in it on every frame. */
+let moment = 0;
+const scene = () => [rect(0, 0, 480, 337, "skyHigh"), rect(moment++ % 400, 0, 4, 4, "ink")];
 
 let canvasEnv: ReturnType<typeof stubCanvasEnvironment>;
 
@@ -21,11 +23,11 @@ afterEach(() => {
   setTabHidden(false);
 });
 
-/** Fills painted while `run` runs. */
-function fillsDuring(run: () => void): number {
-  const before = canvasEnv.fills();
+/** Times the canvas is painted while `run` runs. */
+function paintsDuring(run: () => void): number {
+  const before = canvasEnv.paints();
   run();
-  return canvasEnv.fills() - before;
+  return canvasEnv.paints() - before;
 }
 
 function setTabHidden(isHidden: boolean) {
@@ -53,29 +55,29 @@ describe("PixelCanvas", () => {
     expect(document.documentElement.dataset.load).toBe("art");
   });
 
-  it("sizes the canvas to whole device pixels of its container", () => {
+  it("holds the art at its own size, shown at a whole number of device pixels across its container", () => {
     // 960×540 at DPR 1 → scale 2, 480×270 art.
     const { container } = render(<PixelCanvas scene={scene} />);
     const canvas = container.querySelector("canvas");
 
-    expect({ width: canvas?.width, height: canvas?.height }).toEqual({ width: 960, height: 540 });
+    expect({ width: canvas?.width, height: canvas?.height }).toEqual({ width: 480, height: 270 });
     expect(canvas).toHaveStyle({ width: "960px", height: "540px" });
   });
 
   it("paints the scene on every frame while mounted", () => {
     render(<PixelCanvas scene={scene} />);
 
-    expect(fillsDuring(() => nextFrames())).toBeGreaterThan(1);
+    expect(paintsDuring(() => nextFrames())).toBeGreaterThan(1);
   });
 
   it("repaints as soon as its container resizes, without waiting for a frame", () => {
     const { container } = render(<PixelCanvas scene={scene} />);
     nextFrames();
 
-    const fills = fillsDuring(() => canvasEnv.resizeContainer(800, 500));
+    const paints = paintsDuring(() => canvasEnv.resizeContainer(800, 500));
 
     expect(container.querySelector("canvas")?.width).toBe(800);
-    expect(fills).toBeGreaterThan(0);
+    expect(paints).toBeGreaterThan(0);
   });
 
   it("paints nothing while the tab is hidden, and resumes when it's visible", () => {
@@ -83,11 +85,11 @@ describe("PixelCanvas", () => {
     nextFrames();
 
     setTabHidden(true);
-    const fillsWhileHidden = fillsDuring(() => nextFrames());
+    const paintsWhileHidden = paintsDuring(() => nextFrames());
     setTabHidden(false);
 
-    expect(fillsWhileHidden).toBe(0);
-    expect(fillsDuring(() => nextFrames())).toBeGreaterThan(0);
+    expect(paintsWhileHidden).toBe(0);
+    expect(paintsDuring(() => nextFrames())).toBeGreaterThan(0);
   });
 
   describe("with a scene that hands back the same ops", () => {
@@ -98,14 +100,14 @@ describe("PixelCanvas", () => {
       render(<PixelCanvas scene={stillScene} />);
       nextFrames();
 
-      expect(fillsDuring(() => nextFrames())).toBe(0);
+      expect(paintsDuring(() => nextFrames())).toBe(0);
     });
 
     it("still repaints on resize, which may have cleared the canvas", () => {
       render(<PixelCanvas scene={stillScene} />);
       nextFrames();
 
-      expect(fillsDuring(() => canvasEnv.resizeContainer(800, 500))).toBeGreaterThan(0);
+      expect(paintsDuring(() => canvasEnv.resizeContainer(800, 500))).toBeGreaterThan(0);
     });
   });
 
@@ -115,7 +117,7 @@ describe("PixelCanvas", () => {
 
     unmount();
 
-    expect(fillsDuring(() => nextFrames())).toBe(0);
+    expect(paintsDuring(() => nextFrames())).toBe(0);
   });
 
   describe("with reduced motion (spec §3.5)", () => {
@@ -124,16 +126,16 @@ describe("PixelCanvas", () => {
     beforeEach(() => vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), addEventListener() {}, removeEventListener() {} })));
 
     it("paints one still frame and doesn't animate", () => {
-      const fills = fillsDuring(() => render(<PixelCanvas scene={timedScene} />));
+      const paints = paintsDuring(() => render(<PixelCanvas scene={timedScene} />));
 
-      expect(fills).toBeGreaterThan(0);
-      expect(fillsDuring(() => nextFrames(1_000))).toBe(0);
+      expect(paints).toBeGreaterThan(0);
+      expect(paintsDuring(() => nextFrames(1_000))).toBe(0);
     });
 
     it("repaints the still frame when its container resizes", () => {
       render(<PixelCanvas scene={timedScene} />);
 
-      expect(fillsDuring(() => canvasEnv.resizeContainer(800, 500))).toBeGreaterThan(0);
+      expect(paintsDuring(() => canvasEnv.resizeContainer(800, 500))).toBeGreaterThan(0);
     });
   });
 });

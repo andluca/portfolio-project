@@ -168,15 +168,22 @@ test.describe("the desktop walk", () => {
   });
 });
 
-test.describe("below 1024px", () => {
-  test.use({ viewport: { width: 900, height: 800 } });
+test.describe("a window crossing 1024px", () => {
+  test.use({ viewport: VIEWPORT });
 
-  test("keeps the banner and the horizon as plain sections, with nothing pinned", async ({ page }) => {
-    await page.goto("/");
+  test("changes from the walk to the path and back, each working", async ({ page }) => {
+    await openWalk(page);
+    await scrollToStop(page, 3);
 
-    // The vertical path (spec §3.5, fallbacks.spec.ts): the world at each stop, the walker resting.
+    await page.setViewportSize({ width: 900, height: VIEWPORT.height });
     await expect(page.locator("#horizon canvas")).toHaveCount(walkStops.length);
-    await expect(page.locator("[data-state]")).toHaveCount(1);
-    await expect(page.locator("#horizon")).toHaveAttribute("data-state", "idle");
+    await expect(page.getByRole("region", { name: "The walk" })).toHaveCount(0);
+
+    await page.setViewportSize(VIEWPORT);
+    await expect(page.locator('[data-walk="ready"]')).toBeAttached();
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await scrollToStop(page, 5);
+    await page.keyboard.press("ArrowRight");
+    await expect(currentDot(page)).toHaveAccessibleName(dotName(6));
   });
 });

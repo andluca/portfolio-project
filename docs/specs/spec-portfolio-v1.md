@@ -59,7 +59,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 | `/pt/stops/[id]` | Same, PT |
 
 - Route files are thin and render shared components with a `locale` prop.
-- `/engine-test` (and `/engine-test/buildings`, every building family lit and dark) are internal pages for the engine's visual snapshots: noindex, never linked, and kept out of the sitemap.
+- `/engine-test` is an internal page for the engine's browser tests: noindex, never linked, and kept out of the sitemap.
 - No middleware and no i18n library: two locales and static pages don't need one.
 - Each page sets `<html lang>`, `hreflang` alternates, its title and description, and an Open Graph image.
 - A language toggle links to the same page in the other locale.
@@ -86,7 +86,8 @@ The full rules are in the `pixel-craft` skill. The decisions:
 - Internal height of 270 art pixels and integer scale, computed in device pixels from the canvas container's size (the viewport without scrollbars).
 - Tall viewports extend the art upward, so there's more sky and the ground stays on the bottom edge, up to 337 rows. Past that cap, the space above the canvas shows the sky color. Below 270 device rows, the canvas overflows at the top. Scenes draw for any height from 270 to 337 rows, anchored to the bottom.
 - Width extends to fill the viewport instead of letterboxing.
-- Smoothing off, stepped motion, palette tokens shared by CSS and canvas in `src/styles/tokens.ts`.
+- The canvas holds the art at its own size, one canvas pixel per art pixel, and CSS enlarges it by the whole-number scale without smoothing (amended 2026-12-24). A frame is composed in memory and only the rows that changed are sent to the canvas: sending a screen-sized picture ten times a second was most of the page's cost.
+- Stepped motion, palette tokens shared by CSS and canvas in `src/styles/tokens.ts`.
 - Canvas is `aria-hidden`; all meaning lives in the HTML.
 - Slow load (amended 2026-12-23): if the art hasn't painted a second after navigation began, André walks in place where the world will appear, at the size the engine will draw him, standing on the line the grass will be on. It's CSS and a timer in the first inline script, so it runs before the app's scripts arrive, and it steps aside for good once a canvas paints. With reduced motion he stands still. Without JS there's no loader.
 
@@ -98,7 +99,7 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 - **Domain and scene:** unit tests on inputs and outputs, with no mocks.
 - **Components:** Testing Library, asserting what the user sees and can operate.
 - **Flows:** Playwright, covering keyboard walk, scroll walk, locale switch, reduced motion and mobile viewport.
-- **Visual snapshots:** Playwright, for the banner and one stop of the walk (the last, which has no building) at 1× and 2× device scale, in three browsers. Buildings and their copy aren't snapshotted or tested one by one (amended 2026-12-24): what they share is tested once, and how they look is checked by eye with André.
+- **Visual snapshots:** Playwright, for one stop of the walk (the last) at 1× and 2× device scale, in three browsers. That art stays sharp under browser zoom is checked by its colors, not by a picture. Buildings and their copy aren't snapshotted or tested one by one (amended 2026-12-24): what they share is tested once, and how they look is checked by eye with André.
 - Content tests:
   - schema validation;
   - EN/PT key parity;
@@ -158,31 +159,28 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 
 ### 3.3 Stops
 
-The content source is `src/content/stops.ts`. This spec fixes the structure: which stops exist, how they're ordered, their kind and emphasis, and which have stats. The wording is draft copy.
+The content source is `src/content/stops.ts`. This spec fixes the structure: which stops exist, how they're ordered, their kind and place, and which have stats. The wording is draft copy.
 
 **Content model:**
-- **Ordering:** fully chronological by start date. Education, jobs, personal projects and research all sit on the same line. The order is derived from each stop's `start` field and is never maintained by hand. A test asserts the sort. A stop with an unknown date keeps an explicit placeholder date until André fills it in.
-- **Kind:** `education` | `work` | `project` | `research` | `next`. Kind decides which building family the scene draws.
-- **Emphasis:** `landmark` | `regular` | `minor`. Professional stops get more weight in the design. Personal projects share one stop (§3.8).
-  - **landmark:** a tall building, stats in the dialog, a stronger lit state;
-  - **regular:** a standard building;
-  - **minor:** a small structure (stall, shed, sign) with a shorter dialog.
-- **Text fields:** `summary` (the dialog), `stats` (landmarks only, up to three) and `inside` (the page: highlights, story, site). All are EN + PT.
+- **Ordering:** fully chronological by start date. Education, jobs, personal projects and research all sit on the same line. The order is derived from each stop's `start` field and is never maintained by hand. A test asserts the sort.
+- **Kind:** `education` | `work` | `project` | `next`. The quick view groups the career by it (amended 2026-12-24: it used to pick a generic building; every stop has its own now).
+- **Weight (amended 2026-12-24):** a stop's own building gives it its weight, so stops no longer carry an emphasis. Personal projects share one stop (§3.8).
+- **Text fields:** `summary` (the dialog), `stats` (up to three) and `inside` (the page: highlights, story, site). All are EN + PT.
 - **Place:** `rio-preto` | `campinas` | `road`: where the stop happened, which sets the city behind it (§3.2). Next is on the road.
-- Adding a stop is a content change only: a new entry with a kind, emphasis and place, and the scene places it.
+- Adding a stop is a new entry with a kind and a place, plus its building's design (`docs/adding-a-building.md`); the scene places it. A test fails for a stop without a building.
 
-| Stop | Kind | Emphasis | When | Role (draft) | Stats |
-|---|---|---|---|---|---|
-| ETEC | education | regular | [dates] | technician in systems development | — |
-| Investyo, the TCC (amended 2026-12-23) | project | minor | Nov 2022 | final project (TCC) at ETEC: an app for financial education | — |
-| Unicamp | education | regular | Mar 2023 – 2028 | BSc computer science | — |
-| Symtropy (amended 2026-12-24) | work | regular | Jul 2023 – Aug 2024 | from trainee to systems architect | — |
-| Advolve (amended 2026-12-24) | work | regular | Aug 2024 – Jun 2025 | software engineering · from intern to trainee | — |
-| ALL TAX (amended 2026-12-24) | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
-| EvidenceOne (amended 2026-12-24) | work | landmark | Oct 2025 – now | co-founder · engineering lead | 1,000 users · 93% backend commits · v4 SDK on npm |
-| Doctor Assistant (amended 2026-12-24) | work | landmark | Jan 2026 – now | software engineer · product & reliability | 76% backend commits since Jun 2026 · 22→0 stuck reports/wk · 1.1M events, 0 failed |
-| Projects (amended 2026-12-24) | project | regular | 2024 – now | a neighborhood, one building for each (§3.8) | — |
-| Next (amended 2026-12-24) | next | — | from here on | the next stop | — |
+| Stop | Kind | When | Role (draft) | Stats |
+|---|---|---|---|---|
+| ETEC | education | Feb 2020 – Dec 2022 | technician in systems development | — |
+| Investyo, the TCC (amended 2026-12-23) | project | Nov 2022 | final project (TCC) at ETEC: an app for financial education | — |
+| Unicamp | education | Mar 2023 – 2028 | BSc computer science | — |
+| Symtropy (amended 2026-12-24) | work | Jul 2023 – Aug 2024 | from trainee to systems architect | — |
+| Advolve (amended 2026-12-24) | work | Aug 2024 – Jun 2025 | software engineering · from intern to trainee | — |
+| ALL TAX (amended 2026-12-24) | work | Jun 2025 – Oct 2025 | software engineer · full stack | — |
+| EvidenceOne (amended 2026-12-24) | work | Oct 2025 – now | co-founder · engineering lead | 1,000 users · 93% backend commits · v4 SDK on npm |
+| Doctor Assistant (amended 2026-12-24) | work | Jan 2026 – now | software engineer · product & reliability | 76% backend commits since Jun 2026 · 22→0 stuck reports/wk · 1.1M events, 0 failed |
+| Projects (amended 2026-12-24) | project | 2024 – now | a neighborhood, one building for each (§3.8) | — |
+| Next (amended 2026-12-24) | next | from here on | the next stop | — |
 
 The rows are shown in the current best-known order; the real order comes from the dates. Draft bodies come from the design canvas (`Journey.dc.html`) and move into `stops.ts` in phase 2. PT is drafted then too; all wording is refined hands-on.
 
@@ -318,7 +316,7 @@ Decided with André: personal projects aren't stops. They share one, drawn as a 
 | Hosting | Vercel, `*.vercel.app` for now | Buy a domain upfront | Free and zero-config for Next.js. The domain can be added at any time without code changes. |
 | Git workflow | One branch + PR per coherent block of issues (e.g. banner + horizon scene), with CI and a Vercel preview (changed 2026-12-21) | Commit straight to main; one PR per issue (the first plan) | Main is production. A preview link lets André review visual work on a real URL before it goes live. Grouping issues that only make sense together keeps the number of reviews down without making any one of them sprawl. |
 | Stop ordering | Strict chronology by start date; personal projects share one stop, their neighborhood (§3.8, amended 2026-12-24) | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
-| Building variety | Buildings chosen by kind + emphasis | A hand-drawn unique building per stop | New stops cost no scene code. Unique art can still override a stop later, hands-on. |
+| Building variety | A building of its own per stop, over a shared mechanism (changed 2026-12-24) | Buildings chosen by kind + emphasis (the first plan, and what stood there until each stop had its own) | Each place has something to say that a generic office doesn't. A new stop costs only a design and its copy. |
 | Engine authorship | Claude builds the engine phases (4, 6) test-first, and André reviews each PR (changed 2026-12-21) | Pair mode, with André writing the implementation (the first plan) | André can no longer drive pairing sessions. Reviewing every PR keeps him in control of what goes into the engine. |
 | Build order | Whole structure first with placeholders (phases 1–8), then a hands-on design pass (9), then launch (10) | Designing each part as it's built | André wants the mechanics running end to end before spending effort on looks and wording. Design decisions are better made on a working site than on isolated parts. |
 | Banner variant | Maximal | Minimal | A strong first impression, and its landscape continues straight into the horizon walk. |

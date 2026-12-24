@@ -42,7 +42,7 @@ export type World = {
 
 /** The walker, on his feet; resting at a stop with a bench, he sits on it. */
 function walkerLayer(buildings: readonly Building[]): Layer {
-  const benches = buildings.filter(({ id }) => STOP_ART[id]?.hasBench).map(({ x }) => x);
+  const benches = buildings.filter(({ id }) => STOP_ART[id].hasBench).map(({ x }) => x);
   return {
     name: "walker",
     factor: 1,

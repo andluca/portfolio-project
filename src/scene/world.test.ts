@@ -48,31 +48,23 @@ function earthRows(grid: ReturnType<typeof paintGrid>, x: number): number {
 }
 
 describe("drawWorld", () => {
-  describe.each(layouts)("on a $name grid", (layout) => {
-    it.each(views)("paints every art pixel, in whole pixels and palette colors (%s view)", (_, viewFor) => {
-      const ops = drawWorld(layout, 0, viewFor(layout));
+  it("covers every art pixel of any screen, in whole pixels and palette colors, with the soil along the bottom", () => {
+    for (const { name, ...grid } of layouts) {
+      for (const [seen, viewFor] of views) {
+        const ops = drawWorld(grid, 0, viewFor(grid));
+        const painted = paintGrid(ops, grid);
 
-      for (const op of ops) {
-        expect([op.x, op.y, op.width, op.height].every(Number.isInteger)).toBe(true);
-        expect(op.width).toBeGreaterThan(0);
-        expect(op.height).toBeGreaterThan(0);
-        expect(palette).toHaveProperty(op.color);
+        expect(ops.every((op) => [op.x, op.y, op.width, op.height].every(Number.isInteger) && op.width > 0 && op.height > 0 && op.color in palette), `${name}, ${seen}`).toBe(true);
+        expect(painted.flat().every((color) => color !== undefined), `${name}, ${seen}`).toBe(true);
+        expect(painted.at(-1)!.every((color) => EARTH.has(color ?? "")), `${name}, ${seen}`).toBe(true);
       }
-      expect(paintGrid(ops, layout).flat().every((color) => color !== undefined)).toBe(true);
-    });
+    }
+  });
 
-    it.each(views)("keeps the soil along the whole bottom row (%s view)", (_, viewFor) => {
-      const grid = paintGrid(drawWorld(layout, 0, viewFor(layout)), layout);
+  it("sits the ground line lower in the banner than in the walk, so the banner shows more sky", () => {
+    const grid = layouts[0];
 
-      expect(grid[layout.artHeight - 1].every((color) => EARTH.has(color ?? ""))).toBe(true);
-    });
-
-    it("sits the ground line lower in the banner than in the walk, so the banner shows more sky", () => {
-      const banner = paintGrid(drawWorld(layout, 0, BANNER_VIEW), layout);
-      const walk = paintGrid(drawWorld(layout, 0, WALK_VIEW), layout);
-
-      expect(earthRows(banner, 0)).toBeLessThan(earthRows(walk, 0));
-    });
+    expect(earthRows(paintGrid(drawWorld(grid, 0, BANNER_VIEW), grid), 0)).toBeLessThan(earthRows(paintGrid(drawWorld(grid, 0, WALK_VIEW), grid), 0));
   });
 
   describe("parallax", () => {

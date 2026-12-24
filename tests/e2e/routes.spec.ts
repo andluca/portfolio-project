@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { walkStops } from "../../src/domain/stops";
 
@@ -51,4 +52,19 @@ test("ships none of the stops' text, nor the schema library, in the home page's 
   expect(code.length).toBeGreaterThan(0);
   for (const stop of walkStops) expect(code, stop.id).not.toContain(stop.summary.en);
   expect(code).not.toContain("ZodError");
+});
+
+// The launch gate (spec, phase 10) is 150 KB; the page is over it, mostly React and Next. Until that's
+// settled, this holds the line: what the HTML asks for up front, for a browser that knows modules.
+test("asks for no more script up front than it does today", async ({ request }) => {
+  const LIMIT_KB = 170;
+  const html = await (await request.get("/")).text();
+  const sources = [...html.matchAll(/<script[^>]*>/g)]
+    .map(([tag]) => tag)
+    .filter((tag) => !/nomodule/i.test(tag))
+    .flatMap((tag) => tag.match(/src="([^"]+\.js)"/)?.[1] ?? []);
+  const sizes = await Promise.all([...new Set(sources)].map(async (src) => gzipSync(await (await request.get(src)).body()).length));
+
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(sizes.reduce((total, size) => total + size, 0) / 1024).toBeLessThanOrEqual(LIMIT_KB);
 });

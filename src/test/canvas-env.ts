@@ -7,10 +7,11 @@ import { vi } from "vitest";
  * and `vi.unstubAllGlobals()`.
  */
 export function stubCanvasEnvironment(size = { width: 960, height: 540 }) {
-  let fills = 0;
+  let paints = 0;
   let containerSize = size;
   const resizeCallbacks = new Set<() => void>();
-  const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => fills++, clearRect: () => {} };
+  const context = { imageSmoothingEnabled: true, fillStyle: "", fillRect: () => paints++, clearRect: () => {}, putImageData: () => paints++ };
+  vi.stubGlobal("ImageData", class {});
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => containerSize as DOMRect);
   vi.stubGlobal(
@@ -46,8 +47,8 @@ export function stubCanvasEnvironment(size = { width: 960, height: 540 }) {
   );
 
   return {
-    /** How many rects have been filled so far. */
-    fills: () => fills,
+    /** How many times something has been painted on a canvas so far. */
+    paints: () => paints,
     /** Resizes the canvas container and notifies its ResizeObservers. */
     resizeContainer(width: number, height: number) {
       containerSize = { width, height };

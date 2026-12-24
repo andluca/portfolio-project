@@ -8,7 +8,6 @@ function makeStop(overrides: Record<string, unknown> = {}) {
     id: "acme",
     org: "Acme",
     kind: "work",
-    emphasis: "regular",
     place: "campinas",
     start: "2024-08",
     end: "2025-06",
@@ -47,12 +46,9 @@ describe("StopSchema", () => {
     expect(StopSchema.safeParse(makeStop({ start: "2025-06", end: "2024-08" })).success).toBe(false);
   });
 
-  it("allows stats only on landmarks, up to three", () => {
-    expect(StopSchema.safeParse(makeStop({ stats: [stat] })).success).toBe(false);
-    expect(StopSchema.safeParse(makeStop({ emphasis: "landmark", stats: [stat, stat, stat] })).success).toBe(true);
-    expect(
-      StopSchema.safeParse(makeStop({ emphasis: "landmark", stats: [stat, stat, stat, stat] })).success,
-    ).toBe(false);
+  it("allows up to three stats", () => {
+    expect(StopSchema.safeParse(makeStop({ stats: [stat, stat, stat] })).success).toBe(true);
+    expect(StopSchema.safeParse(makeStop({ stats: [stat, stat, stat, stat] })).success).toBe(false);
   });
 
   // Spec §3.6: a stop with a building can have a page inside it.
