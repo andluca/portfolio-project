@@ -18,6 +18,9 @@ type Props = {
   onGoInside?: (href: string) => void;
 };
 
+/** A summary past this many characters gets a wider card, so it stays above the building instead of over it. */
+const LONG_SUMMARY = 220;
+
 /**
  * The current stop's dialog (spec §3.2). Short by default, so it reads in about three seconds:
  * name, dates, role, summary and the numbers. "More", Enter, ↑ or E expand it with the details
@@ -31,7 +34,7 @@ export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Prop
   const headingId = `stop-${view.id}`;
   const detailsId = `stop-${view.id}-details`;
   return (
-    <section ref={dialogRef} aria-labelledby={headingId} className="absolute left-5 top-20 flex max-h-[calc(100svh-11rem)] max-w-md flex-col gap-3 overflow-y-auto bg-ink/95 p-6 text-paper sm:left-16">
+    <section ref={dialogRef} aria-labelledby={headingId} className={`absolute left-5 top-20 flex max-h-[calc(100svh-11rem)] ${view.summary.length > LONG_SUMMARY ? "max-w-2xl" : "max-w-md"} flex-col gap-3 overflow-y-auto bg-ink/95 p-6 text-paper sm:left-16`}>
       <StopSummary view={view} locale={locale} headingId={headingId} heading="h2" />
       {canExpand ? (
         <button

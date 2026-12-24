@@ -17,7 +17,7 @@ Personal portfolio: a pixel-art banner, then a scroll-driven horizon where an av
 
 # Conventions
 - Code is written test-first with the tdd skill. The refactor step is where the structure gets decided, so each one leaves written findings.
-- Text is always HTML, never painted on the canvas, so it stays accessible, translatable and indexable.
+- Text is always HTML, never painted on the canvas, so it stays accessible, translatable and indexable. The one exception is a building's real sign (spec §3.6).
 - Every user-facing string lives in src/content/ with both EN and PT; components never hardcode copy.
 - Anything about André's career goes through the portfolio-domain skill first: disclosure follows an allowlist, and getting it wrong is the costliest mistake in this repo.
 - Colors, art and motion feel are decided hands-on with André. Propose options; don't finalize them alone.

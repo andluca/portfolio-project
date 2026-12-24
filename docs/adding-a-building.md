@@ -19,9 +19,9 @@ export const unicamp = defineBuilding({
   // The room inside: its shell, the furniture of its type, André's place, and its own things.
   interior: {
     room: { width: 200, height: 84, wall: "paper", dado: "wallBlue", floor: "lightGray", floorSpeck: "concreteShade" },
-    kind: "lab", // a room type: lab, classroom (add one in scene/interior.ts once, for every building)
+    kind: "lab", // a room type: lab, classroom, auditorium (add one in scene/interior.ts once, for every building)
     furniture: [62, 86, 110],
-    andreAt: 36,
+    andreAt: 36, // clear of the middle, where the sheet's handle sits on phones (a test checks)
     dress(pen, { stand }) {},
   },
 });
@@ -31,7 +31,9 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 
 - Draw in art pixels with palette colors only (pixel-craft). `isLit` is true once the walker has reached the stop: light whatever should glow.
 - A door opens by sliding (two leaves part; glass gets a `shine`) or swinging (one leaf narrows; it can have a `window` that lights and a `knob`). `raise` lifts its sill off the ground.
-- Click reach is measured from the drawing; there's nothing to set.
+- Click reach is measured from the drawing; there's nothing to set. Keep the whole building within 74 columns of the stop on each side.
+- About 60 rows is as tall as a building goes before the card covers it on a short window.
+- Tall palms: `imperialPalm` in `scene/places/kit.ts`. A real sign may carry the stop's name (spec §3.6), nothing else.
 - Preview it in the real scene before coding it in (the design is decided with André).
 
 ## 2. The copy: `src/content/stops.ts`

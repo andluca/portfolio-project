@@ -124,6 +124,12 @@ export const palette = {
   pitch: "#5ccf4a",
   guarani: "#1f9e4a",
 
+  // Unicamp's Ciclo Básico: tan brick, weathered concrete
+  basicoBrick: "#b8794a",
+  basicoBrickDark: "#96603a",
+  basicoConcrete: "#857a68",
+  basicoConcreteShade: "#665d4f",
+
   // André: brown skin, dark hair, a dark green tee, khaki cargo pants, grey sneakers (issue 010)
   hair: "#1f140e",
   skin: "#a86b45",

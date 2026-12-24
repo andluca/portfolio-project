@@ -1,6 +1,6 @@
 import type { PaletteColor } from "../draw-op";
 import type { Interior } from "../interior";
-import type { Pen } from "../places/kit";
+import { imperialPalm, type Pen } from "../places/kit";
 import { defineBuilding, type Door } from "./building";
 
 /**
@@ -16,15 +16,6 @@ const HALF = WIDTH / 2;
 const OVERHANG = 2;
 /** The glass entrance: two leaves that slide apart, in a steel frame. */
 const DOOR: Door = { width: 14, height: 12, raise: 1, frame: "roadDark", opens: "slide", leaf: "towerWindow", shine: "skyLow", mullion: "roadDark" };
-
-function imperialPalm(pen: Pen, x: number, height: number, base: number): void {
-  pen(x, base - height, 2, height, "towerShade");
-  pen(x, base - height, 1, height, "lightGray");
-  pen(x, base - height - 4, 2, 4, "treeLight");
-  const top = base - height - 4;
-  const fronds = [[-6, 0, 6], [2, 0, 6], [-9, 1, 4], [7, 1, 4], [-11, 2, 3], [10, 2, 3], [-12, 3, 2], [12, 3, 2], [-3, -1, 8], [-1, -2, 4]] as const;
-  for (const [dx, dy, width] of fronds) pen(x + dx, top + dy, width, 1, dy < 1 ? "palm" : "tree");
-}
 
 function globeLamp(pen: Pen, x: number, base: number, isLit: boolean): void {
   pen(x, base - 13, 1, 13, "lightGray");

@@ -70,6 +70,16 @@ export function palm(pen: Pen, x: number, height: number, base: number): void {
   for (const [dx, dy, w] of [[-3, 0, 3], [1, 0, 3], [-2, -1, 5], [-4, 1, 2], [3, 1, 2]] as const) pen(x + dx, base - height + dy, w, 1, "palm");
 }
 
+/** An imperial palm up close: a tall pale trunk two columns wide, a green crownshaft, a wide crown of 26 columns. */
+export function imperialPalm(pen: Pen, x: number, height: number, base: number): void {
+  pen(x, base - height, 2, height, "towerShade");
+  pen(x, base - height, 1, height, "lightGray");
+  pen(x, base - height - 4, 2, 4, "treeLight");
+  const top = base - height - 4;
+  const fronds = [[-6, 0, 6], [2, 0, 6], [-9, 1, 4], [7, 1, 4], [-11, 2, 3], [10, 2, 3], [-12, 3, 2], [12, 3, 2], [-3, -1, 8], [-1, -2, 4]] as const;
+  for (const [dx, dy, width] of fronds) pen(x + dx, top + dy, width, 1, dy < 1 ? "palm" : "tree");
+}
+
 /** A residential or office tower with a grid of windows and one of a few rooftops. Hazy towers stand further back. */
 export function tower(pen: Pen, x: number, width: number, height: number, seed: number, base: number, isHazy = false): void {
   const colors = isHazy ? HAZY_TOWERS : TOWERS;

@@ -64,6 +64,30 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   });
 }
 
+// Unicamp's text is twice ETEC's, and its card grew down over the building. On a short window, like André's:
+test.describe("on a short window", () => {
+  test.use({ viewport: { width: 1507, height: 700 } });
+
+  test("keeps every stop's card above its building, in both locales", async ({ page }) => {
+    const short = walkLayout(700, placeStops(walkStops).map((placed) => placed.x));
+    for (const path of ["/", "/pt"]) {
+      await page.goto(path);
+      await expect(page.locator('[data-walk="ready"]')).toBeAttached();
+      for (const { id, org } of withPage) {
+        const stop = walkStops.findIndex((each) => each.id === id);
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), stopScroll(stop, short));
+        const card = page.locator(`section[aria-labelledby="stop-${id}"]`);
+        await expect(card.getByRole("heading", { name: org })).toBeVisible();
+        const box = (await card.boundingBox())!;
+
+        // Buildings stand on a ground line 54 of the 270+ art rows up, and rise about 60 rows from it.
+        const artPixel = Math.floor(700 / 270);
+        expect(box.y + box.height, `${id} at ${path}`).toBeLessThanOrEqual(700 - (54 + 60) * artPixel);
+      }
+    }
+  });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

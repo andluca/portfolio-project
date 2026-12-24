@@ -11,7 +11,7 @@ import { drawWith, type Pen } from "./places/kit";
 export type Room = { width: number; height: number; wall: PaletteColor; dado: PaletteColor; floor: PaletteColor; floorSpeck: PaletteColor };
 
 /** What a room type furnishes it with. More come with the other buildings (office, workshop). */
-export type RoomKind = "lab" | "classroom";
+export type RoomKind = "lab" | "classroom" | "auditorium";
 
 /** Where things go in a room: people and furniture stand on `stand`, the wall meets the floor at `wallBottom`. */
 export type RoomFrame = { width: number; height: number; stand: number; wallBottom: number };
@@ -99,7 +99,32 @@ function schoolChair(pen: Pen, x: number, stand: number): void {
   pen(x + 6, stand - 5, 1, 5, "roadDark");
 }
 
-const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair };
+const TIERS = { count: 5, width: 12, rise: 5 };
+
+/**
+ * A lecture hall's bank of seats, seen from the side, facing right: tiers rising to the left, each
+ * with its crimson seat, its dark back and the white writing board folded on it. 61 columns.
+ */
+function seatBank(pen: Pen, x: number, stand: number): void {
+  const floor = stand - 5;
+  for (let tier = 0; tier < TIERS.count; tier++) {
+    const left = x + (TIERS.count - 1 - tier) * TIERS.width;
+    const top = floor - tier * TIERS.rise;
+    // the step, its edge lit
+    pen(left, top, TIERS.width, floor - top + 1, "concreteShade");
+    pen(left, top, TIERS.width, 1, "concrete");
+    // the seat: leg, cushion, back, the writing board on the back of the row ahead
+    pen(left + 4, top - 3, 1, 3, "ink");
+    pen(left + 2, top - 4, 6, 2, "locomotiveRed");
+    pen(left + 1, top - 10, 2, 7, "locomotiveRed");
+    pen(left, top - 10, 1, 10, "ink");
+    pen(left - 1, top - 11, 3, 1, "white");
+    pen(left + 10, top - 8, 1, 8, "ink");
+    pen(left + 7, top - 8, 4, 1, "white");
+  }
+}
+
+const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair, auditorium: seatBank };
 
 /** Art pixels he covers per frame walking in a room: the walk's pace on the horizon. */
 export const ROOM_STEP = 3;

@@ -1,3 +1,18 @@
+### 2026-12-23 — Unicamp: the plate, the Ciclo Básico and a lecture hall
+
+The first stop made on the shared mechanism: a design and its copy. André sent three photos: "the right is to have the plate and use the basic cycle 1 as reference to the building", and a lecture hall for the inside.
+
+- **Outside:** the UNICAMP plate on its flowerbed, on the road's side; the Ciclo Básico 1's two wings of tan brick, white slabs and weathered concrete opening in a V around the passage, which is the door (the campus trees seen through it); four imperial palms with their flowering bushes. Reached, the galleries and the lamps under the slabs light up, like the night photo.
+- **Inside:** a new room type, the auditorium (a bank of tiered crimson seats), with the three double boards (a binary tree, a curve, lines of a proof, as shapes), the curved bench, the handrail and the projector.
+- **Copy:** André's text (PT), lightly fixed ("bicho (calouro)", the comma splices, "me evoluiu" → "me fez evoluir", "todo minha" → "toda a minha") and translated to EN. The four highlights come from it.
+- **Shared fixes it brought out:** his text is twice ETEC's, and at his window size the card grew down over the building: a long summary gets a wider card now. On phones the sheet's handle covered his feet: every room keeps him clear of it. Both are tested for every stop, as is every room drawing within its walls.
+- **The sign** breaks "no text on the canvas" on purpose: spec §3.6 allows a building's real sign, with the stop's name only.
+- Snapshots re-baselined on purpose: Unicamp's card, and Symtropy's, where Unicamp shows next door.
+
+**Refactor:** the imperial palm moved from ETEC to the kit, with two users now. Going in, the way back, Back, the second time in and the page's tests needed no new code: they run over every stop with a page.
+
+**Next:** Symtropy.
+
 ### 2026-12-23 — one building mechanism for every stop
 
 André: "if you didn't abstract the building mechanic into an universal class that can be enjoyed all the 12 stops, it's wrong; the ideal is that we are able to focus only on the building and on the copy". Most of it was shared already (route, page, transition both ways, Back, the sheet, the room's walking, the tests, which loop over every stop). What wasn't: each building drew and opened its own door (the part the transition depends on), set its click reach by hand, and was registered twice. Now a stop is one `defineBuilding({ facade, door, front?, interior })`: the door is described (size, frame, slide or swing, leaf, window, knob) and drawn by the shared code, on the stop; the reach is measured from the drawing; `STOP_BUILDINGS` is the one registry. ETEC and the pig moved onto it pixel-identical (no snapshot changed). `docs/adding-a-building.md` says what a stop needs, design and copy, and what it gets; CLAUDE.md points to it.

@@ -22,7 +22,7 @@ The look depends on every art pixel landing on a whole number of device pixels. 
 - Colors come from the palette tokens in src/styles/tokens.ts, shared by CSS and canvas. No ad-hoc hex in scene code. The palette isn't final; it is tuned hands-on with André.
 - Everything stands on the shared ground line, so buildings, the avatar and props share a baseline.
 - Sprites: start procedural (character grids in code), move to Aseprite PNG + JSON sheets once a sprite is settled.
-- No text on canvas. Labels, names and dialog are HTML positioned over the scene.
+- No text on canvas. Labels, names and dialog are HTML positioned over the scene. One exception (spec §3.6): a building's real sign, carrying only the stop's name, which its card and page say in HTML.
 
 # Checking it
 - Playwright visual snapshots at 1× and 2× device scale factor, in chromium, firefox and webkit.

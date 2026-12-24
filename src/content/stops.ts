@@ -90,14 +90,32 @@ const raw = [
     end: "2027",
     role: { en: "BSc computer science", pt: "bacharelado em ciência da computação" },
     summary: {
-      en: "Bachelor of Computer Science at the University of Campinas, graduating in 2027.",
-      pt: "Bacharelado em Ciência da Computação na Unicamp, com formatura em 2027.",
+      en: "In 2023 I arrived at Unicamp as a bicho, as freshmen are called here: disoriented, facing a new city and a new life, at the start of a journey I'm still on. So far I consider it the best decision I've made: the challenges and lessons I've had are fundamental, and they shape who I am today, personally and professionally.",
+      pt: "Em 2023 cheguei na Unicamp como um bicho (calouro), desorientado, enfrentando uma nova cidade e uma nova vivência, iniciando uma jornada em que continuo até hoje. Até o momento, considero minha decisão mais acertada: os desafios e aprendizados que tive são fundamentais e moldam meu caráter pessoal e profissional de hoje em dia.",
     },
     details: {
-      en: "Bachelor of Computer Science at the University of Campinas (Unicamp), graduating in 2027.",
-      pt: "Bacharelado em Ciência da Computação na Universidade Estadual de Campinas (Unicamp), com formatura em 2027.",
+      en: "In 2023 I arrived at Unicamp as a bicho, as freshmen are called here: disoriented, facing a new city and a new life, at the start of a journey I'm still on. So far I consider it the best decision I've made: the challenges and lessons I've had are fundamental, and they shape who I am today, personally and professionally. I joined student organizations like the computing athletics association, made friends, took part in competitive programming and hackathons, and met people I still build ventures with today. I got involved in research that introduced me to the scientific method, and took courses that changed how I see computing, which made me grow immeasurably as a professional. All my technical and leadership ability comes from years of living Unicamp.",
+      pt: "Em 2023 cheguei na Unicamp como um bicho (calouro), desorientado, enfrentando uma nova cidade e uma nova vivência, iniciando uma jornada em que continuo até hoje. Até o momento, considero minha decisão mais acertada: os desafios e aprendizados que tive são fundamentais e moldam meu caráter pessoal e profissional de hoje em dia. Passei por entidades como a atlética da computação, fiz amizades, participei de programação competitiva e hackathons, e conheci pessoas com quem empreendo até hoje. Me envolvi em pesquisas que me apresentaram o método científico e estudei disciplinas que mudaram minha visão de computação, o que me fez evoluir como profissional de maneira imensurável. Toda a minha capacidade técnica e de liderança vem de anos de vivência na Unicamp.",
     },
     tags: [],
+    inside: {
+      highlights: [
+        { value: { en: "2023", pt: "2023" }, label: { en: "the year I arrived", pt: "o ano em que cheguei" } },
+        { value: { en: "Athletics", pt: "Atlética" }, label: { en: "computing student association", pt: "da computação" } },
+        { value: { en: "Hackathons", pt: "Hackathons" }, label: { en: "and competitive programming", pt: "e programação competitiva" } },
+        { value: { en: "Research", pt: "Pesquisa" }, label: { en: "and the scientific method", pt: "e o método científico" } },
+      ],
+      story: [
+        {
+          en: "In 2023 I arrived at Unicamp as a bicho, as freshmen are called here: disoriented, facing a new city and a new life, at the start of a journey I'm still on. So far I consider it the best decision I've made: the challenges and lessons I've had are fundamental, and they shape who I am today, personally and professionally.",
+          pt: "Em 2023 cheguei na Unicamp como um bicho (calouro), desorientado, enfrentando uma nova cidade e uma nova vivência, iniciando uma jornada em que continuo até hoje. Até o momento, considero minha decisão mais acertada: os desafios e aprendizados que tive são fundamentais e moldam meu caráter pessoal e profissional de hoje em dia.",
+        },
+        {
+          en: "I joined student organizations like the computing athletics association, made friends, took part in competitive programming and hackathons, and met people I still build ventures with today. I got involved in research that introduced me to the scientific method, and took courses that changed how I see computing, which made me grow immeasurably as a professional. All my technical and leadership ability comes from years of living Unicamp.",
+          pt: "Passei por entidades como a atlética da computação, fiz amizades, participei de programação competitiva e hackathons, e conheci pessoas com quem empreendo até hoje. Me envolvi em pesquisas que me apresentaram o método científico e estudei disciplinas que mudaram minha visão de computação, o que me fez evoluir como profissional de maneira imensurável. Toda a minha capacidade técnica e de liderança vem de anos de vivência na Unicamp.",
+        },
+      ],
+    },
   },
   {
     id: "symtropy",

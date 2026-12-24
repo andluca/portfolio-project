@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STOP_SPACING } from "@/domain/world";
 import type { DrawOp } from "../draw-op";
-import { roomFrame } from "../interior";
+import { drawInterior } from "../interior";
 import { drawWith } from "../places/kit";
 import { paintGrid } from "../testing";
 import { STOP_ART, STOP_INTERIORS } from ".";
@@ -46,8 +46,19 @@ describe.each(Object.entries(STOP_INTERIORS))("the %s room", (_, interior) => {
     expect(interior.andreAt).toBeLessThan(interior.room.width - 10);
   });
 
-  it("furnishes it on the floor, within the room", () => {
-    for (const x of interior.furniture) expect(x).toBeGreaterThanOrEqual(0);
-    expect(roomFrame(interior.room).stand).toBeLessThan(interior.room.height);
+  // On phones the sheet's handle covers the middle of the floor: 72 CSS px, at 1.5 to the art pixel.
+  it("stands André clear of the sheet's handle, so his feet show on phones", () => {
+    const [middle, half, andre] = [interior.room.width / 2, 24, 10];
+
+    expect(interior.andreAt + andre <= middle - half || interior.andreAt >= middle + half).toBe(true);
+  });
+
+  it("draws everything within its walls, floor and ceiling", () => {
+    for (const { x, y, width, height } of drawInterior(interior)) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(interior.room.width);
+      expect(y + height).toBeLessThanOrEqual(interior.room.height);
+    }
   });
 });
