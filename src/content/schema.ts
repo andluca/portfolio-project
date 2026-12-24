@@ -75,7 +75,7 @@ export type Stop = z.infer<typeof StopSchema>;
 export const StopsSchema = z.array(StopSchema);
 
 /** The buildings a project can have in the neighborhood (scene/neighborhood/buildings); a house, in its own color, if it doesn't say. */
-export const PROJECT_BUILDINGS = ["house", "shop", "warehouse", "observatory", "studio", "garage", "cinema", "lab"] as const;
+export const PROJECT_BUILDINGS = ["house", "shop", "warehouse", "observatory", "studio", "venue", "petHouse", "cinema", "lab"] as const;
 export type ProjectBuilding = (typeof PROJECT_BUILDINGS)[number];
 /** Where a project's link goes. A site is named by its address, the rest in ui.ts. */
 export const PROJECT_LINKS = ["site", "code", "server", "client", "npm"] as const;

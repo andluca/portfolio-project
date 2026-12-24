@@ -166,15 +166,58 @@ const studio: Draw = (pen, x, y) => {
   pane(pen, x + 33, y + 31, 9, 5);
 };
 
-/** A garage, open, its back wall covered in sticky notes. */
-const garage: Draw = (pen, x, y, seed) => {
-  wall(pen, x, y, "concrete", "concreteShade");
-  gable(pen, x, y, "slabBand", "roadDark");
-  pen(x + 5, y + 27, 38, H - 27, "ink");
-  pen(x + 6, y + 28, 36, H - 28, "offWhite");
-  const notes: readonly PaletteColor[] = ["glassYellow", "ipePink", "lakeLight", "limeLight", "orange"];
-  for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) pen(x + 8 + k * 5, y + 29 + row * 4 + (Math.floor(jitter(k + row)) % 2), 3, 3, notes[Math.floor(jitter(seed + row * 9 + k) * notes.length)]);
-  pen(x + 20, y + 40, 8, 2, "wood");
+/** A venue: a ticket as big as its roof, spotlights at its corners, curtains drawn at the door. */
+const venue: Draw = (pen, x, y) => {
+  wall(pen, x, y, "navyLight", "navyDeep");
+  flat(pen, x, y, "navy", "navyDeep");
+  // the ticket, its stub torn along a dotted line, a star on it
+  pen(x + 8, y + 5, 32, 13, "sun");
+  pen(x + 8, y + 5, 32, 1, "sunCore");
+  for (const dx of [6, 38]) pen(x + dx, y + 9, 4, 5, "navy");
+  for (let k = 0; k < 13; k += 3) pen(x + 30, y + 6 + k, 1, 1, "redOrange");
+  for (const [dx, dy, width] of [[18, 7, 2], [17, 9, 4], [15, 10, 8], [16, 12, 6], [16, 14, 2], [20, 14, 2]] as const) pen(x + dx, y + dy, width, dy === 10 ? 2 : dy === 12 ? 2 : 2, "redOrange");
+  for (const dx of [32, 34, 36]) pen(x + dx, y + 8, 1, 7, "ink");
+  // the lights
+  for (const [dx, color] of [[3, "ipePink"], [43, "limeLight"]] as const) {
+    pen(x + dx, y + 3, 3, 3, color);
+    pen(x + dx, y + 18, 3, 3, color === "ipePink" ? "lakeLight" : "orange");
+  }
+  // the front: posters lit from below, a curtain on each side of the way in
+  for (const dx of [5, 33]) {
+    pen(x + dx, y + 30, 10, 9, "ink");
+    pen(x + dx + 1, y + 31, 8, 7, dx === 5 ? "ipePink" : "limeLight");
+    pen(x + dx + 3, y + 33, 4, 5, "ink");
+    pen(x + dx, y + 40, 10, 1, "sun");
+  }
+  door(pen, x, y, "ink", "sun");
+  pen(x + 20, y + 31, 2, 11, "redOrange");
+  pen(x + 26, y + 31, 2, 11, "redOrange");
+};
+
+/** A pet's house: a paw on the roof, a bone over the door, the dog out in front. */
+const petHouse: Draw = (pen, x, y) => {
+  wall(pen, x, y, "wallYellow", "stoneDark");
+  gable(pen, x, y, "orange", "roof");
+  // the paw
+  pen(x + 19, y + 11, 10, 8, "white");
+  pen(x + 18, y + 13, 12, 5, "white");
+  for (const [dx, dy] of [[14, 8], [19, 4], [25, 4], [30, 8]] as const) pen(x + dx, y + dy, 4, 5, "white");
+  // the bone
+  pen(x + 19, y + 27, 10, 2, "white");
+  for (const dx of [17, 28]) for (const dy of [25, 28]) pen(x + dx, y + dy, 3, 3, "white");
+  door(pen, x, y, "wood", "groundDark");
+  pane(pen, x + 6, y + 31, 7, 5);
+  // the dog, sitting
+  const [dogX, dogY] = [x + 34, y + 30];
+  pen(dogX + 1, dogY + 4, 6, 8, "woodLight");
+  pen(dogX, dogY, 7, 5, "woodLight");
+  pen(dogX - 1, dogY, 2, 4, "wood");
+  pen(dogX + 6, dogY, 2, 4, "wood");
+  pen(dogX + 2, dogY + 2, 1, 1, "ink");
+  pen(dogX + 5, dogY + 2, 1, 1, "ink");
+  pen(dogX + 3, dogY + 3, 2, 1, "ink");
+  pen(dogX + 1, dogY + 5, 6, 1, "redOrange");
+  pen(dogX + 2, dogY + 7, 4, 4, "bone");
 };
 
 /** A cinema: bulbs around its marquee, posters by the door, and the avocado it's named for on the roof. */
@@ -207,7 +250,7 @@ const lab: Draw = (pen, x, y) => {
   door(pen, x, y, "white", "emeraldDeep");
 };
 
-const DRAW: Record<ProjectBuilding, Draw> = { house, shop, warehouse, observatory, studio, garage, cinema, lab };
+const DRAW: Record<ProjectBuilding, Draw> = { house, shop, warehouse, observatory, studio, venue, petHouse, cinema, lab };
 
 /** A project's building with its footprint's top-left corner at (x, y); `seed` varies the details. */
 export function drawBuilding(pen: Pen, kind: ProjectBuilding, x: number, y: number, seed: number): void {

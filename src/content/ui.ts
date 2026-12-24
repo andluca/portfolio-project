@@ -14,7 +14,7 @@ const en = {
   },
   dialog: { stats: "Numbers", goInside: "Go inside" },
   /** The page inside a stop's building (spec §3.6). */
-  inside: { back: "Back to the horizon", next: "Next: {name}", highlights: "Highlights", pull: "Pull up to read", visit: "Open {site}" },
+  inside: { back: "Back to the horizon", backShort: "Back", next: "Next: {name}", highlights: "Highlights", pull: "Pull up to read", visit: "Open {site}" },
   /** The projects' neighborhood (spec §3.8). */
   projects: {
     map: "The neighborhood",
@@ -63,7 +63,7 @@ const pt: UiStrings = {
     region: "A caminhada",
   },
   dialog: { stats: "Números", goInside: "Entrar" },
-  inside: { back: "Voltar ao horizonte", next: "Próxima: {name}", highlights: "Destaques", pull: "Puxe para ler", visit: "Acessar {site}" },
+  inside: { back: "Voltar ao horizonte", backShort: "Voltar", next: "Próxima: {name}", highlights: "Destaques", pull: "Puxe para ler", visit: "Acessar {site}" },
   projects: {
     map: "O bairro",
     hint: "setas pra andar, ou clique onde ir",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { drawWalker, WALK_STEP_MS, walkerFrame, walkStrip } from "./avatar";
+import { comingOutAt, GOING_IN_FRAME_MS, goingInAt } from "./going-in";
 import { hillHeightAt, hillX } from "./hill";
 import { layerFrame } from "./layer";
 import { paintGrid } from "./testing";
@@ -103,5 +104,31 @@ describe("drawWalker", () => {
       expect(height(hill, true)).toBeLessThan(height(hill));
       expect(bottom(hill, true)).toBe(bottom(hill));
     });
+  });
+});
+
+// Spec §3.8: a building that's a street has no door: he walks up it, away from us.
+describe("walking up a street", () => {
+  const grid = { artWidth: 480, artHeight: 270 };
+  const walker = { x: 240, mode: "idle" as const, facing: "right" as const };
+  const box = (frame: ReturnType<typeof goingInAt>) => {
+    const ops = drawWalker(layerFrame(grid, 0, { camera: { x: 0, y: 0 }, walker, doorway: { x: 240, frame, isStreet: true } }, 1));
+    const [top, bottom] = [Math.min(...ops.map((op) => op.y)), Math.max(...ops.map((op) => op.y + op.height))];
+    return { bottom, height: bottom - top };
+  };
+
+  it("takes him further up and makes him smaller at every step, and he never disappears", () => {
+    const steps = Array.from({ length: 9 }, (_, step) => box(goingInAt(step * GOING_IN_FRAME_MS)));
+
+    steps.slice(1).forEach((step, i) => {
+      expect(step.bottom).toBeLessThan(steps[i].bottom);
+      expect(step.height).toBeLessThanOrEqual(steps[i].height);
+    });
+    expect(steps.at(-1)!.height).toBeLessThan(steps[0].height);
+    expect(steps.at(-1)!.height).toBeGreaterThan(0);
+  });
+
+  it("brings him back to the same spot coming out", () => {
+    expect(box(comingOutAt(10_000))).toEqual(box(goingInAt(0)));
   });
 });

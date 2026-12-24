@@ -20,6 +20,18 @@ const raw = [
     links: [{ kind: "site", href: "https://lenepresentes.com.br" }],
   },
   {
+    id: "eyon-tickets",
+    name: "Eyon Tickets",
+    start: "2026-07",
+    building: "venue",
+    summary: {
+      en: "Where students buy tickets for university parties and events. I built its whole payment system: checkout, the organizers' accounts, confirmation, refunds and disputes.",
+      pt: "Onde estudantes compram ingressos de festas e eventos universitários. Construí o sistema de pagamentos inteiro: checkout, conta dos organizadores, confirmação, reembolsos e disputas.",
+    },
+    tags: ["TypeScript", "React", "Firebase"],
+    links: [{ kind: "site", href: "https://eyontickets.com.br" }],
+  },
+  {
     id: "talktostellar",
     name: "TalkToStellar",
     start: "2026-05",
@@ -65,6 +77,18 @@ const raw = [
     ],
   },
   {
+    id: "jam-conectt",
+    name: "JAM Conectt",
+    start: "2026-07",
+    building: "petHouse",
+    summary: {
+      en: "A pet's profile behind the QR code on its collar: health records, vaccines, walks. I fixed a lot of its bugs and moved it to the cloud, on Laravel Forge.",
+      pt: "O perfil do pet atrás do QR code da coleira: histórico de saúde, vacinas, passeios. Corrigi muitos bugs e migrei tudo pra nuvem, no Laravel Forge.",
+    },
+    tags: ["Laravel", "PHP", "MySQL"],
+    links: [{ kind: "site", href: "https://app.jamconectt.com.br" }],
+  },
+  {
     id: "voice-prompt",
     name: "Voice Prompt",
     start: "2026-02",
@@ -75,18 +99,6 @@ const raw = [
     },
     tags: ["Python", "Whisper"],
     links: [{ kind: "code", href: "https://github.com/andluca/voice_prompt" }],
-  },
-  {
-    id: "hackathon-wall",
-    name: "Hackathon Wall",
-    start: "2025-10",
-    building: "garage",
-    summary: {
-      en: "A wall for a hackathon's ideas: anyone posts one, everyone sees them.",
-      pt: "Um mural pras ideias de um hackathon: qualquer pessoa posta a sua, todo mundo vê.",
-    },
-    tags: ["Next.js", "Express"],
-    links: [{ kind: "code", href: "https://github.com/andluca/Hackathon-Wall" }],
   },
   {
     id: "rotten-avocados",

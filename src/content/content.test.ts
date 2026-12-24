@@ -11,7 +11,7 @@ import { ui } from "./ui";
  */
 const GLOSSARY = [
   "AI", "IA", "API", "APIs", "B2B", "BSc", "DAG", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
-  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS", "Kotlin", "Web", "Components",
+  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS", "Kotlin", "Web", "Components", "Laravel", "Forge", "QR",
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
   "Scrum", "Ciência", "Computação", "André", "Lucas", "Code",

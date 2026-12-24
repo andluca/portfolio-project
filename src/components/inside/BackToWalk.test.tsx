@@ -32,7 +32,7 @@ describe("BackToWalk", () => {
     allowScrollWalk(true);
     render(
       <WayBack href="/#etec">
-        <BackToWalk href="/#etec">Back</BackToWalk>
+        <BackToWalk href="/#etec" label="Back">Back</BackToWalk>
       </WayBack>,
     );
 
@@ -49,7 +49,7 @@ describe("BackToWalk", () => {
     allowScrollWalk(false);
     render(
       <WayBack href="/#etec">
-        <BackToWalk href="/#etec">Back</BackToWalk>
+        <BackToWalk href="/#etec" label="Back">Back</BackToWalk>
       </WayBack>,
     );
 

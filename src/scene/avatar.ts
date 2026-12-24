@@ -76,10 +76,11 @@ export function walkStep(walker: Walker | undefined, time: number): number {
  */
 export function drawWalker({ walker, left, horizon, time, artWidth, doorway }: LayerFrame): DrawOp[] {
   const shade = doorway?.frame.walker;
-  if (!walker || (shade === "gone" && !doorway?.passage)) return [];
+  if (!walker || (shade === "gone" && !doorway?.passage && !doorway?.isStreet)) return [];
   const grid = walker.isRising ? RISING : walkerFrame(walker.mode, time);
   const x = walker.x - left - Math.floor(grid[0].length / 2);
   const feet = horizon - hillHeightAt(walker.x, artWidth);
+  if (doorway?.isStreet) return walkingUp(doorway, walker.x - left, feet);
   if (doorway?.passage) return walkingIn(doorway, x, feet, doorway.x - left + doorway.passage);
   return spriteOps(grid, shade === "shadow" ? SHADOW : COLORS, x, feet - grid.length, { facing: walker.facing });
 }
@@ -97,6 +98,23 @@ function walkingIn({ frame: { into, facing } }: Doorway, x: number, feet: number
   return spriteOps(grid, COLORS, x + into * PASSAGE_STEP, feet - deeper - grid.length, { facing: into === 0 ? "right" : facing })
     .filter((op) => op.x < edge)
     .map((op) => ({ ...op, width: Math.min(op.width, edge - op.x) }));
+}
+
+/** What's left of his size with each step up a street, and how far each takes him. */
+const AWAY = { shrink: 0.06, rows: 1.2 };
+
+/** Walking up a building's street, away from us and smaller with each step; or back down it, toward us. */
+function walkingUp({ frame: { into, facing } }: Doorway, x: number, feet: number): DrawOp[] {
+  const cycle = facing === "left" ? DOWN_CYCLE : UP_CYCLE;
+  const grid = shrunk(into === 0 ? STANDING : cycle[into % cycle.length], 1 - into * AWAY.shrink);
+  return spriteOps(grid, COLORS, x - Math.floor(grid[0].length / 2), feet - Math.round(into * AWAY.rows) - grid.length);
+}
+
+/** A sprite at a smaller size, by leaving out rows and columns: still whole art pixels. */
+function shrunk(grid: SpriteGrid, scale: number): SpriteGrid {
+  const pick = (size: number) => Array.from({ length: Math.round(size * scale) }, (_, i) => Math.floor((i + 0.5) / scale));
+  const columns = pick(grid[0].length);
+  return pick(grid.length).map((row) => columns.map((column) => grid[row][column]).join(""));
 }
 
 /** André standing, his feet on `feet`: in a building's room (spec §3.6). */
@@ -132,8 +150,11 @@ const LEFT_UP: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..kkkJJJ..", ".....kkk
 const RIGHT_UP: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..jjjkkk..", "..kkk....."];
 const facingUs = (body: SpriteGrid) => [LEFT_UP, LEGS_DOWN, RIGHT_UP, LEGS_DOWN].map((legsOf) => [...body, ...legsOf]);
 
+const DOWN_CYCLE = facingUs(FRONT);
+const UP_CYCLE = facingUs(BACK);
+
 /** His walk cycles in the neighborhood; the second frame of `down` and `up` is him standing. */
-export const strollStrips = (): Record<"side" | "down" | "up", SpriteStrip> => ({ side: walkStrip(), down: strip(facingUs(FRONT)), up: strip(facingUs(BACK)) });
+export const strollStrips = (): Record<"side" | "down" | "up", SpriteStrip> => ({ side: walkStrip(), down: strip(DOWN_CYCLE), up: strip(UP_CYCLE) });
 
 // ---- On the banner hill: sitting with his laptop on his lap ----
 

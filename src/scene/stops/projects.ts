@@ -1,109 +1,191 @@
 import type { PaletteColor } from "../draw-op";
-import type { Pen } from "../places/kit";
-import { bigTree } from "../places/kit";
+import { bigTree, type Pen } from "../places/kit";
 import { defineBuilding } from "./building";
 
 /**
- * The projects' neighborhood, from the street (spec §3.8, André 2026-12-24): a brick gateway he
- * walks in through, and past it the neighborhood climbing its hill, some of its buildings small in
- * the distance: the shop, the observatory, the warehouse, the cinema. It doesn't count the
- * projects, so it never changes when one is added. Reached, its windows and lamps light up.
+ * The projects' neighborhood, seen down its street (spec §3.8, André 2026-12-24): houses on both
+ * sides running away to an observatory at the end, two more facing us at each corner, party flags
+ * across. He walks up the street and away. It doesn't count the projects, so it never changes when
+ * one is added. Reached, its windows and lamps light up.
  */
 
-const PASSAGE = { width: 20, height: 22 };
+/** Where the street's lines meet, in rows above the ground line, and how far apart the houses stand at the front. */
+const VANISH = 18;
+const NEAR = 27;
+const ROAD = 20;
+/** How much of its front size something has, `up` rows into the street. */
+const scaleAt = (up: number) => 1 - up / VANISH;
 
-type Small = { x: number; up: number; width: number; height: number; wall: PaletteColor; roof: PaletteColor; top?: "gable" | "dome" | "awning" | "flat" };
-
-/** From the back of the hill to the front, so the nearer ones cover the farther. */
-const HOMES: readonly Small[] = [
-  { x: -30, up: 33, width: 15, height: 12, wall: "wallYellow", roof: "roof" },
-  { x: -12, up: 38, width: 14, height: 11, wall: "wallBlue", roof: "churchTrim" },
-  { x: 4, up: 40, width: 18, height: 12, wall: "towerGray", roof: "white", top: "dome" },
-  { x: 25, up: 34, width: 14, height: 11, wall: "wallPink", roof: "glassPurple" },
-  { x: -48, up: 19, width: 18, height: 13, wall: "locomotiveRed", roof: "brickDark", top: "flat" },
-  { x: -27, up: 20, width: 14, height: 12, wall: "paper", roof: "tealDeep" },
-  { x: 14, up: 21, width: 15, height: 12, wall: "wallYellow", roof: "emeraldDeep" },
-  { x: 32, up: 18, width: 22, height: 13, wall: "brick", roof: "shedRoof", top: "flat" },
-  { x: -64, up: 0, width: 24, height: 17, wall: "paper", roof: "ipePink", top: "awning" },
-  { x: -37, up: 0, width: 19, height: 17, wall: "wallBlue", roof: "roof" },
-  { x: 19, up: 0, width: 19, height: 17, wall: "offWhite", roof: "orange" },
-  { x: 41, up: 0, width: 24, height: 17, wall: "glassPurple", roof: "window", top: "flat" },
+type Terrace = { until: number; height: number; wall: PaletteColor; roof: PaletteColor };
+/** The houses along each side, from the front: how far away each ends (as a scale), and its height at the front. */
+const LEFT: readonly Terrace[] = [
+  { until: 0.72, height: 30, wall: "wallPink", roof: "ipePink" },
+  { until: 0.52, height: 25, wall: "wallBlue", roof: "churchTrim" },
+  { until: 0.37, height: 33, wall: "wallYellow", roof: "roof" },
+  { until: 0.2, height: 27, wall: "offWhite", roof: "emeraldDeep" },
+];
+const RIGHT: readonly Terrace[] = [
+  { until: 0.72, height: 32, wall: "locomotiveRed", roof: "brickDark" },
+  { until: 0.52, height: 26, wall: "paper", roof: "orange" },
+  { until: 0.37, height: 30, wall: "tealLight", roof: "tealDeep" },
+  { until: 0.2, height: 28, wall: "wallPink", roof: "glassPurple" },
 ];
 
-/** The hill behind the gateway, terrace by terrace. */
-const TERRACES = [
-  { from: -68, to: 70, up: 17, color: "hillMid" },
-  { from: -52, to: 58, up: 33, color: "treeLight" },
-  { from: -34, to: 42, up: 39, color: "hillMid" },
-] as const;
-
-function home(pen: Pen, cx: number, base: number, { x, up, width, height, wall, roof, top = "gable" }: Small, isLit: boolean): void {
-  const left = cx + x;
-  const floor = base - up;
-  const eaves = floor - height;
-  pen(left, eaves, width, height, wall);
-  if (top === "gable") {
-    const rows = Math.ceil(width / 4);
-    for (let r = 0; r < rows; r++) pen(left - 1 + r * 2, eaves - r, width + 2 - r * 4, 1, roof);
-  } else if (top === "dome") {
-    const radius = width / 2;
-    for (let r = 0; r < radius; r++) {
-      const half = Math.round(Math.sqrt(radius * radius - r * r));
-      pen(left + radius - half, eaves - r, half * 2, 1, r % 4 === 3 ? "lightGray" : roof);
+/** One side of the street, column by column from the corner to the far end. */
+function side(pen: Pen, cx: number, base: number, terraces: readonly Terrace[], to: -1 | 1, isLit: boolean): void {
+  let from = 1;
+  for (const { until, height, wall, roof } of terraces) {
+    const [near, far] = [Math.round(NEAR * from), Math.round(NEAR * until)];
+    for (let column = near; column > far; column--) {
+      const scale = column / NEAR;
+      const x = to === 1 ? cx + column - 1 : cx - column;
+      const foot = base - Math.round(VANISH * (1 - scale));
+      const top = foot - Math.round(height * scale);
+      const thick = Math.max(1, Math.round(3 * scale));
+      pen(x, top, 1, foot - top, wall);
+      pen(x, top - thick, 1, thick + 1, roof);
+      const k = near - column;
+      const middle = Math.floor((near - far) / 2);
+      const rows = Math.max(2, Math.round(6 * scale));
+      // a window, and past it a door, thin as they turn away from us
+      if (k === middle - 1 || (k === middle && near - far > 5)) pen(x, top + Math.round(6 * scale), 1, rows, isLit ? "amber" : "window");
+      if (near - far > 4 && k === near - far - 2) pen(x, foot - Math.round(11 * scale), 1, Math.round(11 * scale), "wood");
+      if (k === 0 && from < 1) pen(x, top, 1, foot - top, "concreteShade");
     }
-    pen(left + radius - 1, eaves - radius + 1, 3, radius - 1, "navy");
-  } else if (top === "awning") {
-    pen(left, eaves - 2, width, 3, roof);
-    for (let k = 0; k < width; k += 4) pen(left + k, eaves + 1, 2, 3, roof);
-    for (let k = 2; k < width; k += 4) pen(left + k, eaves + 1, 2, 3, "white");
-  } else {
-    pen(left - 1, eaves - 2, width + 2, 3, roof);
+    from = until;
   }
-  const glass: PaletteColor = isLit ? "amber" : "window";
-  const isNear = up === 0;
-  for (let k = 3; k + 3 < width; k += 6) pen(left + k, eaves + (isNear ? 6 : 4), 3, isNear ? 4 : 3, glass);
-  if (isNear) pen(left + Math.floor(width / 2) - 2, floor - 6, 4, 6, "wood");
+}
+
+/** The ground between them: the road, its middle line, the sidewalks. */
+function street(pen: Pen, cx: number, base: number): void {
+  for (let up = 0; up < VANISH - 2; up++) {
+    const scale = scaleAt(up);
+    const [houses, road] = [Math.round(NEAR * scale), Math.round(ROAD * scale)];
+    const y = base - 1 - up;
+    pen(cx - houses, y, houses * 2, 1, "concrete");
+    pen(cx - road - 1, y, road * 2 + 2, 1, "concreteShade");
+    pen(cx - road, y, road * 2, 1, "roadDark");
+    if (up % 4 < 2) pen(cx - 1, y, up < 7 ? 2 : 1, 1, "paper");
+  }
+}
+
+function windowPane(pen: Pen, x: number, y: number, isLit: boolean): void {
+  pen(x - 1, y - 1, 6, 7, "white");
+  pen(x, y, 4, 5, isLit ? "amber" : "window");
+  pen(x, y + 2, 4, 1, "white");
+}
+
+/** The shop on the left corner, facing us. */
+function shop(pen: Pen, cx: number, base: number, isLit: boolean): void {
+  const x = cx - NEAR - 31;
+  pen(x, base - 30, 31, 30, "paper");
+  pen(x - 1, base - 33, 32, 4, "ipePink");
+  pen(x - 1, base - 33, 32, 1, "ipePinkLight");
+  for (const dx of [5, 13, 21]) windowPane(pen, x + dx, base - 26, isLit);
+  for (let k = 0; k < 31; k += 4) pen(x + k, base - 17, Math.min(4, 31 - k), 4, k % 8 ? "white" : "ipePink");
+  pen(x, base - 13, 31, 1, "concreteShade");
+  for (const dx of [3, 20]) {
+    pen(x + dx, base - 11, 8, 8, "roadDark");
+    pen(x + dx + 1, base - 10, 6, 6, isLit ? "ipeYellowLight" : "lake");
+    pen(x + dx + 2, base - 7, 1, 3, "redOrange");
+    pen(x + dx + 4, base - 6, 2, 2, "glassPurple");
+  }
+  pen(x + 12, base - 11, 7, 11, "roadDark");
+  pen(x + 13, base - 10, 5, 10, "lakeLight");
+}
+
+/** The cinema on the right corner, its marquee lit. */
+function cinema(pen: Pen, cx: number, base: number, isLit: boolean): void {
+  const x = cx + NEAR;
+  pen(x, base - 32, 31, 32, "locomotiveRed");
+  pen(x, base - 35, 32, 4, "brickDark");
+  for (const dx of [6, 14, 22]) windowPane(pen, x + dx, base - 28, isLit);
+  pen(x, base - 19, 31, 7, "ink");
+  pen(x + 2, base - 18, 27, 4, isLit ? "paper" : "lightGray");
+  for (let k = 1; k < 30; k += 3) pen(x + k, base - 13, 2, 1, isLit ? "sun" : "towerShade");
+  pen(x + 12, base - 10, 8, 10, "glassYellow");
+  pen(x + 13, base - 9, 6, 9, "window");
+  for (const [dx, color] of [[4, "lake"], [23, "orange"]] as const) {
+    pen(x + dx, base - 10, 5, 7, "glassYellow");
+    pen(x + dx + 1, base - 9, 3, 5, color);
+  }
+}
+
+/** A house facing us, further along the corner's street. */
+function house(pen: Pen, x: number, base: number, wall: PaletteColor, roof: PaletteColor, dark: PaletteColor, isLit: boolean): void {
+  const [width, height] = [25, 19];
+  pen(x, base - height, width, height, wall);
+  for (let r = 0; r < 9; r++) pen(x - 2 + r * 1.5, base - height - r, width + 4 - r * 3, 1, r === 0 ? dark : roof);
+  windowPane(pen, x + 4, base - 13, isLit);
+  windowPane(pen, x + 17, base - 13, isLit);
+  pen(x + 10, base - 10, 5, 10, "wood");
+  pen(x + 13, base - 5, 1, 1, "glassYellow");
+  for (const dx of [2, 16]) {
+    pen(x + dx, base - 3, 7, 3, "tree");
+    pen(x + dx + 1, base - 4, 2, 1, "ipePink");
+    pen(x + dx + 4, base - 4, 1, 1, "sun");
+  }
+}
+
+/** A street lamp, `up` rows into the street. */
+function lamp(pen: Pen, cx: number, base: number, to: -1 | 1, up: number, isLit: boolean): void {
+  const scale = scaleAt(up);
+  const x = cx + to * Math.round((ROAD + 4) * scale) - (to === 1 ? 1 : 0);
+  const height = Math.round(24 * scale);
+  pen(x, base - up - height, 1, height, "ink");
+  pen(x - to * 2, base - up - height, 3, 1, "ink");
+  pen(x - to * 2, base - up - height + 1, 2, scale > 0.6 ? 2 : 1, isLit ? "glassYellow" : "towerShade");
+}
+
+/** Party flags from corner to corner. */
+function flags(pen: Pen, cx: number, base: number): void {
+  const colors: readonly PaletteColor[] = ["glassYellow", "redOrange", "lake", "limeLight", "ipePink"];
+  for (let x = -NEAR; x < NEAR; x++) {
+    const y = base - 31 + Math.round(5 * (1 - (x / NEAR) ** 2));
+    pen(cx + x, y, 1, 1, "ink");
+    if ((x + NEAR) % 5 === 1) {
+      const color = colors[Math.floor((x + NEAR) / 5) % colors.length];
+      pen(cx + x, y + 1, 3, 2, color);
+      pen(cx + x, y + 3, 1, 1, color);
+      pen(cx + x + 2, y + 3, 1, 1, color);
+    }
+  }
 }
 
 function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
-  for (const { from, to, up, color } of TERRACES) {
-    pen(cx + from + 4, base - up - 2, to - from - 8, 2, color);
-    pen(cx + from, base - up, to - from, up, color);
-  }
-  for (const small of HOMES.filter(({ up }) => up > 0)) home(pen, cx, base, small, isLit);
-  for (const [x, up] of [[-13, 21], [6, 22], [-54, 18], [57, 17], [40, 34], [-34, 34]] as const) {
-    pen(cx + x, base - up - 5, 6, 5, "tree");
-    pen(cx + x + 1, base - up - 6, 4, 1, "treeLight");
-  }
-  // the street going up between them, through the gateway
-  const left = cx - PASSAGE.width / 2;
-  pen(left, base - PASSAGE.height, PASSAGE.width, PASSAGE.height, "hillMid");
-  for (let row = 0; row < PASSAGE.height; row++) {
-    const width = 6 + Math.round((row * 14) / PASSAGE.height);
-    pen(cx - width / 2, base - PASSAGE.height + row, width, 1, "roadDark");
-    if (row % 5 < 3) pen(cx, base - PASSAGE.height + row, 1, 1, "paper");
-  }
-  for (const small of HOMES.filter(({ up }) => up === 0)) home(pen, cx, base, small, isLit);
+  // what the street leads to: trees, and the observatory over them
+  pen(cx - 9, base - VANISH - 5, 18, 8, "tree");
+  pen(cx - 7, base - VANISH - 6, 5, 1, "treeLight");
+  for (const [row, half] of [2, 4, 5, 5, 6, 6].entries()) pen(cx - half, base - VANISH - 11 + row, half * 2, 1, "white");
+  pen(cx - 6, base - VANISH - 5, 12, 4, "towerGray");
+  pen(cx - 1, base - VANISH - 11, 2, 5, "navy");
+  street(pen, cx, base);
+  side(pen, cx, base, LEFT, -1, isLit);
+  side(pen, cx, base, RIGHT, 1, isLit);
 
-  // the gateway: two brick pillars, a beam with a small roof, lamps hanging from it
-  for (const x of [left - 5, left + PASSAGE.width]) {
-    pen(x, base - 27, 5, 27, "brick");
-    for (let row = 3; row < 27; row += 4) pen(x + (row % 8 === 3 ? 0 : 2), base - 27 + row, 3, 1, "brickDark");
-    pen(x - 1, base - 2, 7, 2, "stone");
-  }
-  pen(left - 7, base - 32, PASSAGE.width + 14, 3, "roof");
-  pen(left - 9, base - 30, PASSAGE.width + 18, 3, "roofDark");
-  pen(left - 5, base - 27, PASSAGE.width + 10, 3, "woodLight");
-  pen(left - 5, base - 25, PASSAGE.width + 10, 1, "wood");
-  for (const x of [cx - 6, cx + 4]) {
-    pen(x, base - 24, 1, 1, "ink");
-    pen(x - 1, base - 23, 3, 3, isLit ? "glassYellow" : "towerShade");
-  }
-  pen(cx - 68, base - 1, 138, 1, "concrete");
+  shop(pen, cx, base, isLit);
+  cinema(pen, cx, base, isLit);
+  house(pen, cx - 88, base, "wallYellow", "roof", "roofDark", isLit);
+  house(pen, cx + 63, base, "wallBlue", "churchTrim", "navyLight", isLit);
+
+  for (const [to, up] of [[-1, 11], [1, 11], [-1, 3], [1, 3]] as const) lamp(pen, cx, base, to, up, isLit);
+  // a car parked down the street
+  const [x, y] = [cx - 13, base - 5];
+  pen(x, y - 4, 8, 4, "sun");
+  pen(x + 1, y - 7, 6, 3, "sun");
+  pen(x + 2, y - 6, 4, 2, "window");
+  pen(x, y, 2, 1, "ink");
+  pen(x + 6, y, 2, 1, "ink");
+  pen(x, y - 3, 1, 1, "white");
+  pen(x + 7, y - 3, 1, 1, "white");
+  flags(pen, cx, base);
+  pen(cx - 90, base - 1, 180 - 0, 1, "concrete");
+  pen(cx - ROAD, base - 1, ROAD * 2, 1, "roadDark");
 }
 
 function front(pen: Pen, cx: number, base: number): void {
-  bigTree(pen, cx + 68, 20, 15, base);
+  bigTree(pen, cx - 104, 24, 15, base);
+  bigTree(pen, cx + 91, 22, 15, base);
 }
 
-export const projects = defineBuilding({ facade, door: { passage: PASSAGE.width }, front });
+export const projects = defineBuilding({ facade, door: "street", front });

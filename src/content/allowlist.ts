@@ -23,6 +23,8 @@ export const ALLOWLIST = [
   // Projects public on André's GitHub, added when he asked for his projects from there (2026-12-24).
   "EvidenceOne Chat SDK",
   "Voice Prompt",
-  "Hackathon Wall",
   "Rotten Avocados",
+  // Projects he worked on, their names cleared by André (2026-12-24).
+  "Eyon Tickets",
+  "JAM Conectt",
 ] as const;

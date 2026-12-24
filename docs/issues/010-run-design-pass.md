@@ -1,3 +1,11 @@
+### 2026-12-24 — The neighborhood, second pass
+
+André's review of the first version:
+
+- **The stop** looked like a hill and stood too close. It's a street now, in perspective, houses on both sides and party flags across, 190 columns further from Doctor Assistant. He walks up it and away (a third way into a building, beside doors and open passages).
+- **The way back** ("terrible, small, and not intuitive; it should stay in the corner always available") is a full button in the top left corner of every building's page. The one at the end of the text went.
+- **Projects:** Hackathon Wall out; Eyon Tickets and JAM Conectt in, with his part in each: Eyon's whole payment system (checked in its repo: checkout, organizers' accounts, confirmation, refunds, disputes), JAM's bug fixes and its move to Laravel Forge (his words; the repo has the migration).
+
 ### 2026-12-24 — The projects' neighborhood
 
 André didn't want a small building per project on the horizon, nor only two of them; he wanted a place he can keep adding to "without rethinking the horizon". So: one stop drawn as a neighborhood, and inside, a map from above to walk in two dimensions, laid out from a list. LenePresentes and IlexInventory left the walk (now 10 stops).

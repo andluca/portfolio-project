@@ -12,8 +12,8 @@ export type Camera = { x: number; y: number };
 /** The avatar on the walk: where it stands (world x) and what it's doing; `isRising` while he gets up from the hill. */
 export type Walker = Avatar & { x: number; isRising?: boolean };
 
-/** André at a building's door (spec §3.6), going in or coming out: which building, by its world x, and the frame; `passage` is half the width of its open passage, if it has one instead of a door. */
-export type Doorway = { x: number; frame: DoorwayFrame; passage?: number };
+/** André at a building's door (spec §3.6), going in or coming out: which building, by its world x, and the frame; `passage` is half the width of its open passage, if it has one instead of a door, and `isStreet` whether it's a street he walks up. */
+export type Doorway = { x: number; frame: DoorwayFrame; passage?: number; isStreet?: boolean };
 
 /** Where the camera looks at the world, the walker once the walk has begun, and him at a building's door. */
 export type WorldView = { camera: Camera; walker?: Walker; doorway?: Doorway };

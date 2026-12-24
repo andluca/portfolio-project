@@ -19,5 +19,5 @@ One entry in `src/content/projects.ts`. The map (spec §3.8) builds itself from 
 
 - **Its name goes on the allowlist first**, in `src/content/allowlist.ts` and the portfolio-domain skill. Only André adds one.
 - **Links:** `site`, `code`, `server`, `client`, `npm`; at least one, all public. The first is the button Enter follows. Another kind is a line in `PROJECT_LINKS` (schema) and its name in `ui.ts`.
-- **Buildings:** `house`, `shop`, `warehouse`, `observatory`, `studio`, `garage`, `cinema`, `lab`. Two projects can share one. A new one is a drawing in `src/scene/neighborhood/buildings.ts` and its name in `PROJECT_BUILDINGS`; they all fill the same 48×42 footprint with the door in the middle.
+- **Buildings:** `house`, `shop`, `warehouse`, `observatory`, `studio`, `venue`, `petHouse`, `cinema`, `lab`. Two projects can share one. A new one is a drawing in `src/scene/neighborhood/buildings.ts` and its name in `PROJECT_BUILDINGS`; they all fill the same 48×42 footprint with the door in the middle.
 - **No tests** for a project or a building: the map, the walking and the page are tested once.

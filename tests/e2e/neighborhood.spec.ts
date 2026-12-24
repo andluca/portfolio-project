@@ -37,7 +37,7 @@ test.describe("on a desktop", () => {
     // Playing doesn't scroll the page away.
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-    await page.getByRole("link", { name: ui.en.inside.back }).first().click();
+    await page.getByRole("link", { name: ui.en.inside.back }).click();
     await expect(page).toHaveURL(/\/#projects$/, { timeout: 10_000 });
     await expect(page.getByRole("link", { name: ui.en.dialog.goInside })).toBeVisible({ timeout: 10_000 });
   });

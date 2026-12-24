@@ -8,7 +8,6 @@ import { isWayOut, nearestLot, pathTo, stroll, STRIDE, type Lot, type Neighborho
 import type { ProjectView } from "@/domain/projects";
 import { strollStrips } from "@/scene/avatar";
 import { COMING_IN_MS } from "@/scene/going-in";
-import { BackToWalk } from "./BackToWalk";
 import { crossedDoorway } from "./doorway-flag";
 import { Paths } from "./Paths";
 import { ProjectDetails } from "./ProjectDetails";
@@ -41,8 +40,6 @@ type Props = {
   locale: Locale;
   name: string;
   role: string;
-  /** Back to the walk, at this stop. */
-  back: string;
   /** The ground and its buildings, drawn on the server. */
   children: ReactNode;
 };
@@ -54,7 +51,7 @@ type Props = {
  * Out the end of the street he came in by, he's back on the walk (WayBack). The camera follows him
  * in CSS (.neighborhood-ground in globals.css), from the two custom properties a step sets.
  */
-export function NeighborhoodMap({ map, projects, locale, name, role, back, children }: Props) {
+export function NeighborhoodMap({ map, projects, locale, name, role, children }: Props) {
   const t = ui[locale].projects;
   const leave = useWayBack();
   const viewRef = useRef<HTMLDivElement>(null);
@@ -197,9 +194,6 @@ export function NeighborhoodMap({ map, projects, locale, name, role, back, child
           {map.lots.map((lot, i) => (
             <Plate key={lot.id} lot={lot} name={projects[i].name} isHere={lot.id === here} onGo={() => sendTo(lot.door)} />
           ))}
-          <BackToWalk href={back} label={ui[locale].inside.back} className="neighborhood-plate bg-red-orange px-2 py-1 font-pixel text-[10px] leading-none text-ink" style={{ "--at-x": 13, "--at-y": map.streets[0].y - 9 } as CSSProperties}>
-            <span aria-hidden="true">◀</span>
-          </BackToWalk>
           <svg aria-hidden="true" className="neighborhood-andre" viewBox={`${(pose.frame % strip.frames) * strip.frameWidth} 0 ${strip.frameWidth} ${strip.height}`} shapeRendering="crispEdges" data-way={pose.way} style={pose.way === "side" && pose.facing === "left" ? { scale: "-1 1" } : undefined}>
             <Paths ops={strip.ops} />
           </svg>

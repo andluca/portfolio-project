@@ -22,7 +22,7 @@ const t = ui.en.projects;
 const show = () =>
   render(
     <WayBack href="/#projects">
-      <NeighborhoodMap map={map} projects={projects} locale="en" name="Projects" role="a neighborhood" back="/#projects">
+      <NeighborhoodMap map={map} projects={projects} locale="en" name="Projects" role="a neighborhood">
         <svg />
       </NeighborhoodMap>
     </WayBack>,

@@ -122,6 +122,19 @@ test("a long highlight stays inside its tile, on desktop and on a phone", async 
   }
 });
 
+test("the longest name fits a phone, and the way back stays in the corner however far it's read", async ({ page }) => {
+  const word = (name = "") => Math.max(...name.split(" ").map((each) => each.length));
+  const longest = walkStops.filter((stop) => stop.inside).toSorted((a, b) => word(b.org) - word(a.org))[0];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/stops/${longest.id}`);
+  const back = page.getByRole("link", { name: ui.en.inside.back });
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(back).toBeInViewport();
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect(back).toBeInViewport();
+});
+
 test.describe("in a short, zoomed window (André's)", () => {
   test.use({ viewport: { width: 1240, height: 583 }, deviceScaleFactor: 1.5 });
 

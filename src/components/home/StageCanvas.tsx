@@ -36,7 +36,8 @@ function stageScene(buildings: readonly Building[], stopXs: readonly number[], s
     const doorway = store.doorway();
     const elapsed = doorway ? time - doorway.since : 0;
     if (!doorway || (doorway.way === "out" && elapsed >= COMING_OUT_MS)) return view;
-    return { ...view, doorway: { x: stopXs[doorway.stop], passage: STOP_ART[buildings[doorway.stop].id]?.passage, frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
+    const { passage, isStreet } = STOP_ART[buildings[doorway.stop].id] ?? {};
+    return { ...view, doorway: { x: stopXs[doorway.stop], passage, isStreet, frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
   });
   return { scene, last };
 }

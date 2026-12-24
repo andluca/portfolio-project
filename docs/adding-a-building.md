@@ -34,6 +34,7 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 - Draw in art pixels with palette colors only (pixel-craft). `isLit` is true once the walker has reached the stop: light whatever should glow.
 - A door opens by sliding (two leaves part; glass gets a `shine`) or swinging (one leaf narrows; it can have a `window` that lights and a `knob`). `raise` lifts its sill off the ground.
 - No door? `door: { passage: 20 }` with an open passage that wide drawn in the facade: nothing opens, he walks in and out of sight behind its right side (Unicamp).
+- A street running away from us? `door: "street"`, drawn in the facade: he walks up it, smaller with each step (the projects' neighborhood).
 - Click reach is measured from the drawing; there's nothing to set. Leave open ground to the neighbours; at a city's first stop the road leaves extra room on the left. A phone shows about 86 columns left of the stop and 170 right.
 - About 60 rows is as tall as a building goes under a long card on a short, zoomed window.
 - With foundations, keep the fossils out of them (`scene/fossils.ts`).

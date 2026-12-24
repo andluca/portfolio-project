@@ -92,6 +92,19 @@ html[data-load="slow"] .canvas-loader {
 }
 
 /*
+ * The name on a building's page: as large as its longest word (--letters; Silkscreen's capitals
+ * are about 0.86em each, spacing included) lets it be, so it never runs off a phone.
+ */
+.inside-name {
+  font-size: min(3rem, calc((100vw - 4rem) / (var(--letters, 8) * 0.86)));
+}
+@media (min-width: 40rem) {
+  .inside-name {
+    font-size: min(4.5rem, calc((100vw - 4rem) / (var(--letters, 8) * 0.86)));
+  }
+}
+
+/*
  * The room inside a stop's building (InteriorArt): --cols × --rows art pixels, each as large as
  * fits the viewport up to 7 CSS px, floored to whole device pixels.
  */

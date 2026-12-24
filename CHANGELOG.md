@@ -32,7 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Leaving the walk while André is still coming out of a building no longer leaves its card and dots hidden.
 - André introduces himself as a software and AI engineer, on the banner, the quick view and the page titles.
 - Each stop's card on the walk is smaller and sits at the top of the screen, so it no longer covers the building.
-- André's projects have their own neighborhood, one stop on the walk. Inside, a map seen from above to walk around in any direction: each project is a building, and its card has what it is, its stack and its links.
+- The way back to the horizon is a button in the corner of every building's page, always in reach.
+- André's projects have their own neighborhood, a street at the end of the walk. Inside, a map seen from above to walk around in any direction: each project is a building, and its card has what it is, its stack and its links.
 - Doctor Assistant has its building: a teal clinic in the shape of its mark, its cross lit once André arrives. Inside: a consultation becoming a record, the quality gate every report goes through, and the graph of 2.2 million medical concepts.
 - EvidenceOne has its building, its E1 mark in glass with the 1 as a green tower. Inside: the product, a panel with one pixel for each of its 1,000 users, what André built, and the link to evidence1.com.
 - ALL TAX has its building, a navy office block with its name across the top, and inside, the services and micro-frontends André worked on.

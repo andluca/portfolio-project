@@ -9,8 +9,9 @@ export const FIRST_STOP_X = 1060;
 export const STOP_SPACING = 150;
 /** Extra ground where the walk moves to another place: the road between cities (issue 010). */
 export const ROAD_GAP = 400;
-/** Extra ground after Unicamp, the one exception to the even spacing: its building stands apart (André, issue 010). */
+/** The exceptions to the even spacing, two that stand apart (André, issue 010): extra ground after Unicamp, and before the projects' neighborhood. */
 const UNICAMP_GROUND = 170;
+const NEIGHBORHOOD_GROUND = 190;
 /**
  * How far the walker goes from the banner hill to the first stop, in art pixels. The hill stands at
  * 80% of the opening view (scene/banner-props), 384 columns in on a 480-column screen; wider screens
@@ -27,7 +28,8 @@ export function placeStops(stops: readonly Stop[]): PlacedStop[] {
   return stops.map((stop, i) => {
     if (i > 0) {
       const before = stops[i - 1];
-      x += STOP_SPACING + (stop.place !== before.place ? ROAD_GAP : before.id === "unicamp" ? UNICAMP_GROUND : 0);
+      const extra = before.id === "unicamp" ? UNICAMP_GROUND : stop.id === "projects" ? NEIGHBORHOOD_GROUND : 0;
+      x += STOP_SPACING + (stop.place !== before.place ? ROAD_GAP : extra);
     }
     return { stop, x };
   });

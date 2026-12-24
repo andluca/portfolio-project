@@ -21,7 +21,7 @@ const page = (mode: "visible" | "hidden") => (
       <svg>
         <RoomAndre andreAt={AT} stand={74} roomWidth={200} />
       </svg>
-      <BackToWalk href="/#tcc">Back</BackToWalk>
+      <BackToWalk href="/#tcc" label="Back">Back</BackToWalk>
     </WayBack>
   </Activity>
 );
