@@ -10,12 +10,12 @@ import { ui } from "./ui";
  */
 const GLOSSARY = [
   "AI", "IA", "API", "APIs", "B2B", "BSc", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
-  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI",
+  "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS",
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
   "Scrum", "Ciência", "Computação", "André", "Lucas", "Code",
   // Months, capitalized in English.
-  "November",
+  "October", "November",
   // Trabalho de Conclusão de Curso: the generic Brazilian term for a final project, not a name.
   "TCC",
 ];

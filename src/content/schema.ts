@@ -23,9 +23,10 @@ export const Stat = z.object({ value: Localized, label: Localized }).strict();
 const MAX_HIGHLIGHTS = 4;
 /**
  * The page inside a stop's building (spec §3.6): up to four highlights (a value and what it's for,
- * like a stat) and the story, one entry per paragraph. More fields come as other stops need them.
+ * like a stat), the story, one entry per paragraph, and the stop's own site when it has a public one.
+ * More fields come as other stops need them.
  */
-export const Inside = z.object({ highlights: z.array(Stat).max(MAX_HIGHLIGHTS), story: z.array(Localized).min(1) }).strict();
+export const Inside = z.object({ highlights: z.array(Stat).max(MAX_HIGHLIGHTS), story: z.array(Localized).min(1), site: z.url().optional() }).strict();
 
 export const STOP_KINDS = ["education", "work", "project", "research", "next"] as const;
 export const EMPHASES = ["landmark", "regular", "minor"] as const;

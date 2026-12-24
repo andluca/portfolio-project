@@ -1,3 +1,12 @@
+### 2026-12-24 — EvidenceOne, the mark as a building
+
+André: infer everything from the local projects, the public site and the resume; inside, show the link and the results, "1000 users square now".
+
+- **Outside:** the E1 mark built: a framed block of mint glass, the E its three dark floors, the 1 a green tower that breaks out of the frame and stands on the ground (a lift runs in it once reached). Beside it, the evidence: books as big as houses. Two doctors read answers on their phones. 76 rows, still under Unicamp.
+- **Inside:** the archive it started from, the chat it became with its sources marked, a panel with exactly 1,000 pixels, one per user, that draw the mark, and the queue's rack with 32 lights, one per worker.
+- **Copy**, from the resume, the public site and the repos. Checked on 2026-12-24: 93% (171 of 183 backend commits), 32 parallel requests in the queue, the SDK at 4.0.4 on npm. From the resume, as André's numbers: 100k+ documents, 2.2M+ concepts, O(n×depth) to O(1). No client, partner, colleague or literature source is named.
+- **Shared:** a page can link to its stop's own site (`inside.site`). The dialog's browser tests used EvidenceOne to expand; they now take the first stop without a page.
+
 ### 2026-12-24 — ALL TAX, a short stay
 
 André sent the logo and pointed at the resume: what it says is all there is to say, and the stop could even come off. Kept, and kept small: a plain corporate block in the logo's navy (`navy`, `navyDeep`, `navyLight` join the palette), the name across its top, windows lit once reached. Inside, an office with his work on the wall: services around an event bus, one of them with AI, and a page put together from micro-frontends. The card is one line and the story one paragraph, both from the resume.

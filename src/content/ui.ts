@@ -14,7 +14,7 @@ const en = {
   },
   dialog: { more: "more", less: "less", stats: "Numbers", tags: "Stack", goInside: "Go inside" },
   /** The page inside a stop's building (spec §3.6). */
-  inside: { back: "Back to the horizon", next: "Next: {name}", highlights: "Highlights", pull: "Pull up to read" },
+  inside: { back: "Back to the horizon", next: "Next: {name}", highlights: "Highlights", pull: "Pull up to read", visit: "Open {site}" },
   /** Where each stop happened, as the page inside its building names it. */
   places: { "rio-preto": "Rio Preto", campinas: "Campinas", road: "On the road" },
   next: { title: "Let's talk", copyEmail: "Copy email", copied: "Copied", linkedin: "LinkedIn", resume: "Resume" },
@@ -53,7 +53,7 @@ const pt: UiStrings = {
     region: "A caminhada",
   },
   dialog: { more: "mais", less: "menos", stats: "Números", tags: "Stack", goInside: "Entrar" },
-  inside: { back: "Voltar ao horizonte", next: "Próxima: {name}", highlights: "Destaques", pull: "Puxe para ler" },
+  inside: { back: "Voltar ao horizonte", next: "Próxima: {name}", highlights: "Destaques", pull: "Puxe para ler", visit: "Acessar {site}" },
   places: { "rio-preto": "Rio Preto", campinas: "Campinas", road: "Na estrada" },
   next: { title: "Vamos conversar", copyEmail: "Copiar email", copied: "Copiado", linkedin: "LinkedIn", resume: "Currículo" },
   quick: {

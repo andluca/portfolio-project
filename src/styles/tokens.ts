@@ -135,6 +135,12 @@ export const palette = {
   navyDeep: "#041630",
   navyLight: "#1d4a80",
 
+  // EvidenceOne: the green of its mark, its site's mint
+  emerald: "#50c878",
+  emeraldDeep: "#2b8f55",
+  mint: "#d0f2dd",
+  mintShade: "#a3d9bb",
+
   // André: brown skin, dark hair, a dark green tee, khaki cargo pants, grey sneakers (issue 010)
   hair: "#1f140e",
   skin: "#a86b45",

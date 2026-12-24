@@ -21,6 +21,8 @@ export type InsideView = {
   highlights: readonly { value: string; label: string }[];
   /** One entry per paragraph. */
   story: readonly string[];
+  /** Its own site, named by its address, if it has a public one. */
+  site?: { href: string; name: string };
   /** Back to the walk, at this stop. */
   back: string;
   /** The next stop on the walk that has a page, if there is one. */
@@ -37,6 +39,7 @@ export function insideView(stop: Stop, walk: readonly Stop[], locale: Locale): I
   const view = stopView(stop, locale);
   const index = walk.indexOf(stop);
   const next = walk.slice(index + 1).find((later) => later.inside);
+  const site = stop.inside?.site;
   return {
     id: stop.id,
     name: view.name,
@@ -46,6 +49,7 @@ export function insideView(stop: Stop, walk: readonly Stop[], locale: Locale): I
     place: ui[locale].places[stop.place],
     highlights: (stop.inside?.highlights ?? []).map(({ value, label }) => ({ value: value[locale], label: label[locale] })),
     story: (stop.inside?.story ?? []).map((paragraph) => paragraph[locale]),
+    ...(site && { site: { href: site, name: new URL(site).hostname.replace(/^www\./, "") } }),
     back: `${localePath(locale, PAGE_PATHS.home)}#${stop.id}`,
     ...(next && { next: { name: stopView(next, locale).name, path: insidePath(next.id, locale) } }),
   };

@@ -7,7 +7,7 @@ import { walkStops } from "./stops";
 describe("resolveQuickStats", () => {
   it("returns each referenced stat with its value, label and organization, in order", () => {
     expect(resolveQuickStats(profile, walkStops, "en")).toEqual([
-      { value: "≃960", label: "users", org: "EvidenceOne" },
+      { value: "1,000", label: "users", org: "EvidenceOne" },
       { value: "22→0", label: "stuck reports a week", org: "Doctor Assistant" },
       { value: "1.1M", label: "events, 0 failed", org: "Doctor Assistant" },
     ]);

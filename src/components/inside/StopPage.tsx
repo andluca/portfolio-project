@@ -39,7 +39,7 @@ const LIME = "bg-ink text-lime outline-2 outline-lime";
  * The page inside a stop's building (spec §3.6), in the banner's palette (André, issue 010): the
  * room stays on top while the text, a sheet, slides over it (André, 2026-12-23: pulled up to read,
  * down to see the room). The sheet says where the stop is, its name in the wordmark's colors, the
- * role and dates, the highlights, the story, and the way back to the walk or on to the next building.
+ * role and dates, its own site if it has one, the highlights, the story, and the way back to the walk or on to the next building.
  */
 export function StopPage({ view, interior, locale }: { view: InsideView; interior: Interior; locale: Locale }) {
   const t = ui[locale].inside;
@@ -66,6 +66,12 @@ export function StopPage({ view, interior, locale }: { view: InsideView; interio
             <span className={`px-2.5 py-1 font-pixel text-sm ${RED}`}>{view.role}</span>
             <span className="text-white">{view.when}</span>
           </p>
+          {view.site && (
+            <a href={view.site.href} className={`mt-7 self-start px-5 py-3 font-pixel text-sm ${LIME}`}>
+              {t.visit.replace("{site}", view.site.name)}
+              <span aria-hidden="true"> ↗</span>
+            </a>
+          )}
           {view.highlights.length > 0 && (
             // The longest word of any value sets the columns and the values' size (.highlights).
             <ul aria-label={t.highlights} className="highlights mt-11 grid gap-3.5" style={highlightGrid(view.highlights.map(({ value }) => value))}>

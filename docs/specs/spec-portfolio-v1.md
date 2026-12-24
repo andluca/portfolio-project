@@ -179,7 +179,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | Symtropy (amended 2026-12-24) | work | regular | Jul 2023 – Aug 2024 | from trainee to systems architect | — |
 | Advolve (amended 2026-12-24) | work | regular | Aug 2024 – Jun 2025 | software engineering · from intern to trainee | — |
 | ALL TAX (amended 2026-12-24) | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
-| EvidenceOne | work | landmark | Oct 2025 – now | co-founder · engineering lead | ≃960 users · 93% backend commits · v4 SDK on npm |
+| EvidenceOne (amended 2026-12-24) | work | landmark | Oct 2025 – now | co-founder · engineering lead | 1,000 users · 93% backend commits · v4 SDK on npm |
 | Doctor Assistant | work | landmark | May 2026 – now | engineering · reliability | 22→0 stuck reports/wk · 1.1M events, 0 failed · −50% duplicates |
 | LenePresentes | project | minor | [date] | e-commerce for a real shop | — |
 | IlexInventory | project | minor | [date] | FIFO inventory ledger | — |
@@ -197,7 +197,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 ### 3.4 Quick view
 - A single HTML page that works fully without JS, and the first thing deployed.
 - **Content:**
-  - "The 30-second version", name, a 2-sentence summary, and three stat tiles (≃960 EvidenceOne users, 22→0, 1.1M);
+  - "The 30-second version", name, a 2-sentence summary, and three stat tiles (1,000 EvidenceOne users, 22→0, 1.1M);
   - buttons: Resume PDF, LinkedIn, GitHub, Email;
   - the timeline list, newest first;
   - a link back to "walk the horizon";
@@ -241,6 +241,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
   - **Signs (2026-12-23):** a building may carry its real sign in the art (Unicamp's plate, André's choice). It's the one lettering allowed on the canvas: only the stop's own name, which its card and page already say in HTML.
   - **The card at a stop with a page (2026-12-23):** it doesn't expand; its long read is the page. "Go inside" takes the place of "more", and the keys that expand a card (Enter, ↑, E) go in. The HTML list keeps matching it: the short read and, on the path, the way in. A card that still expands never runs past the screen: capped above the counter, it scrolls inside. Every card is compact and sits at the top of the screen, beside the header, so it stays above the building (2026-12-23).
   - **Inside, by hand (2026-12-23):** the text is a sheet over the room: the room holds still while the sheet slides over it as the page scrolls, and its lime handle pulls it by hand (dragged, up or down) or opens and closes it (tapped). Arriving, the sheet is pulled up from below and its handle bobs: there's a page to read. ←/→ (and A/D) walk the avatar around the room; walking out the side he came in leaves the building. (A "pop" cue was tried and dropped.)
+  - **The stop's own site (2026-12-24):** a stop with a public site links to it (`inside.site`) right under its role and dates, named by its address ("Open evidence1.com").
   - The quick view follows the same palette (done 2026-12-23): ink, the name as the banner's wordmark, the numbers as highlight tiles, the timeline in white and lime, André on his line.
 
 ### 3.7 Sky follows the visitor's clock (amended 2026-12-22)

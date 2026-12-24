@@ -21,6 +21,15 @@ describe("StopPage", () => {
     for (const paragraph of view.story) expect(within(article).getByText(paragraph)).toBeInTheDocument();
   });
 
+  it("links to the stop's own site when it has one", () => {
+    const { view, interior } = insidePage("etec", "pt")!;
+    const { rerender } = render(<StopPage view={{ ...view, site: { href: "https://shop.com", name: "shop.com" } }} interior={interior} locale="pt" />);
+    expect(screen.getByRole("link", { name: ui.pt.inside.visit.replace("{site}", "shop.com") })).toHaveAttribute("href", "https://shop.com");
+
+    rerender(<StopPage view={view} interior={interior} locale="pt" />);
+    expect(screen.queryByRole("link", { name: /shop\.com/ })).toBeNull();
+  });
+
   it("leads back to the walk at the same stop", () => {
     const { view, interior } = insidePage("etec", "pt")!;
     render(<StopPage view={view} interior={interior} locale="pt" />);

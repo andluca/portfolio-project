@@ -50,6 +50,12 @@ describe("insideView", () => {
     expect(insideView(walk[2], walk, "pt").next).toBeUndefined();
   });
 
+  it("names the stop's own site by its address, and has none for a stop without one", () => {
+    const shop = makeStop({ id: "shop", inside: { ...inside, site: "https://www.shop.com/" } });
+    expect(insideView(shop, [shop], "en").site).toEqual({ href: "https://www.shop.com/", name: "shop.com" });
+    expect(insideView(walk[0], walk, "en").site).toBeUndefined();
+  });
+
   it("leads back to the walk at the same stop", () => {
     expect(insideView(walk[2], walk, "en").back).toBe("/#office");
     expect(insideView(walk[2], walk, "pt").back).toBe("/pt#office");

@@ -42,7 +42,7 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 
 ## 2. The copy: `src/content/stops.ts`
 
-The stop's `summary` (its card), `details`, and `inside`: up to four `highlights` (a value and what it's for) and the `story`, one entry per paragraph, every field in EN and PT. A new organization or project name goes on the allowlist only when André says so (portfolio-domain skill). The card's heading is the stop's `org`.
+The stop's `summary` (its card), `details`, and `inside`: up to four `highlights` (a value and what it's for) and the `story`, one entry per paragraph, every field in EN and PT. If the stop has a public site, `site` is its address: the page links to it. A new organization or project name goes on the allowlist only when André says so (portfolio-domain skill). The card's heading is the stop's `org`.
 
 ## 3. Already done for every stop
 

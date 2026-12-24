@@ -18,7 +18,7 @@ const EMAIL = "contact.andreloubet@gmail.com";
 async function expectEveryElement(page: Page, { title, walk, home, timelineName }: (typeof pages)[number]) {
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "André Lucas" })).toBeVisible();
-  await expect(page.getByText("≃960")).toBeVisible();
+  await expect(page.getByText(/^1[.,]000$/)).toBeVisible();
   await expect(page.getByText("22→0")).toBeVisible();
   await expect(page.getByText(/^1[.,]1M$/)).toBeVisible();
   await expect(page.getByText(EMAIL)).toBeVisible();

@@ -12,7 +12,8 @@ import { placeStops } from "../../src/domain/world";
 const VIEWPORT = { width: 1280, height: 720 };
 const layout = walkLayout(VIEWPORT.height, placeStops(walkStops).map((placed) => placed.x));
 const last = walkStops.length - 1;
-const EVIDENCEONE = walkStops.findIndex((stop) => stop.id === "evidenceone");
+/** A stop whose dialog still expands: one without a page inside its building yet. */
+const EXPANDS = walkStops.findIndex((stop) => !stop.inside && stop.tags.length > 0);
 const counterText = (stop: number) => `STOP ${String(stop + 1).padStart(2, "0")} / ${String(walkStops.length).padStart(2, "0")}`;
 const t = ui.en;
 const stage = (page: Page) => page.getByRole("region", { name: t.hud.region });
@@ -30,11 +31,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("expands with 'more' and collapses with 'less', moving focus in and back", async ({ page }) => {
-  await goTo(page, EVIDENCEONE);
+  await goTo(page, EXPANDS);
   const more = stage(page).getByRole("button", { name: t.dialog.more });
 
   await more.click();
-  const details = stage(page).locator("#stop-evidenceone-details");
+  const details = stage(page).locator(`#stop-${walkStops[EXPANDS].id}-details`);
   await expect(details).toBeFocused();
   await expect(stage(page).getByRole("list", { name: t.dialog.tags })).toBeVisible();
 
@@ -44,8 +45,8 @@ test("expands with 'more' and collapses with 'less', moving focus in and back", 
 });
 
 test("expands with E, ↑ or Enter, and collapses with Esc or ↓", async ({ page }) => {
-  await goTo(page, EVIDENCEONE);
-  const details = stage(page).locator("#stop-evidenceone-details");
+  await goTo(page, EXPANDS);
+  const details = stage(page).locator(`#stop-${walkStops[EXPANDS].id}-details`);
 
   for (const [open, close] of [["e", "Escape"], ["ArrowUp", "ArrowDown"]]) {
     await page.keyboard.press(open);
@@ -59,7 +60,7 @@ test("expands with E, ↑ or Enter, and collapses with Esc or ↓", async ({ pag
 });
 
 test("leaves focus on the dot the visitor jumps with, even from an expanded dialog", async ({ page }) => {
-  await goTo(page, EVIDENCEONE);
+  await goTo(page, EXPANDS);
   await page.keyboard.press("e");
   const dot = page.getByRole("navigation", { name: t.hud.dots }).getByRole("button").nth(8);
 
@@ -71,12 +72,12 @@ test("leaves focus on the dot the visitor jumps with, even from an expanded dial
 });
 
 test("collapses when the walk moves on", async ({ page }) => {
-  await goTo(page, EVIDENCEONE);
+  await goTo(page, EXPANDS);
   await page.keyboard.press("e");
 
   await page.keyboard.press("ArrowRight");
 
-  await expect(stage(page).getByRole("heading", { level: 2 })).toHaveText(stopView(walkStops[6], "en").name);
+  await expect(stage(page).getByRole("heading", { level: 2 })).toHaveText(stopView(walkStops[EXPANDS + 1], "en").name);
   await expect(stage(page).getByRole("button", { name: t.dialog.more })).toHaveAttribute("aria-expanded", "false");
 });
 
