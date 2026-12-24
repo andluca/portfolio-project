@@ -19,7 +19,7 @@ These are the only organizations and projects that may appear anywhere in the si
 
 - Organizations: ETEC (technician in systems development, before Unicamp), OBMEP and Canguru (math competitions he medaled in at ETEC), Unicamp, Symtropy, Advolve, ALL TAX, EvidenceOne, Doctor Assistant
 - Personal projects: LenePresentes, IlexInventory, TalkToStellar, Investyo (his TCC at ETEC, 2022, built with two classmates who stay unnamed)
-- Undergraduate research: described only by topic ("LLM code generation and validation"), with no project, tool or benchmark names.
+- Undergraduate research: **not on the site** until André says so (2026-12-24). If he does, described only by topic ("LLM code generation and validation"), with no project, tool or benchmark names.
 
 Everything else is out, including other projects André has worked on and any client, partner or hospital company connected to EvidenceOne or Doctor Assistant. The list is an allowlist on purpose: a blocklist in this repo would itself disclose the names. Only André adds entries; if content seems to need a name that isn't listed, ask him.
 

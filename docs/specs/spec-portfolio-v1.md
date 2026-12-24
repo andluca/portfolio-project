@@ -168,6 +168,7 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
   - **regular:** a standard building;
   - **minor:** a small structure (stall, shed, sign) with a shorter dialog.
 - **Text fields:** `summary` (the short dialog), `details` (the expanded dialog), `tags` (tech), and `stats` (landmarks only, up to three). All are EN + PT.
+- **Monument** (`isMonument`, optional; amended 2026-12-24): its building towers over the walk, with open ground between it and its neighbors. Unicamp is the only one.
 - **Place:** `rio-preto` | `campinas` | `road`: where the stop happened, which sets the city behind it (§3.2). Next is on the road.
 - Adding a stop is a content change only: a new entry with a kind, emphasis and place, and the scene places it.
 
@@ -181,7 +182,6 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 | ALL TAX | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
 | EvidenceOne | work | landmark | Oct 2025 – now | co-founder · engineering lead | ≃960 users · 93% backend commits · v4 SDK on npm |
 | Doctor Assistant | work | landmark | May 2026 – now | engineering · reliability | 22→0 stuck reports/wk · 1.1M events, 0 failed · −50% duplicates |
-| Research | research | regular | 2026 – now | undergraduate research · unicamp | — |
 | LenePresentes | project | minor | [date] | e-commerce for a real shop | — |
 | IlexInventory | project | minor | [date] | FIFO inventory ledger | — |
 | Next | next | — | 2027 → | the rest of the horizon | — |

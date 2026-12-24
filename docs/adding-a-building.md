@@ -1,6 +1,6 @@
 # Giving a stop its building
 
-Every stop's building works the same (issue 010, André 2026-12-23). A stop is only its **design** and its **copy**; everything else is shared and tested once. The Next stop is the open horizon (spec §3.3), so 11 of the 12 stops get a building.
+Every stop's building works the same (issue 010, André 2026-12-23). A stop is only its **design** and its **copy**; everything else is shared and tested once. The Next stop is the open horizon (spec §3.3), so 10 of the 11 stops get a building.
 
 ## 1. The design: `src/scene/stops/<id>.ts`
 
@@ -33,7 +33,7 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 
 - Draw in art pixels with palette colors only (pixel-craft). `isLit` is true once the walker has reached the stop: light whatever should glow.
 - A door opens by sliding (two leaves part; glass gets a `shine`) or swinging (one leaf narrows; it can have a `window` that lights and a `knob`). `raise` lifts its sill off the ground.
-- Click reach is measured from the drawing; there's nothing to set. Leave open ground to the neighbours; at a city's first stop the road leaves extra room on the left. A phone shows about 86 columns left of the stop and 170 right.
+- Click reach is measured from the drawing; there's nothing to set. Leave open ground to the neighbours (`isMonument` in the stop's content adds more; it's for Unicamp); at a city's first stop the road leaves extra room on the left. A phone shows about 86 columns left of the stop and 170 right.
 - About 60 rows is as tall as a building goes under a long card on a short, zoomed window.
 - With foundations, keep the fossils out of them (`scene/fossils.ts`).
 - Tall palms: `imperialPalm` in `scene/places/kit.ts`. A real sign may carry the stop's name (spec §3.6), nothing else.

@@ -42,6 +42,8 @@ export const StopSchema = z
     kind: z.enum(STOP_KINDS),
     emphasis: z.enum(EMPHASES),
     place: z.enum(PLACES),
+    /** Its building towers over the walk, with open ground between it and its neighbors (spec §3.3). */
+    isMonument: z.boolean().optional(),
     start: YearMonth,
     end: z.union([YearMonth, z.literal("now")]).optional(),
     isDatePlaceholder: z.boolean().optional(),

@@ -9,6 +9,8 @@ export const FIRST_STOP_X = 1060;
 export const STOP_SPACING = 150;
 /** Extra ground where the walk moves to another place: the road between cities (issue 010). */
 export const ROAD_GAP = 400;
+/** Extra ground between a monument (Unicamp) and its neighbor in the same place: it stands apart. */
+export const MONUMENT_GROUND = 170;
 /**
  * How far the walker goes from the banner hill to the first stop, in art pixels. The hill stands at
  * 80% of the opening view (scene/banner-props), 384 columns in on a 480-column screen; wider screens
@@ -19,13 +21,18 @@ export const INTRO_WALK = FIRST_STOP_X - 384;
 /** A stop and where it stands along the ground line. */
 export type PlacedStop = { stop: Stop; x: number };
 
-/** Places stops along the ground line in the order given (walk order): evenly spaced, with a road between places. */
+/** Places stops along the ground line in the order given (walk order): evenly spaced, with a road between places and open ground beside a monument. */
 export function placeStops(stops: readonly Stop[]): PlacedStop[] {
-  let x = FIRST_STOP_X - STOP_SPACING;
+  let x = FIRST_STOP_X;
   return stops.map((stop, i) => {
-    x += STOP_SPACING + (i > 0 && stop.place !== stops[i - 1].place ? ROAD_GAP : 0);
+    if (i > 0) x += STOP_SPACING + extraGround(stops[i - 1], stop);
     return { stop, x };
   });
+}
+
+function extraGround(before: Stop, after: Stop): number {
+  if (before.place !== after.place) return ROAD_GAP;
+  return before.isMonument || after.isMonument ? MONUMENT_GROUND : 0;
 }
 
 /** The stretch of the walk a place covers: from its first stop's x to its last's. */

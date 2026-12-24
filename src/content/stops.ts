@@ -86,6 +86,7 @@ const raw = [
     kind: "education",
     emphasis: "regular",
     place: "campinas",
+    isMonument: true,
     start: "2023-03",
     end: "2027",
     role: { en: "BSc computer science", pt: "bacharelado em ciência da computação" },
@@ -103,7 +104,7 @@ const raw = [
         { value: { en: "2023", pt: "2023" }, label: { en: "the year I arrived", pt: "o ano em que cheguei" } },
         { value: { en: "Athletics", pt: "Atlética" }, label: { en: "computing student association", pt: "da computação" } },
         { value: { en: "Hackathons", pt: "Hackathons" }, label: { en: "and competitive programming", pt: "e programação competitiva" } },
-        { value: { en: "Research", pt: "Pesquisa" }, label: { en: "and the scientific method", pt: "e o método científico" } },
+        { value: { en: "Partners", pt: "Parceiros" }, label: { en: "I still build ventures with", pt: "com quem empreendo até hoje" } },
       ],
       story: [
         {
@@ -243,25 +244,6 @@ const raw = [
       { value: { en: "1.1M", pt: "1,1M" }, label: { en: "events, 0 failed", pt: "eventos, 0 falhas" } },
       { value: { en: "−50%", pt: "−50%" }, label: { en: "duplicates", pt: "duplicatas" } },
     ],
-  },
-  {
-    id: "research",
-    org: "Unicamp",
-    kind: "research",
-    emphasis: "regular",
-    place: "campinas",
-    start: "2026",
-    end: "now",
-    role: { en: "undergraduate research · unicamp", pt: "iniciação científica · unicamp" },
-    summary: {
-      en: "Generating and validating source code with LLMs.",
-      pt: "Geração e validação de código-fonte com LLMs.",
-    },
-    details: {
-      en: "Generating and validating source code with LLMs: how to tell if code an AI wrote actually works.",
-      pt: "Geração e validação de código-fonte com LLMs: como saber se o código que uma IA escreveu realmente funciona.",
-    },
-    tags: ["LLMs", "Code generation"],
   },
   {
     id: "lenepresentes",

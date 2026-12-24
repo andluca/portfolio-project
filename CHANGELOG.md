@@ -32,6 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Leaving the walk while André is still coming out of a building no longer leaves its card and dots hidden.
 - André introduces himself as a software and AI engineer, on the banner, the quick view and the page titles.
 - Each stop's card on the walk is smaller and sits at the top of the screen, so it no longer covers the building.
+- Unicamp towers over the walk now, more than half again as big, with students along its galleries, a campus tree and open ground around it.
+- The undergraduate research stop is off the walk for now.
 - Unicamp has its building: the campus plate and the Ciclo Básico, its two round buildings around the passage, lit once reached. Inside, a lecture hall with its tiered seats and green boards, and André's years there in his own words.
 - The TCC stop is Investyo, André's final project at ETEC: an app for financial education, presented in November 2022. It's a little piggy bank on the walk, and inside, the room where it was presented, with the app on the projector.
 - A stop with a page inside its building no longer expands its card: "Go inside" takes the place of "more", and Enter, ↑ or E go in. Cards that still expand stay on screen on short windows, scrolling inside.

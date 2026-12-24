@@ -12,27 +12,30 @@ import { defineBuilding, type Door } from "./building";
  */
 
 /** The passage between the two buildings: the campus trees seen through it, the sky over them. */
-const DOOR: Door = { width: 14, height: 13, frame: "basicoConcreteShade", opens: "slide", leaf: "grove", shine: "skyLow" };
+const DOOR: Door = { width: 20, height: 20, raise: 1, frame: "basicoConcreteShade", opens: "slide", leaf: "grove", shine: "skyLow" };
 
 /** Each round building: its radius, and how far its center is from the passage's. */
-const RADIUS = 28;
+const RADIUS = 46;
 const CENTER = RADIUS + DOOR.width / 2 + 1;
 /** Rows its bands dip in front, and its roof's far rim rises: how much it's seen from above. */
-const DIP = 4;
-const ROOF = 6;
+const DIP = 6;
+const ROOF = 9;
 
 /** The courses from the ground up, each one's top row at the building's sides (they dip in front). */
 const COURSES = [
-  { name: "brick", top: 18 },
-  { name: "slab", top: 21 },
-  { name: "parapet", top: 28 },
-  { name: "gallery", top: 34 },
-  { name: "slab", top: 37 },
-  { name: "parapet", top: 42 },
+  { name: "steps", top: 8 },
+  { name: "brick", top: 29 },
+  { name: "slab", top: 33 },
+  { name: "parapet", top: 43 },
+  { name: "gallery", top: 53 },
+  { name: "slab", top: 57 },
+  { name: "parapet", top: 64 },
 ] as const;
-const RIM = 42;
+const RIM = 64;
 /** Degrees between the posts around the wall: evenly spaced, so they bunch up toward the sides. */
-const POST_STEP = 18;
+const POST_STEP = 15;
+/** Students along the galleries, by day and by night: how far around from the front, in degrees. */
+const STUDENTS: readonly (readonly [number, PaletteColor])[] = [[-52, "churchTrim"], [-24, "red"], [-18, "glassYellow"], [9, "tee"], [38, "ipePink"], [56, "white"]];
 
 /** One round building, column by column: `u` runs from -1 at its left side to 1 at its right. */
 function drum(pen: Pen, center: number, base: number, isLit: boolean): void {
@@ -42,12 +45,12 @@ function drum(pen: Pen, center: number, base: number, isLit: boolean): void {
     const x = center + column;
     const front = Math.sqrt(1 - u * u);
     const dip = Math.round(DIP * front);
-    const isSide = Math.abs(u) > 0.88;
+    const isSide = Math.abs(u) > 0.9;
     const angle = Math.floor((Math.asin(u) * 180) / Math.PI / POST_STEP);
     const isPost = angle !== post && column > -RADIUS;
     post = angle;
 
-    // the roof: the far rim, the walls between the rooms, the hexagon in the middle
+    // the roof, its far rim
     const rise = Math.round(ROOF * front);
     pen(x, base - RIM - rise, 1, rise + dip, "basicoConcrete");
     pen(x, base - RIM - rise, 1, 1, "basicoConcreteShade");
@@ -56,24 +59,37 @@ function drum(pen: Pen, center: number, base: number, isLit: boolean): void {
     for (const { name, top } of COURSES) {
       const y = base - top + dip;
       const height = bottom - y;
-      if (name === "brick") {
-        pen(x, y, 1, height, isPost ? "concrete" : isSide ? "basicoBrickDark" : "basicoBrick");
-        if (!isPost && !isSide) for (let row = y + 3 + (Math.abs(column) % 4 < 2 ? 0 : 2); row < base - 1; row += 4) pen(x, row, 1, 1, "basicoBrickDark");
+      if (name === "steps") {
+        pen(x, y, 1, height, isSide ? "concreteShade" : "concrete");
+        pen(x, y + 1, 1, 1, "concreteShade");
+      } else if (name === "brick") {
+        pen(x, y, 1, height, isSide ? "basicoBrickDark" : "basicoBrick");
+        if (!isSide) for (let row = y + 4 + (Math.abs(column) % 6 < 3 ? 0 : 2); row < bottom - 1; row += 4) pen(x, row, 1, 1, "basicoBrickDark");
         // the lamps under the slab, washing the top of the wall
-        if (isLit) pen(x, y, 1, 1, "glassYellow");
-        if (isLit && !isPost) pen(x, y + 1, 1, 1, "amber");
+        if (isLit) pen(x, y, 1, 2, "glassYellow");
+        if (isLit) pen(x, y + 2, 1, 2, "amber");
+        // a column standing free in front, two wide
+        if (isPost) pen(x, y, 2, height, "slab");
       } else if (name === "slab") {
         pen(x, y, 1, height, isSide ? "concreteShade" : "slab");
         pen(x, bottom - 1, 1, 1, "concreteShade");
       } else if (name === "parapet") {
-        pen(x, y, 1, height, isSide ? "basicoConcreteShade" : "basicoConcrete");
+        // cast in panels, a joint between them
+        pen(x, y, 1, height, isSide || isPost ? "basicoConcreteShade" : "basicoConcrete");
         pen(x, y, 1, 1, isSide ? "basicoConcreteShade" : "castleShade");
       } else {
-        pen(x, y, 1, height, isPost ? "basicoConcrete" : isLit ? "amber" : "window");
+        pen(x, y, 1, height, isLit ? "amber" : "window");
+        if (isLit) pen(x, y, 1, 1, "glassYellow");
+        if (isPost) pen(x, y, 1, height, "basicoConcrete");
       }
       bottom = y;
     }
-    pen(x, base - 1, 1, 1, "concreteShade");
+  }
+  for (const [degrees, shirt] of STUDENTS) {
+    const u = Math.sin((degrees * Math.PI) / 180);
+    const [x, floor] = [Math.round(center + u * RADIUS), base - 43 + Math.round(DIP * Math.sqrt(1 - u * u))];
+    pen(x, floor - 5, 2, 2, "hair");
+    pen(x, floor - 3, 2, 3, shirt);
   }
   roofPlan(pen, center, base - RIM);
 }
@@ -82,35 +98,59 @@ function drum(pen: Pen, center: number, base: number, isLit: boolean): void {
 function roofPlan(pen: Pen, center: number, middle: number): void {
   for (const degrees of [0, 60, 120, 180, 240, 300]) {
     const [cos, sin] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
-    for (let r = 8; r < RADIUS - 2; r++) {
+    for (let r = 12; r < RADIUS - 3; r++) {
       const y = Math.round(sin * r * ((sin < 0 ? ROOF : DIP) / RADIUS));
       pen(Math.round(center + cos * r), middle + y, 1, 1, "basicoConcreteShade");
     }
   }
-  pen(center - 6, middle - 2, 12, 1, "slab");
-  pen(center - 8, middle - 1, 16, 2, "slab");
-  pen(center - 6, middle + 1, 12, 1, "slab");
-  pen(center - 4, middle - 1, 8, 2, "basicoConcreteShade");
+  pen(center - 9, middle - 3, 18, 1, "slab");
+  pen(center - 12, middle - 2, 24, 3, "slab");
+  pen(center - 9, middle + 1, 18, 1, "slab");
+  pen(center - 7, middle - 2, 14, 3, "basicoConcreteShade");
 }
 
 function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
-  // the bridge between the two, set back: its slab, its concrete, the dark sign over the passage
-  const passage = DOOR.width / 2 + 1;
-  pen(cx - passage - 4, base - 33, (passage + 4) * 2, 3, "basicoConcreteShade");
-  pen(cx - passage - 4, base - 30, (passage + 4) * 2, 5, "slab");
-  pen(cx - passage - 4, base - 25, (passage + 4) * 2, 25, "basicoConcrete");
-  pen(cx - passage - 4, base - 25, (passage + 4) * 2, 1, "basicoConcreteShade");
-  pen(cx - 6, base - 18, 12, 2, "ink");
-  for (const dx of [-5, -2, 1, 4]) pen(cx + dx, base - 18, 1, 1, isLit ? "glassYellow" : "white");
+  // the bridge between the two, set back: its slabs, its concrete, the dark sign over the passage
+  const half = DOOR.width / 2 + 7;
+  pen(cx - half, base - 52, half * 2, 4, "basicoConcreteShade");
+  pen(cx - half, base - 48, half * 2, 7, "slab");
+  pen(cx - half, base - 41, half * 2, 41, "basicoConcrete");
+  pen(cx - half, base - 41, half * 2, 1, "basicoConcreteShade");
+  pen(cx - half, base - 24, half * 2, 1, "basicoConcreteShade");
+  pen(cx - 9, base - 30, 18, 4, "ink");
+  for (let dx = -8; dx < 8; dx += 3) pen(cx + dx, base - 29, 2, 1, isLit ? "glassYellow" : "white");
+  if (isLit) pen(cx - 10, base - 23, 20, 1, "glassYellow");
   drum(pen, cx - CENTER, base, isLit);
   drum(pen, cx + CENTER, base, isLit);
 }
 
 /** A clipped bush in red flower at a palm's foot. */
 function bush(pen: Pen, x: number, base: number): void {
-  pen(x - 4, base - 4, 9, 4, "grove");
-  pen(x - 3, base - 5, 7, 1, "grove");
-  for (const [dx, dy] of [[-3, -3], [0, -4], [2, -2], [3, -4], [-1, -1]] as const) pen(x + dx, base + dy, 1, 1, "red");
+  pen(x - 5, base - 5, 12, 5, "grove");
+  pen(x - 4, base - 6, 10, 1, "grove");
+  for (const [dx, dy] of [[-4, -3], [-1, -5], [2, -2], [4, -4], [-2, -1], [5, -2]] as const) pen(x + dx, base + dy, 1, 1, "red");
+}
+
+/** A round clump of leaves, its rows cut to a circle. */
+function clump(pen: Pen, x: number, y: number, radius: number, color: PaletteColor): void {
+  for (let row = -radius; row <= radius; row++) {
+    const half = Math.round(Math.sqrt(radius * radius - row * row));
+    if (half > 0) pen(x - half, y + row, half * 2, 1, color);
+  }
+}
+
+/** One of the campus's old trees: a thick trunk that forks, a wide crown in clumps, lit from above. */
+function campusTree(pen: Pen, x: number, base: number): void {
+  pen(x - 2, base - 30, 5, 30, "wood");
+  pen(x + 2, base - 30, 1, 30, "groundDark");
+  pen(x - 4, base - 2, 9, 2, "wood");
+  for (let k = 0; k < 8; k++) {
+    pen(x - 3 - k, base - 24 - k, 3, 1, "wood");
+    pen(x + 2 + k, base - 22 - k, 3, 1, "wood");
+  }
+  for (const [dx, up, radius] of [[-15, 37, 9], [15, 36, 9], [0, 40, 13], [-8, 49, 10], [9, 48, 10], [0, 56, 8]] as const) clump(pen, x + dx, base - up, radius, "tree");
+  for (const [dx, up, radius] of [[-17, 40, 4], [13, 40, 4], [-9, 52, 5], [8, 51, 5], [0, 59, 4], [-1, 43, 4]] as const) clump(pen, x + dx, base - up, radius, "treeLight");
+  for (const [dx, up, radius] of [[-6, 33, 3], [8, 34, 3], [1, 49, 2]] as const) clump(pen, x + dx, base - up, radius, "grove");
 }
 
 /** The plate's letters: a real sign, and the stop's name is HTML too, on its card and page (spec §3.6). */
@@ -150,11 +190,12 @@ function plate(pen: Pen, x: number, base: number): void {
 function front(pen: Pen, cx: number, base: number): void {
   // the paving, on through the passage
   pen(cx - DOOR.width / 2, base - 1, DOOR.width, 1, "basicoBrick");
-  for (const [dx, height] of [[-20, 47], [18, 47]] as const) {
+  campusTree(pen, cx + 126, base);
+  for (const [dx, height] of [[-92, 70], [-25, 60], [23, 60], [90, 70]] as const) {
     imperialPalm(pen, cx + dx, height, base);
     bush(pen, cx + dx, base);
   }
-  plate(pen, cx - 97, base);
+  plate(pen, cx - 82, base);
 }
 
 // ---- inside: a lecture hall of the Ciclo Básico ----

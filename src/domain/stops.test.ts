@@ -71,7 +71,6 @@ describe("walkStops", () => {
       "advolve",
       "all-tax",
       "evidenceone",
-      "research",
       "doctor-assistant",
       "lenepresentes",
       "ilexinventory",
