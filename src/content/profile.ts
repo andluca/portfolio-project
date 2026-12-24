@@ -5,12 +5,12 @@ import { stopEntries } from "./stops";
 export const profile = assertStatRefs(ProfileSchema.parse({
   name: "André Lucas",
   role: {
-    en: "software engineer · co-founder of EvidenceOne",
-    pt: "engenheiro de software · cofundador da EvidenceOne",
+    en: "software & AI engineer · co-founder of EvidenceOne",
+    pt: "engenheiro de software e IA · cofundador da EvidenceOne",
   },
   summary: {
-    en: "Software engineer from Campinas, Brazil, studying computer science at Unicamp. I co-founded EvidenceOne and lead its engineering, and I build reliability at Doctor Assistant.",
-    pt: "Engenheiro de software de Campinas, estudando ciência da computação na Unicamp. Cofundei a EvidenceOne, onde lidero a engenharia, e cuido da confiabilidade na Doctor Assistant.",
+    en: "Software and AI engineer from Campinas, Brazil, studying computer science at Unicamp. I co-founded EvidenceOne and lead its engineering, and I build reliability at Doctor Assistant.",
+    pt: "Engenheiro de software e IA de Campinas, estudando ciência da computação na Unicamp. Cofundei a EvidenceOne, onde lidero a engenharia, e cuido da confiabilidade na Doctor Assistant.",
   },
   email: "contact.andreloubet@gmail.com",
   quickStats: [

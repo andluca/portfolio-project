@@ -7,7 +7,7 @@ type PageMeta = { title: string; description: string };
 export const pageMeta: Record<Locale, Record<PageId, PageMeta>> = {
   en: {
     home: {
-      title: "André Lucas — Software engineer",
+      title: "André Lucas — Software & AI engineer",
       description: "A pixel horizon walk through André Lucas's career.",
     },
     quick: {
@@ -17,7 +17,7 @@ export const pageMeta: Record<Locale, Record<PageId, PageMeta>> = {
   },
   pt: {
     home: {
-      title: "André Lucas — Engenheiro de software",
+      title: "André Lucas — Engenheiro de software e IA",
       description: "Uma caminhada em pixel art pela carreira de André Lucas.",
     },
     quick: {

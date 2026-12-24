@@ -1,3 +1,7 @@
+### 2026-12-24 — software and AI engineer
+
+André: "I'm a software/ai engineer". The banner's role, the quick view's summary and the home page's title say so in both languages. Banner snapshots re-baselined on purpose: the role line.
+
 ### 2026-12-23 — Unicamp whole, and a card that stays out of the way
 
 André, with a screenshot and the Ciclo Básico's plan: the card is "too big, it's covering the design of unicamp, it should be thinner and start more up in the screen", and "you cutted the basic cycle, the basic cycle is two circles".
