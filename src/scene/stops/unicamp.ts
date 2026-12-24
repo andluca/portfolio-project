@@ -1,7 +1,7 @@
 import type { PaletteColor } from "../draw-op";
 import type { Interior } from "../interior";
 import { imperialPalm, type Pen } from "../places/kit";
-import { defineBuilding, type Door } from "./building";
+import { defineBuilding } from "./building";
 
 /**
  * Unicamp, drawn after André's photos and plan (issue 010, 2026-12-23): the UNICAMP plate on its
@@ -11,12 +11,12 @@ import { defineBuilding, type Door } from "./building";
  * the slabs light up, as they do at night. Inside, one of its lecture halls.
  */
 
-/** The passage between the two buildings: the campus trees seen through it, the sky over them. */
-const DOOR: Door = { width: 20, height: 20, raise: 1, frame: "basicoConcreteShade", opens: "slide", leaf: "grove", shine: "skyLow" };
+/** The open passage between the two buildings: there's no door, he walks in. */
+const PASSAGE = { width: 20, height: 20 };
 
 /** Each round building: its radius, and how far its center is from the passage's. */
 const RADIUS = 46;
-const CENTER = RADIUS + DOOR.width / 2 + 1;
+const CENTER = RADIUS + PASSAGE.width / 2 + 1;
 /** Rows its bands dip in front, and its roof's far rim rises: how much it's seen from above. */
 const DIP = 6;
 const ROOF = 9;
@@ -109,9 +109,34 @@ function roofPlan(pen: Pen, center: number, middle: number): void {
   pen(center - 7, middle - 2, 14, 3, "basicoConcreteShade");
 }
 
+/** Through the passage: its ceiling, walls and paving running back to the campus, in daylight at the far end. */
+function passage(pen: Pen, cx: number, base: number, isLit: boolean): void {
+  const { width, height } = PASSAGE;
+  const left = cx - width / 2;
+  const top = base - height;
+  pen(left - 1, top - 1, width + 2, height + 1, "basicoConcreteShade");
+  // the walls and the ceiling closing in, a row of lamps on it
+  for (let k = 0; k < 6; k++) {
+    pen(left + k, top + k, width - k * 2, height - k * 2, k % 3 === 2 ? "basicoConcreteShade" : "basicoConcrete");
+    pen(left + k, top + k, width - k * 2, 1, "basicoConcreteShade");
+  }
+  for (const k of [1, 3]) pen(cx - 2, top + k, 4, 1, isLit ? "glassYellow" : "slab");
+  // the far end: sky, the trees, the lawn
+  pen(left + 5, top + 5, 10, 9, "skyLow");
+  clump(pen, left + 7, top + 10, 2, "tree");
+  clump(pen, left + 12, top + 9, 3, "tree");
+  clump(pen, left + 12, top + 8, 1, "treeLight");
+  pen(left + 5, top + 12, 10, 2, "grass");
+  // the brick paving, widening toward us, its joints running back
+  for (let row = 14; row < height; row++) {
+    const inset = Math.max(0, height - 1 - row);
+    pen(left + inset, top + row, width - inset * 2, 1, row % 2 ? "basicoBrickDark" : "basicoBrick");
+  }
+}
+
 function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
   // the bridge between the two, set back: its slabs, its concrete, the dark sign over the passage
-  const half = DOOR.width / 2 + 7;
+  const half = PASSAGE.width / 2 + 7;
   pen(cx - half, base - 52, half * 2, 4, "basicoConcreteShade");
   pen(cx - half, base - 48, half * 2, 7, "slab");
   pen(cx - half, base - 41, half * 2, 41, "basicoConcrete");
@@ -119,7 +144,7 @@ function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
   pen(cx - half, base - 24, half * 2, 1, "basicoConcreteShade");
   pen(cx - 9, base - 30, 18, 4, "ink");
   for (let dx = -8; dx < 8; dx += 3) pen(cx + dx, base - 29, 2, 1, isLit ? "glassYellow" : "white");
-  if (isLit) pen(cx - 10, base - 23, 20, 1, "glassYellow");
+  passage(pen, cx, base, isLit);
   drum(pen, cx - CENTER, base, isLit);
   drum(pen, cx + CENTER, base, isLit);
 }
@@ -199,8 +224,6 @@ function plate(pen: Pen, x: number, base: number): void {
 }
 
 function front(pen: Pen, cx: number, base: number): void {
-  // the paving, on through the passage
-  pen(cx - DOOR.width / 2, base - 1, DOOR.width, 1, "basicoBrick");
   campusTree(pen, cx + 126, base);
   for (const [dx, height] of [[-101, 70], [-22, 60], [20, 60], [99, 70]] as const) {
     imperialPalm(pen, cx + dx, height, base);
@@ -265,4 +288,4 @@ const interior: Interior = {
   },
 };
 
-export const unicamp = defineBuilding({ facade, door: DOOR, front, interior });
+export const unicamp = defineBuilding({ facade, door: { passage: PASSAGE.width }, front, interior });

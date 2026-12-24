@@ -1,7 +1,7 @@
 import type { AvatarMode } from "@/domain/avatar";
 import type { DrawOp, PaletteColor, RectOp } from "./draw-op";
 import { hillHeightAt } from "./hill";
-import type { LayerFrame, Walker } from "./layer";
+import type { Doorway, LayerFrame, Walker } from "./layer";
 import { spriteOps, type SpriteColors, type SpriteGrid } from "./sprite";
 
 /**
@@ -76,11 +76,27 @@ export function walkStep(walker: Walker | undefined, time: number): number {
  */
 export function drawWalker({ walker, left, horizon, time, artWidth, doorway }: LayerFrame): DrawOp[] {
   const shade = doorway?.frame.walker;
-  if (!walker || shade === "gone") return [];
+  if (!walker || (shade === "gone" && !doorway?.passage)) return [];
   const grid = walker.isRising ? RISING : walkerFrame(walker.mode, time);
   const x = walker.x - left - Math.floor(grid[0].length / 2);
   const feet = horizon - hillHeightAt(walker.x, artWidth);
+  if (doorway?.passage) return walkingIn(doorway, x, feet, doorway.x - left + doorway.passage);
   return spriteOps(grid, shade === "shadow" ? SHADOW : COLORS, x, feet - grid.length, { facing: walker.facing });
+}
+
+/** Columns he covers per frame walking into an open passage. */
+const PASSAGE_STEP = 2;
+
+/**
+ * Walking into a building through its open passage, or out of it: no door, he just walks on, a
+ * step deeper, until the passage's far side (`edge`) hides him.
+ */
+function walkingIn({ frame: { into, facing } }: Doorway, x: number, feet: number, edge: number): DrawOp[] {
+  const grid = into === 0 ? STANDING : WALK_CYCLE[into % WALK_CYCLE.length];
+  const deeper = Math.min(2, Math.floor(into / 2));
+  return spriteOps(grid, COLORS, x + into * PASSAGE_STEP, feet - deeper - grid.length, { facing: into === 0 ? "right" : facing })
+    .filter((op) => op.x < edge)
+    .map((op) => ({ ...op, width: Math.min(op.width, edge - op.x) }));
 }
 
 /** André standing, his feet on `feet`: in a building's room (spec §3.6). */

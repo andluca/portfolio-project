@@ -1,3 +1,4 @@
+import type { Facing } from "@/domain/avatar";
 import { BLOCK_LEVELS } from "./pixel-blocks";
 
 /**
@@ -16,6 +17,9 @@ export type DoorwayFrame = {
   /** The entered building's door, from closed (0) to open (1). */
   door: number;
   walker: "shown" | "shadow" | "gone";
+  /** How many frames into the building he is, for one with no door to open (an open passage): he just walks in. */
+  into: number;
+  facing: Facing;
   /** How many levels of pixel blocks cover the screen (pixelBlocks). */
   blocks: number;
 };
@@ -32,6 +36,8 @@ const AT_THE_DOOR: readonly AtTheDoor[] = [
   { door: 0.5, walker: "gone" },
   { door: 0, walker: "gone" },
 ];
+/** He's all the way in by the last of them. */
+const ALL_IN = AT_THE_DOOR.length - 1;
 /** Block levels added (or, coming in, cleared) per frame. */
 const BLOCK_STEP = 2;
 const BLOCK_FRAMES = BLOCK_LEVELS / BLOCK_STEP;
@@ -47,8 +53,8 @@ const frameAt = (elapsed: number, frames: number) => Math.max(0, Math.min(frames
 /** The walk's frame `elapsed` ms after "go inside". */
 export function goingInAt(elapsed: number): DoorwayFrame {
   const step = frameAt(elapsed, GOING_IN_FRAMES);
-  if (step < AT_THE_DOOR.length) return { step, ...AT_THE_DOOR[step], blocks: 0 };
-  return { step, door: 0, walker: "gone", blocks: Math.min(BLOCK_LEVELS, (step - AT_THE_DOOR.length + 1) * BLOCK_STEP) };
+  if (step < AT_THE_DOOR.length) return { step, ...AT_THE_DOOR[step], into: step, facing: "right", blocks: 0 };
+  return { step, door: 0, walker: "gone", into: ALL_IN, facing: "right", blocks: Math.min(BLOCK_LEVELS, (step - AT_THE_DOOR.length + 1) * BLOCK_STEP) };
 }
 
 /**
@@ -69,8 +75,9 @@ export function leavingAt(elapsed: number): number {
 /** The walk's frame `elapsed` ms after it opens, coming back from a building. */
 export function comingOutAt(elapsed: number): DoorwayFrame {
   const step = frameAt(elapsed, COMING_OUT_FRAMES);
-  if (step < BLOCK_FRAMES) return { step, door: 0, walker: "gone", blocks: BLOCK_LEVELS - step * BLOCK_STEP };
-  return { step, ...OUT_OF_THE_DOOR[Math.min(step - BLOCK_FRAMES, OUT_OF_THE_DOOR.length - 1)], blocks: 0 };
+  if (step < BLOCK_FRAMES) return { step, door: 0, walker: "gone", into: ALL_IN, facing: "left", blocks: BLOCK_LEVELS - step * BLOCK_STEP };
+  const out = Math.min(step - BLOCK_FRAMES, ALL_IN);
+  return { step, ...OUT_OF_THE_DOOR[out], into: ALL_IN - out, facing: "left", blocks: 0 };
 }
 
 /** The block levels still over the room `elapsed` ms after the page inside appears. */

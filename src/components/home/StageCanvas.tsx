@@ -6,6 +6,7 @@ import { reachOf, type Building } from "@/scene/buildings";
 import type { Scene } from "@/scene/draw-op";
 import { COMING_OUT_MS, comingOutAt, goingInAt } from "@/scene/going-in";
 import { BANNER_GROUND, type Grid, type WorldView } from "@/scene/layer";
+import { STOP_ART } from "@/scene/stops";
 import { stageView, stopAtScreenX } from "@/scene/walk-view";
 import { createWorld } from "@/scene/world";
 import { PixelCanvas } from "../PixelCanvas";
@@ -35,7 +36,7 @@ function stageScene(buildings: readonly Building[], stopXs: readonly number[], s
     const doorway = store.doorway();
     const elapsed = doorway ? time - doorway.since : 0;
     if (!doorway || (doorway.way === "out" && elapsed >= COMING_OUT_MS)) return view;
-    return { ...view, doorway: { x: stopXs[doorway.stop], frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
+    return { ...view, doorway: { x: stopXs[doorway.stop], passage: STOP_ART[buildings[doorway.stop].id]?.passage, frame: doorway.way === "in" ? goingInAt(elapsed) : comingOutAt(elapsed) } };
   });
   return { scene, last };
 }

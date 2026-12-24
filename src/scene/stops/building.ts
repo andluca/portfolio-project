@@ -39,7 +39,8 @@ export type Door = {
 export type BuildingDesign = {
   /** Everything around the door; the door is drawn over it. */
   facade: Part;
-  door: Door;
+  /** Its door, or the width of an open passage the facade draws: with no door to open, he just walks in. */
+  door: Door | { passage: number };
   /** What stands in front of the door, drawn over it. */
   front?: Part;
   /** Its foundations: what's under it in the soil, from the ground line down, above the timeline dots (FOSSIL_FLOOR). */
@@ -53,6 +54,8 @@ export type Reach = { left: number; right: number };
 /** What the scene uses to draw a stop as its own building. */
 export type StopArt = {
   reach: Reach;
+  /** Half the width of its open passage, if it has one instead of a door. */
+  passage?: number;
   draw: (pen: Pen, x: number, base: number, state: OutsideState) => void;
   /** The same drawing with the stop at x 0 and the ground line at y 0, as few rects as it takes: made once per state, for the frames. */
   ops: (state: OutsideState) => readonly RectOp[];
@@ -64,7 +67,7 @@ export function defineBuilding({ facade, door, front, below, interior }: Buildin
   const draw = (pen: Pen, x: number, base: number, state: OutsideState) => {
     below?.(pen, x, base, state.isLit);
     facade(pen, x, base, state.isLit);
-    drawDoor(pen, x, base, door, state);
+    if (!("passage" in door)) drawDoor(pen, x, base, door, state);
     front?.(pen, x, base, state.isLit);
   };
   const drawn = new Map<string, readonly RectOp[]>();
@@ -78,7 +81,7 @@ export function defineBuilding({ facade, door, front, below, interior }: Buildin
     }
     return made;
   };
-  return { outside: { reach: reachOf(draw), draw, ops }, interior };
+  return { outside: { reach: reachOf(draw), draw, ops, ...("passage" in door && { passage: door.passage / 2 }) }, interior };
 }
 
 /** How far a building is drawn on each side of its stop, reached or not, in art pixels. */
