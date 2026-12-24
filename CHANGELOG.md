@@ -32,7 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Leaving the walk while André is still coming out of a building no longer leaves its card and dots hidden.
 - André introduces himself as a software and AI engineer, on the banner, the quick view and the page titles.
 - Each stop's card on the walk is smaller and sits at the top of the screen, so it no longer covers the building.
-- Doctor Assistant has its building: its robot's face, asleep until André arrives. Inside: a consultation becoming a record, the quality gate every report goes through, and the graph of 2.2 million medical concepts.
+- Doctor Assistant has its building: a teal clinic in the shape of its mark, its cross lit once André arrives. Inside: a consultation becoming a record, the quality gate every report goes through, and the graph of 2.2 million medical concepts.
 - EvidenceOne has its building, its E1 mark in glass with the 1 as a green tower. Inside: the product, a panel with one pixel for each of its 1,000 users, what André built, and the link to evidence1.com.
 - ALL TAX has its building, a navy office block with its name across the top, and inside, the services and micro-frontends André worked on.
 - Advolve is drawn after the building its office was in: a white frame of staggered balconies, each floor in its own color, beside a block of mirrored glass. Inside, the startup's floor, with the sprint board and the machine for ads made with AI that André built templates for.

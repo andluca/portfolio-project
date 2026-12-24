@@ -25,6 +25,7 @@ type Props = {
  * instead, and the same keys go in (spec §3.6). At the Next stop it's the invitation to get in
  * touch (spec §3.3). Compact and at the top of the screen, beside the header, so it stays
  * above the building (André, 2026-12-23). It never runs past the screen: capped above the counter, it scrolls inside.
+ * Tighter on a short window (André's, zoomed to 150%), where it would reach the tallest buildings.
  */
 export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Props) {
   const { canExpand, isExpanded, toggle, dialogRef, toggleRef, detailsRef } = useExpandable(view, isPinned, onGoInside);
@@ -32,7 +33,7 @@ export function StopDialog({ view, locale, contact, isPinned, onGoInside }: Prop
   const headingId = `stop-${view.id}`;
   const detailsId = `stop-${view.id}-details`;
   return (
-    <section ref={dialogRef} aria-labelledby={headingId} className="absolute left-5 top-4 flex max-h-[calc(100svh-7rem)] max-w-lg flex-col gap-2 overflow-y-auto bg-ink/95 p-5 text-sm text-paper sm:left-16">
+    <section ref={dialogRef} aria-labelledby={headingId} className="absolute left-5 top-4 flex max-h-[calc(100svh-7rem)] max-w-lg flex-col gap-2 overflow-y-auto bg-ink/95 p-5 text-sm text-paper sm:left-16 [@media(max-height:36rem)]:top-2 [@media(max-height:36rem)]:p-3">
       <StopSummary view={view} locale={locale} headingId={headingId} heading="h2" isCompact />
       {canExpand ? (
         <button

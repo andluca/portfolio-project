@@ -293,8 +293,8 @@ const raw = [
     end: "now",
     role: { en: "engineering · reliability", pt: "engenharia · confiabilidade" },
     summary: {
-      en: "I build for an AI medical scribe: it turns the audio of a consultation into a structured clinical record. My part is its reliability, so reports don't get stuck and events don't get lost.",
-      pt: "Construo pra um scribe médico com IA: ele transforma o áudio da consulta num registro clínico estruturado. Minha parte é a confiabilidade, pra relatório não travar e evento não se perder.",
+      en: "I build for an AI medical scribe that turns a consultation into a clinical record. My part: reports that don't get stuck, events that don't get lost.",
+      pt: "Construo pra um scribe médico com IA, que transforma a consulta em registro clínico. Minha parte: relatório que não trava, evento que não se perde.",
     },
     details: {
       en: "Doctor Assistant is an AI medical scribe: it listens to the consultation and, in seconds, hands the doctor a structured clinical record to review. I'm part of the engineering team, mostly on the backend, from the consultation pipeline to subscriptions and access control. My focus is reliability. About 22 reports a week used to get stuck after the consultation. With a transactional outbox, idempotent uploads and ingestion split from processing, work I did with the team, that fell to about zero, duplicate reports fell by half, and 1.1 million events were published without a single failure. I also built a quality gates platform from zero. It reproduces each bug before its fix ships, and takes parts of the system down on purpose to see if it recovers. And I processed and put on screen a graph (a DAG) of more than 2.2 million medical concepts, organized by hierarchy: you search for a term and move through everything above and below it. With an in-memory cache, navigating it went from O(n×depth) to O(1).",

@@ -5,24 +5,24 @@ import { defineBuilding, type Door } from "./building";
 
 /**
  * Doctor Assistant, where André builds reliability (issue 010, 2026-12-24): its mark as a building,
- * a medical cross made of speech bubbles with a robot's face. It sleeps until he arrives, then
- * opens its eyes and smiles. What it does stands around it: the consultation's sound wave comes in
+ * a medical cross made of speech bubbles, with a white cross that lights up once reached (the
+ * mark's robot face was tried and dropped: creepy at this size). What it does stands around it: the consultation's sound wave comes in
  * on the left, the clinical record comes out on the right. Inside, a consultation being recorded,
  * the reports going through the quality gate, and the graph of medical concepts on the wall.
  */
 
-/** The face's block, from the stop's x: the door is under its left half, the lower bubble's tail past it. */
-const FACE = { left: -21, width: 68, height: 32 };
+/** The middle bubble's block, from the stop's x: the door is under its left half, the lower bubble's tail past it. */
+const BLOCK = { left: -21, width: 68, height: 32 };
 const LOBBY_ROWS = 20;
 /** The white seam between the mark's three pieces. */
 const SEAM = 2;
 const TAIL = { width: 25, height: 18 };
 const DOOR: Door = { width: 14, height: 12, frame: "white", opens: "slide", leaf: "tealLight", shine: "white", mullion: "tealDeep" };
 
-/** The face: asleep, or awake with a smile between its eyes. */
-function face(pen: Pen, cx: number, top: number, isLit: boolean): void {
-  const left = cx + FACE.left;
-  const { width, height } = FACE;
+/** The middle bubble: the white cross that says clinic, windows on both sides, all lit once reached. */
+function clinic(pen: Pen, cx: number, top: number, isLit: boolean): void {
+  const left = cx + BLOCK.left;
+  const { width, height } = BLOCK;
   // the block, its corners rounded
   pen(left + 2, top, width - 4, height, "teal");
   pen(left + 1, top + 1, width - 2, height - 2, "teal");
@@ -31,28 +31,14 @@ function face(pen: Pen, cx: number, top: number, isLit: boolean): void {
   pen(left + 2, top + height - 2, width - 4, 2, "tealDeep");
   pen(left + width - 2, top + 2, 2, height - 4, "tealDeep");
   const middle = left + width / 2;
-  const eyes = [middle - 15, middle + 8];
-  if (!isLit) {
-    for (const x of eyes) {
-      pen(x, top + 14, 1, 1, "white");
-      pen(x + 1, top + 15, 5, 1, "white");
-      pen(x + 6, top + 14, 1, 1, "white");
+  const cross = isLit ? "white" : "tealLight";
+  pen(middle - 4, top + 4, 8, 22, cross);
+  pen(middle - 11, top + 11, 22, 8, cross);
+  for (const side of [-30, 17]) {
+    for (let floor = 0; floor < 3; floor++) {
+      for (let k = 0; k < 2; k++) pen(middle + side + k * 7, top + 5 + floor * 8, 5, 4, !isLit ? "tealDeep" : (floor + k) % 2 ? "ipeYellowLight" : "tealLight");
     }
-    pen(middle - 3, top + 21, 6, 1, "tealLight");
-    return;
   }
-  for (const x of eyes) {
-    pen(x + 1, top + 9, 5, 8, "white");
-    pen(x, top + 10, 7, 6, "white");
-    pen(x + 3, top + 11, 2, 3, "tealInk");
-  }
-  // the smile, from eye to eye
-  const smile = [[-9, 17], [-8, 18], [-7, 19], [-6, 20], [-4, 21], [-2, 22]] as const;
-  for (const [dx, dy] of smile) {
-    pen(middle + dx, top + dy, 2, 1, "white");
-    pen(middle - dx - 2, top + dy, 2, 1, "white");
-  }
-  pen(middle - 2, top + 22, 4, 1, "white");
 }
 
 /** The upper bubble's tail, a sail on the roof: straight on the right, falling away to the left. */
@@ -102,21 +88,21 @@ function record(pen: Pen, x: number, base: number, isLit: boolean): void {
 }
 
 function facade(pen: Pen, cx: number, base: number, isLit: boolean): void {
-  const left = cx + FACE.left;
-  // the lobby, set back under the face: glass between white columns
-  pen(left + 4, base - LOBBY_ROWS, FACE.width - 8, LOBBY_ROWS, isLit ? "ipeYellowLight" : "tealInk");
-  pen(left + 4, base - LOBBY_ROWS, FACE.width - 8, 2, "offWhite");
-  for (let k = 9; k < FACE.width - 6; k += 6) pen(left + k, base - LOBBY_ROWS + 2, 1, LOBBY_ROWS - 2, "tealDeep");
-  for (const k of [4, FACE.width - 6]) pen(left + k, base - LOBBY_ROWS, 2, LOBBY_ROWS, "offWhite");
+  const left = cx + BLOCK.left;
+  // the lobby, set back under the block: glass between white columns
+  pen(left + 4, base - LOBBY_ROWS, BLOCK.width - 8, LOBBY_ROWS, isLit ? "ipeYellowLight" : "tealInk");
+  pen(left + 4, base - LOBBY_ROWS, BLOCK.width - 8, 2, "offWhite");
+  for (let k = 9; k < BLOCK.width - 6; k += 6) pen(left + k, base - LOBBY_ROWS + 2, 1, LOBBY_ROWS - 2, "tealDeep");
+  for (const k of [4, BLOCK.width - 6]) pen(left + k, base - LOBBY_ROWS, 2, LOBBY_ROWS, "offWhite");
 
-  const top = base - LOBBY_ROWS - FACE.height;
+  const top = base - LOBBY_ROWS - BLOCK.height;
   pen(left + 11, top - SEAM, 27, SEAM, "offWhite");
   upperTail(pen, left + 37, top - SEAM);
-  face(pen, cx, top, isLit);
+  clinic(pen, cx, top, isLit);
   lowerTail(pen, cx + 11, base);
   soundWave(pen, left - 2, base, isLit);
-  record(pen, left + FACE.width + 5, base, isLit);
-  pen(left, base - 1, FACE.width + 5, 1, "concrete");
+  record(pen, left + BLOCK.width + 5, base, isLit);
+  pen(left, base - 1, BLOCK.width + 5, 1, "concrete");
 }
 
 // ---- inside ----

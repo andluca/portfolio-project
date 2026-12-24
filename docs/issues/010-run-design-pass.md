@@ -1,8 +1,8 @@
-### 2026-12-24 — Doctor Assistant, the robot that wakes up
+### 2026-12-24 — Doctor Assistant, the clinic
 
 André: same as EvidenceOne, infer it from the resume, the public site and the local repos; the medical concept graph belongs here.
 
-- **Outside:** its mark built: a cross of speech bubbles with a robot's face, asleep until he arrives, then eyes open and smiling. The consultation's sound wave comes in on the left, the clinical record comes out on the right.
+- **Outside:** its mark built: a cross of speech bubbles, with a white cross and windows that light up once he arrives. The mark's robot face, asleep and then awake, came first; André found it creepy. The consultation's sound wave comes in on the left, the clinical record comes out on the right.
 - **Inside:** a consultation being recorded and what the scribe makes of it; the graph on the wall, each level in its own color, one path open; the reports going through the quality gate. Room type: the workshop's belt.
 - **Copy:** he's part of the team, never "my product". Checked on 2026-12-24 in the repos: stuck reports ~22 a week to ~0, duplicates halved, 1.1M events with no failure; the graph's ~2.2M concepts, its levels and in-memory cache; the quality gates, all his commits. The ingestion/processing split was shared, and the text says so. Left out: vendors, clients, the group's other names, incidents, and work that hasn't shipped.
 - The dialog's browser tests need a stop whose card still expands. LenePresentes and IlexInventory are the last two: when both have a page, "more" has no stop left and comes out with its tests.
