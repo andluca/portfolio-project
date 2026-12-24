@@ -17,7 +17,7 @@ const view = (overrides: Partial<StopView> = {}): StopView => ({
   stats: [{ value: "≃960", label: "users" }],
   ...overrides,
 });
-const contact = { email: "someone@example.com", links: { linkedin: { href: "https://li.example" }, github: { href: "https://gh.example" } }, resume: { href: "/cv.pdf" } };
+const contact = { name: "Someone", email: "someone@example.com", links: { linkedin: { href: "https://li.example" }, github: { href: "https://gh.example" } }, resume: { href: "/cv.pdf" } };
 const t = ui.en.dialog;
 
 function show(props: Partial<Parameters<typeof StopDialog>[0]> = {}) {

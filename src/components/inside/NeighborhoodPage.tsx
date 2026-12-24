@@ -7,7 +7,7 @@ import { projectView } from "@/domain/projects";
 import { drawNeighborhood } from "@/scene/neighborhood/map";
 import { InsideShell } from "./InsideShell";
 import { NeighborhoodMap } from "./NeighborhoodMap";
-import { Paths } from "./Paths";
+import { Paths } from "../Paths";
 import { ProjectDetails } from "./ProjectDetails";
 
 /** About how long he takes from the gateway to where he stands. */

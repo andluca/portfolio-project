@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { GOING_IN_FRAME_MS, walkIn } from "@/scene/going-in";
 import { drawInterior, roomFrame, type Interior } from "@/scene/interior";
 import { visibleRuns } from "@/scene/svg-paths";
-import { Paths } from "./Paths";
+import { Paths } from "../Paths";
 import { RoomAndre } from "./RoomAndre";
 
 /** How long André takes to walk into a room, after the blocks clear. */

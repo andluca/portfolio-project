@@ -16,6 +16,10 @@ const raw = [
     start: "2020-02",
     end: "2022-12",
     role: { en: "technician in systems development", pt: "técnico em desenvolvimento de sistemas" },
+    result: {
+      en: "First place in the region's entrance exam, a bronze medal at OBMEP and two silvers at Canguru.",
+      pt: "1º lugar no vestibulinho da região, bronze na OBMEP e duas pratas no Canguru.",
+    },
     summary: {
       en: "My first contact with programming. I had strong academic results and achievements like medals at OBMEP and Canguru. Key to my path to Unicamp.",
       pt: "Meu primeiro contato com a programação. Tive bons resultados acadêmicos e conquistas como medalhas da OBMEP e do Canguru. Fundamental pro meu caminho até a Unicamp.",
@@ -77,8 +81,12 @@ const raw = [
     emphasis: "regular",
     place: "campinas",
     start: "2023-03",
-    end: "2027",
+    end: "2028",
     role: { en: "BSc computer science", pt: "bacharelado em ciência da computação" },
+    result: {
+      en: "Computing athletics association, competitive programming and hackathons.",
+      pt: "Atlética da computação, programação competitiva e hackathons.",
+    },
     summary: {
       en: "In 2023 I arrived at Unicamp as a bicho, as freshmen are called here: disoriented, facing a new city and a new life, at the start of a journey I'm still on. So far I consider it the best decision I've made: the challenges and lessons I've had are fundamental, and they shape who I am today, personally and professionally.",
       pt: "Em 2023 cheguei na Unicamp como um bicho (calouro), desorientado, enfrentando uma nova cidade e uma nova vivência, iniciando uma jornada em que continuo até hoje. Até o momento, considero minha decisão mais acertada: os desafios e aprendizados que tive são fundamentais e moldam meu caráter pessoal e profissional de hoje em dia.",
@@ -111,6 +119,10 @@ const raw = [
     start: "2023-07",
     end: "2024-08",
     role: { en: "from trainee to systems architect", pt: "de trainee a arquiteto de sistemas" },
+    result: {
+      en: "More than 10 clients with one lean team. I joined as a trainee and left designing systems and delegating to the developers.",
+      pt: "Mais de 10 clientes num time enxuto. Entrei trainee e saí arquitetando sistemas e delegando tarefas.",
+    },
     summary: {
       en: "Still in my first semester at Unicamp, I went looking for my first job. After 4 months of searching, I got the chance to join a small software factory with a very large and diverse catalog of clients. That put me in touch with all kinds of problems, and started the generalist profile I carry to this day.",
       pt: "Ainda no primeiro semestre na Unicamp, procurei minha primeira experiência. Depois de 4 meses buscando, tive a oportunidade de integrar uma pequena fábrica de software com um catálogo bem grande e diverso de clientes. Por isso, tive contato com diversos tipos de problema, iniciando o perfil generalista que carrego até o presente.",
@@ -147,6 +159,10 @@ const raw = [
     start: "2024-08",
     end: "2025-06",
     role: { en: "software engineering · from intern to trainee", pt: "engenharia de software · de estagiário a trainee" },
+    result: {
+      en: "Intern to trainee in months: I took ownership of the solutions around an AI engine for ad creatives, end to end.",
+      pt: "De estagiário a trainee em meses: assumi, de ponta a ponta, as soluções de uma máquina de criativos com IA.",
+    },
     summary: {
       en: "At Advolve I polished my professional profile. The dynamic startup environment, the all-senior software team I joined and the agile mindset were incredible for my experience, and got me used to being good at whatever was needed, without limiting myself.",
       pt: "Na Advolve, lapidei meu perfil profissional. O ambiente dinâmico de startup, o time de software inteiro sênior que integrei e as noções ágeis foram incríveis pra minha experiência, me acostumando a ser bom no que fosse necessário, sem me limitar.",
@@ -179,6 +195,10 @@ const raw = [
     start: "2025-06",
     end: "2025-10",
     role: { en: "software engineer · full stack", pt: "engenheiro de software · full stack" },
+    result: {
+      en: "AI-powered microservices in Node.js and TypeScript, with DDD and event-driven architecture.",
+      pt: "Microsserviços com IA em Node.js e TypeScript, com DDD e arquitetura orientada a eventos.",
+    },
     summary: {
       en: "A short stay, as a full stack engineer: AI-powered microservices in Node.js and TypeScript.",
       pt: "Uma passagem curta, como engenheiro full stack: microsserviços com IA em Node.js e TypeScript.",
@@ -207,6 +227,10 @@ const raw = [
     start: "2025-10",
     end: "now",
     role: { en: "co-founder · engineering lead", pt: "cofundador · líder de engenharia" },
+    result: {
+      en: "From zero to 1,000 users, with 93% of the backend's commits and a chat SDK published on npm.",
+      pt: "Do zero a 1.000 usuários, com 93% dos commits do backend e um SDK de chat publicado no npm.",
+    },
     summary: {
       en: "My product: an AI assistant that answers clinical questions from scientific evidence, with the sources cited. I co-founded it, built it from zero and lead its engineering.",
       pt: "Meu produto: um assistente de IA que responde perguntas clínicas com base em evidência científica, citando as fontes. Cofundei, construí do zero e lidero a engenharia.",
@@ -254,9 +278,13 @@ const raw = [
     kind: "work",
     emphasis: "landmark",
     place: "campinas",
-    start: "2026-05",
+    start: "2026-01",
     end: "now",
-    role: { en: "engineering · product · reliability", pt: "engenharia · produto · confiabilidade" },
+    role: { en: "software engineer · product & reliability", pt: "engenheiro de software · produto e confiabilidade" },
+    result: {
+      en: "I conceived and led the payments, cut stuck reports to near zero, and wrote 76% of the backend's commits since June 2026.",
+      pt: "Idealizei e liderei os pagamentos, derrubei os relatórios travados pra quase zero e escrevi 76% dos commits do backend desde junho de 2026.",
+    },
     summary: {
       en: "I'm at the core of the development and product of an AI medical scribe. I built its biggest additions since I joined: subscriptions, access control and reliability.",
       pt: "Estou no centro do desenvolvimento e do produto de um scribe médico com IA. Construí as maiores novidades desde que entrei: assinaturas, controle de acesso e confiabilidade.",
@@ -280,8 +308,8 @@ const raw = [
           pt: "O Doctor Assistant é um scribe médico com IA: escuta a consulta e, em segundos, entrega ao médico um registro clínico estruturado pra revisar. Estou no centro do desenvolvimento e do produto: três em cada quatro commits do backend desde junho de 2026 são meus, e levo cada funcionalidade da especificação até a tela.",
         },
         {
-          en: "I built the free plan and the subscriptions: usage limits, checkout, the plans page, and the whole life of a subscription, from the first payment to the cancellation. I built the backoffice's access control, with roles, a scope for each partner and an audit log. And I put EvidenceOne inside the platform, through the SDK I had created.",
-          pt: "Construí o plano gratuito e as assinaturas: limites de uso, pagamento, página de planos e a vida inteira de uma assinatura, do primeiro pagamento ao cancelamento. Construí o controle de acesso do backoffice, com papéis, escopo por parceiro e registro de auditoria. E coloquei a EvidenceOne dentro da plataforma, pelo SDK que eu tinha criado.",
+          en: "Its payments are my project: I conceived them, led them and put them live. Sales used to go through a person and a bank transfer, and the module had been left unfinished. I fixed it and built what was missing: the free plan and its limits, checkout, the plans page, and the whole life of a subscription, from the first payment to the cancellation. I also trained a junior developer to build on it. I built the backoffice's access control, with roles, a scope for each partner and an audit log. And I put EvidenceOne inside the platform, through the SDK I had created.",
+          pt: "Os pagamentos são um projeto meu: idealizei, liderei e coloquei no ar. Antes, as vendas passavam por um vendedor e um Pix, e o módulo tinha ficado inacabado. Consertei e construí o que faltava: o plano gratuito e seus limites, o checkout, a página de planos e a vida inteira de uma assinatura, do primeiro pagamento ao cancelamento. E treinei um dev júnior pra construir nele. Construí também o controle de acesso do backoffice, com papéis, escopo por parceiro e registro de auditoria. E coloquei a EvidenceOne dentro da plataforma, pelo SDK que eu tinha criado.",
         },
         {
           en: "I also look after its reliability. About 22 reports a week used to get stuck after the consultation. With a transactional outbox, idempotent uploads and ingestion split from processing, this last one together with the team, that fell to about zero, duplicate reports fell by half, and 1.1 million events were published without a single failure.",
@@ -325,18 +353,15 @@ const raw = [
   {
     id: "next",
     kind: "next",
-    // The scene draws no building for kind `next`, so emphasis has no effect here.
     emphasis: "regular",
     place: "road",
-    start: "2027",
-    role: { en: "the rest of the horizon", pt: "o resto do horizonte" },
+    // Only places it last: it says its own words instead (`when`).
+    start: "2028",
+    when: { en: "from here on", pt: "daqui pra frente" },
+    role: { en: "the next stop", pt: "a próxima parada" },
     summary: {
-      en: "Graduating at Unicamp in 2027. The path keeps going, and the next stop could be yours.",
-      pt: "Formatura na Unicamp em 2027. O caminho continua, e a próxima parada pode ser a sua.",
-    },
-    details: {
-      en: "The path keeps going past graduation. If you're building something worth walking toward, let's talk.",
-      pt: "O caminho continua depois da formatura. Se você está construindo algo que vale a caminhada, vamos conversar.",
+      en: "The path goes on, and so does my degree, but we can share a stop. Building something worth the walk? Have a seat and tell me about it.",
+      pt: "O caminho continua, a graduação também, mas podemos compartilhar uma parada. Está construindo algo que vale a caminhada? Senta aqui e me conta.",
     },
   },
 ] satisfies z.input<typeof StopsSchema>;

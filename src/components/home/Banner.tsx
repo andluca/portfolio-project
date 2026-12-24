@@ -15,7 +15,7 @@ export function Banner({ locale }: { locale: Locale }) {
   const t = ui[locale].banner;
   return (
     <section aria-labelledby="banner-name" className="relative h-svh overflow-hidden text-ink">
-      <div className="relative flex flex-col items-start gap-6 px-5 pt-36 sm:px-16 sm:pt-32">
+      <div className="relative flex flex-col items-start gap-6 px-5 pt-28 sm:px-16 sm:pt-32">
         <h1 id="banner-name">
           <span className="sr-only">{profile.name}</span>
           <Wordmark name={profile.name} />

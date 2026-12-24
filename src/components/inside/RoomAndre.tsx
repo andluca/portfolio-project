@@ -6,7 +6,7 @@ import { standingOps, walkStrip } from "@/scene/avatar";
 import { COMING_IN_MS, GOING_IN_FRAME_MS, walkIn } from "@/scene/going-in";
 import { ROOM_STEP, roomWalk } from "@/scene/interior";
 import { crossedDoorway } from "./doorway-flag";
-import { Paths } from "./Paths";
+import { Paths } from "../Paths";
 import { useWayBack } from "./WayBack";
 
 const STRIP = walkStrip();

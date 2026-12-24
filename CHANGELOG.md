@@ -32,6 +32,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Leaving the walk while André is still coming out of a building no longer leaves its card and dots hidden.
 - André introduces himself as a software and AI engineer, on the banner, the quick view and the page titles.
 - Each stop's card on the walk is smaller and sits at the top of the screen, so it no longer covers the building.
+- The quick view is made to be read in seconds: what André built, with the figures and his part in each, where he worked and what came of it, and the resume, LinkedIn and GitHub up front. André walks along its foot.
+- The resume is up for download, in English and Portuguese.
+- The walk ends at a bus stop with a bench for two: André sits down with his coffee, and another waits on the seat beside him.
+- On phones, André walks a strip along the bottom as the page scrolls, and buttons are bigger and always in reach.
 - The way back to the horizon is a button in the corner of every building's page, always in reach.
 - André's projects have their own neighborhood, a street at the end of the walk. Inside, a map seen from above to walk around in any direction: each project is a building, and its card has what it is, its stack and its links.
 - Doctor Assistant has its building: a teal clinic in the shape of its mark, its cross lit once André arrives. Inside: a consultation becoming a record, the quality gate every report goes through, and the graph of 2.2 million medical concepts.

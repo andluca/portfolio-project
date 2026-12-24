@@ -14,7 +14,7 @@ export function GoInsideLink({ href, label, onGo }: { href: string; label: strin
     onGo(href);
   }
   return (
-    <a href={href} onClick={go} className="self-start bg-red-orange px-4 py-2 font-pixel text-xs text-ink shadow-[0_4px_0_var(--color-red-orange-deep)]">
+    <a href={href} onClick={go} className="self-start bg-red-orange px-4 py-2 font-pixel text-xs text-ink max-lg:mt-2 max-lg:px-6 max-lg:py-3.5 max-lg:text-sm shadow-[0_4px_0_var(--color-red-orange-deep)]">
       <span aria-hidden="true">▶ </span>
       {label}
     </a>

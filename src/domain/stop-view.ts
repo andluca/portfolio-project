@@ -12,8 +12,6 @@ export type StopView = {
   when: string;
   role: string;
   summary: string;
-  /** The Next stop's invitation in words, where its actions aren't. */
-  details?: string;
   stats: readonly { value: string; label: string }[];
   /** The page inside its building, for a stop that has one (spec §3.6). */
   inside?: string;
@@ -29,7 +27,6 @@ export function stopView(stop: Stop, locale: Locale): StopView {
     when: formatWhen(stop, locale),
     role: stop.role[locale],
     summary: stop.summary[locale],
-    ...(stop.details && { details: stop.details[locale] }),
     stats: (stop.stats ?? []).map((stat) => ({ value: stat.value[locale], label: stat.label[locale] })),
     ...(stop.inside && { inside: insidePath(stop.id, locale) }),
   };

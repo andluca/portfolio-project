@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { drawWalker, WALK_STEP_MS, walkerFrame, walkStrip } from "./avatar";
 import { comingOutAt, GOING_IN_FRAME_MS, goingInAt } from "./going-in";
 import { hillHeightAt, hillX } from "./hill";
-import { layerFrame } from "./layer";
+import { GROUND_DEPTH, layerFrame, type Walker } from "./layer";
 import { paintGrid } from "./testing";
+import { createWorld, walkView } from "./world";
 
 // Issue 006, step 3. Spec §3.2: the avatar faces the direction of travel and plays a walk cycle
 // while moving. Motion is stepped (pixel-craft): whole frames, never a blend.
@@ -130,5 +131,20 @@ describe("walking up a street", () => {
 
   it("brings him back to the same spot coming out", () => {
     expect(box(comingOutAt(10_000))).toEqual(box(goingInAt(0)));
+  });
+});
+
+// André, 2026-12-24: at the last stop he takes a seat on its bench.
+describe("sitting on a stop's bench", () => {
+  const grid = { artWidth: 480, artHeight: 270 };
+  const world = createWorld([{ id: "next", x: 1000, kind: "next", emphasis: "regular", place: "road" }]);
+  const ground = grid.artHeight - GROUND_DEPTH;
+  /** The row under his shoes. */
+  const feet = (walker: Walker) => Math.max(...world.draw(grid, 0, walkView(grid, walker)).filter((op) => op.color === "sole").map((op) => op.y + op.height));
+
+  it("lifts his feet off the ground once he rests there, and puts them back to walk or anywhere else", () => {
+    expect(feet({ x: 1000, mode: "idle", facing: "right" })).toBeLessThan(ground);
+    expect(feet({ x: 1000, mode: "walking", facing: "left" })).toBe(ground);
+    expect(feet({ x: 960, mode: "idle", facing: "right" })).toBe(ground);
   });
 });

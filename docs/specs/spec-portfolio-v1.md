@@ -175,35 +175,28 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
 |---|---|---|---|---|---|
 | ETEC | education | regular | [dates] | technician in systems development | — |
 | Investyo, the TCC (amended 2026-12-23) | project | minor | Nov 2022 | final project (TCC) at ETEC: an app for financial education | — |
-| Unicamp | education | regular | Mar 2023 – 2027 | BSc computer science | — |
+| Unicamp | education | regular | Mar 2023 – 2028 | BSc computer science | — |
 | Symtropy (amended 2026-12-24) | work | regular | Jul 2023 – Aug 2024 | from trainee to systems architect | — |
 | Advolve (amended 2026-12-24) | work | regular | Aug 2024 – Jun 2025 | software engineering · from intern to trainee | — |
 | ALL TAX (amended 2026-12-24) | work | regular | Jun 2025 – Oct 2025 | software engineer · full stack | — |
 | EvidenceOne (amended 2026-12-24) | work | landmark | Oct 2025 – now | co-founder · engineering lead | 1,000 users · 93% backend commits · v4 SDK on npm |
-| Doctor Assistant (amended 2026-12-24) | work | landmark | May 2026 – now | engineering · product · reliability | 76% backend commits since Jun 2026 · 22→0 stuck reports/wk · 1.1M events, 0 failed |
+| Doctor Assistant (amended 2026-12-24) | work | landmark | Jan 2026 – now | software engineer · product & reliability | 76% backend commits since Jun 2026 · 22→0 stuck reports/wk · 1.1M events, 0 failed |
 | Projects (amended 2026-12-24) | project | regular | 2024 – now | a neighborhood, one building for each (§3.8) | — |
-| Next | next | — | 2027 → | the rest of the horizon | — |
+| Next (amended 2026-12-24) | next | — | from here on | the next stop | — |
 
 The rows are shown in the current best-known order; the real order comes from the dates. Draft bodies come from the design canvas (`Journey.dc.html`) and move into `stops.ts` in phase 2. PT is drafted then too; all wording is refined hands-on.
 
-**The Next stop is an invitation, not a status.** The horizon stays open past the last building: no building, just the line running into the sunrise or sunset. The dialog becomes a call to action, with three actions:
-- the email shown as text with a copy button;
-- LinkedIn;
-- Resume PDF.
+**The Next stop is an invitation, not a status.** Past the last building, a bus stop by the road (amended 2026-12-24): a shelter with a bench for two, because "o caminho continua, a graduação também, mas podemos compartilhar uma parada" (André). He sits down with his coffee, his feet swinging, a sip now and then, and another coffee waits on the seat beside him. There's nothing to go into; the line runs on to the horizon. Its dialog says that and has the ways to reach him: the resume, LinkedIn, GitHub, and the email as text with a copy button. No graduation date.
 
 Arriving at Next is where the walk ends. Scrolling further releases the pin into a short footer that repeats the contact links.
 
-### 3.4 Quick view
-- A single HTML page that works fully without JS, and the first thing deployed.
-- **Content:**
-  - "The 30-second version", name, a 2-sentence summary, and three stat tiles (1,000 EvidenceOne users, 22→0, 1.1M);
-  - buttons: Resume PDF, LinkedIn, GitHub, Email;
-  - the timeline list, newest first;
-  - a link back to "walk the horizon";
-  - a small pixel strip with the avatar on the line.
-- **Resume PDF:**
-  - EN and PT files in `public/`, linked per locale;
-  - the PDFs come from André.
+### 3.4 Quick view (rethought 2026-12-24)
+- A single HTML page that works fully without JS, made to be scanned. A recruiter's first look lasts about 7 seconds and lands on titles, companies, dates and figures ([The Ladders, 2018](https://www.bu.edu/com/files/2018/10/TheLadders-EyeTracking-StudyC2.pdf)), and people scan by headings ([NN/g](https://www.nngroup.com/articles/text-scanning-patterns-eyetracking/)), so its headings and figures tell the story on their own.
+- **First screen** (at 1256×583 too, André's window): the name, what he does in two short sentences, the facts in a line, the resume leading LinkedIn, GitHub and the email, and the figures of what he built.
+- **What he built** (`content/quick`): three cards, each a big figure, what it counts and his part in it, with the way to its proof (the stop's page, the live site).
+- **Where he worked, where he studied:** each stop with a `result` (content/stops), latest first: the company, his role and the dates, then what came of it in one line. Projects aren't here: they have their neighborhood.
+- Then what he works with, and the contact again. André walks along the foot of the page; with reduced motion he stands.
+- **Resume PDF:** EN and PT files in `public/resume/`, linked per locale and downloaded under his name. They're his own document, so they may name what the site doesn't (André, 2026-12-24).
 
 ### 3.5 Fallbacks
 - **prefers-reduced-motion:**
@@ -214,7 +207,8 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
 - **Below 1024px:**
   - no pinning;
   - the banner scrolls away normally, with no camera transition;
-  - the horizon becomes a vertical path, one stop per screen-height section with its building drawn above the text;
+  - the horizon becomes a vertical path, one stop per screen-height section with its building drawn above the text; the building goes inside too, like the button;
+  - along the bottom of the screen, André walks a strip with a mark per stop as the page scrolls, driven by the scroll in CSS (a browser without scroll timelines shows no strip) (2026-12-24);
   - swipe isn't required.
 - **No JS:** banner text, the stop list and the quick view are all server-rendered HTML.
 - **Contact:** reachable from every screen (header or HUD) and in the footer. The footer (`#contact`) exists from the banner phase on: the email with a copy button, LinkedIn and the resume. The Next stop later releases the pin into it. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.

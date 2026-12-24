@@ -18,9 +18,12 @@ export function LocaleToggle({ locale, path }: { locale: Locale; path: string })
       href={localePath(other, path)}
       lang={htmlLang(other)}
       hrefLang={htmlLang(other)}
+      aria-label={ui[locale].localeSwitch[other]}
       onClick={markPtHintDone}
     >
-      {ui[locale].localeSwitch[other]}
+      {/* Short where the header has little room. */}
+      <span className="sm:hidden">{other}</span>
+      <span className="hidden sm:inline">{ui[locale].localeSwitch[other]}</span>
     </a>
   );
 }

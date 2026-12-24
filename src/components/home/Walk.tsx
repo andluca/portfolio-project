@@ -15,6 +15,7 @@ import { crossedDoorway, markDoorway } from "../inside/doorway-flag";
 import { BannerCanvas } from "./BannerCanvas";
 import { HorizonCanvas } from "./HorizonCanvas";
 import { Hud } from "./Hud";
+import { PathWalker } from "./PathWalker";
 import { StageCanvas } from "./StageCanvas";
 import { StopDialog } from "./StopDialog";
 import { StopList } from "./StopList";
@@ -53,8 +54,9 @@ function StaticSections({ stops, banner, locale }: Props) {
         {banner}
       </div>
       {/* The vertical path (spec §3.5): each stop with the world drawn above its text. The walker rests. */}
-      <div id="horizon" data-state="idle" className="scroll-mt-16">
+      <div id="horizon" data-state="idle" className="path-timeline">
         <StopList views={stops.map((stop) => stop.view)} locale={locale} art={(at) => <HorizonCanvas buildings={stops} at={at} />} />
+        <PathWalker stops={stops.length} />
       </div>
     </>
   );

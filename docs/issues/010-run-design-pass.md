@@ -1,3 +1,12 @@
+### 2026-12-24 — The quick view that tells something, the last stop, the phone
+
+- **Quick view**, André: "not so useful", "this timeline isn't talking much", the projects shouldn't be there, the character should walk. Rebuilt around results after looking up how recruiters and web readers scan (spec §3.4). The numbers without context became three cards with his part in each; the timeline became where he worked with what came of it.
+- **Last stop:** his line, a bus stop to share, no graduation date (he graduates in 2028). He sits on its bench ("it would be cute as fuck"), a second coffee waiting beside him.
+- **Facts from André:** at Doctor Assistant since January 2026; graduating in 2028; the payments there are his project. The page says so now.
+- **Phone:** the menu fits one row; the art goes inside; bigger buttons, always in reach; André walks a strip along the bottom as the page scrolls.
+- **Resume:** the updated PDFs are up for download, made from André's own files, line for line like his export.
+- Gone with it: the quick stats' references, placeholder links, `details` on stops.
+
 ### 2026-12-24 — The neighborhood, second pass
 
 André's review of the first version:
@@ -18,7 +27,7 @@ André didn't want a small building per project on the horizon, nor only two of 
 
 André: the copy shrank his part to reliability; he's the core of development and product. Rewritten from the git history of its repos, counted on 2026-12-24:
 
-- 76% of the commits on the backend's main branch since 2026-06-01, no merges: 132 of 174, and 82 of 108 without releases, CI and docs. Since May, his first month, it's 169 of 269 (63%).
+- 76% of the commits on the backend's main branch since 2026-06-01, no merges: 132 of 174, and 82 of 108 without releases, CI and docs. Since May it's 169 of 269 (63%).
 - The free plan and subscriptions (34 of 46 features and fixes), the backoffice's access control and audit log (all of them), the quality gates (all of them), EvidenceOne inside the platform.
 - Not claimed: "everything new". Teammates shipped features too in the same months, and the ingestion split was shared. Work not live yet stays out.
 

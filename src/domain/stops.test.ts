@@ -46,10 +46,6 @@ describe("formatWhen", () => {
     expect(formatWhen(stop, "pt")).toBe("out 2025 – atual");
   });
 
-  it("shows an open-ended arrow for the Next stop", () => {
-    expect(formatWhen(makeStop({ kind: "next", start: "2027" }), "en")).toBe("2027 →");
-  });
-
   it("shows a single date for a stop without an end", () => {
     expect(formatWhen(makeStop({ kind: "project", start: "2026-07" }), "en")).toBe("Jul 2026");
   });

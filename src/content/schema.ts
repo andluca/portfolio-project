@@ -34,7 +34,6 @@ export const EMPHASES = ["landmark", "regular", "minor"] as const;
 export const PLACES = ["rio-preto", "campinas", "road"] as const;
 export type Place = (typeof PLACES)[number];
 const MAX_STATS = 3;
-const QUICK_STAT_COUNT = 3;
 
 export const StopSchema = z
   .object({
@@ -52,8 +51,8 @@ export const StopSchema = z
     when: Localized.optional(),
     role: Localized,
     summary: Localized,
-    /** The Next stop's invitation in words. A stop's long read is `inside.story`. */
-    details: Localized.optional(),
+    /** What came of it, in one line, for the quick view (spec §3.4); a stop without one isn't there. */
+    result: Localized.optional(),
     stats: z.array(Stat).max(MAX_STATS).optional(),
     inside: Inside.optional(),
   })
@@ -97,30 +96,21 @@ export type Project = z.infer<typeof ProjectSchema>;
 
 export const ProjectsSchema = z.array(ProjectSchema).min(1);
 
-/** Points at one stat of one stop, so the quick view reuses stop numbers instead of copying them. */
-export const StatRef = z.object({ stop: nonEmpty, stat: z.number().int().min(0) }).strict();
-
-/** A link whose real target André hasn't provided yet still renders, marked as a placeholder. */
-const Link = z.object({ href: nonEmpty, isPlaceholder: z.boolean().optional() }).strict();
+const Link = z.object({ href: nonEmpty }).strict();
 
 export const ProfileSchema = z
   .object({
     name: nonEmpty,
     role: Localized,
-    summary: Localized,
     email: z.email(),
-    quickStats: z.array(StatRef).length(QUICK_STAT_COUNT),
     links: z.object({ linkedin: Link, github: Link }).strict(),
     resume: z.object({ en: Link, pt: Link }).strict(),
   })
   .strict();
 export type Profile = z.infer<typeof ProfileSchema>;
 
-/** Fails at import (and so at build) if a quick-view stat points at a stop or stat that doesn't exist. */
-export function assertStatRefs(profile: Profile, stops: readonly Stop[]): Profile {
-  for (const ref of profile.quickStats) {
-    const stop = stops.find((s) => s.id === ref.stop);
-    if (!stop?.stats?.[ref.stat]) throw new Error(`quick stat ${ref.stop}[${ref.stat}] doesn't exist`);
-  }
-  return profile;
-}
+/** One of the quick view's wins: a big figure, what it counts, and André's part in it. */
+const Win = z.object({ stop: nonEmpty, value: Localized, unit: Localized, text: Localized, site: z.url().optional() }).strict();
+
+export const QuickSchema = z.object({ headline: z.array(Localized).min(1), facts: Localized, wins: z.array(Win).min(1), stack: z.array(nonEmpty) }).strict();
+export type Quick = z.infer<typeof QuickSchema>;

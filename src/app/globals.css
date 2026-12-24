@@ -247,6 +247,143 @@ html[data-arriving] .arrive-sheet {
   transform: translate(-50%, -100%);
   white-space: nowrap;
 }
+/*
+ * André walking the vertical path as it scrolls (PathWalker, spec §3.5): the path is the timeline,
+ * from its first stop at the top of the screen to its last at the bottom. The strip sticks to the
+ * bottom of the screen while the path lasts; he crosses it, his line lime up to him, and his walk
+ * cycle turns as he goes.
+ */
+.path-walker {
+  display: none;
+}
+@supports (animation-timeline: view()) and (animation-range: contain) {
+  .path-timeline {
+    view-timeline: --path block;
+  }
+  .path-walker {
+    --px: 2px;
+    --him: calc(var(--cols) * var(--px));
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    height: 3rem;
+    padding: 0 1.75rem;
+    border-top: 2px solid var(--color-muted);
+    background: var(--color-ink);
+  }
+  .path-walker-line {
+    position: relative;
+    height: calc(100% - 0.875rem);
+    border-bottom: 3px solid var(--color-muted);
+  }
+  .path-walker-line::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 3px;
+    background: var(--color-lime);
+    transform-origin: 0 0;
+    animation: path-line linear both;
+    animation-timeline: --path;
+    animation-range: contain;
+  }
+  .path-walker-line > span {
+    position: absolute;
+    bottom: -5px;
+    width: 7px;
+    height: 7px;
+    margin-left: -3px;
+    background: var(--color-muted);
+  }
+  .path-walker-him {
+    position: absolute;
+    bottom: 0;
+    width: var(--him);
+    height: calc(var(--rows) * var(--px));
+    margin-left: calc(var(--him) / -2);
+    animation: path-walk linear both;
+    animation-timeline: --path;
+    animation-range: contain;
+  }
+  /* His steps come from the scroll too: still when it is. */
+  .path-walker-him svg {
+    animation: walk-in-place 1ms steps(var(--frames)) 48;
+    animation-timeline: --path;
+    animation-range: contain;
+  }
+}
+@keyframes path-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes path-walk {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/*
+ * André walking along the foot of the quick view: the strip steps under its window (as the loader's
+ * does), the window crosses the page, and his line is lime up to him.
+ */
+.walking-andre {
+  --px: 4px;
+  --him: calc(var(--cols) * var(--px));
+  position: relative;
+  height: calc((var(--rows) + 3) * var(--px));
+  margin-top: 2.5rem;
+  overflow: hidden;
+  background: linear-gradient(var(--color-muted), var(--color-muted)) 0 100% / 100% calc(3 * var(--px)) no-repeat;
+}
+.walking-andre-him {
+  position: absolute;
+  bottom: calc(3 * var(--px));
+  width: var(--him);
+  height: calc(var(--rows) * var(--px));
+  animation: cross-the-page 26s steps(240) infinite;
+}
+/* His line, as long as the page, trailing from his feet. */
+.walking-andre-him::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: calc(var(--him) / 2);
+  width: 100vw;
+  height: calc(3 * var(--px));
+  background: var(--color-lime);
+}
+.walker-window {
+  overflow: hidden;
+}
+.walker-window svg {
+  display: block;
+  width: calc(var(--frames) * 100%);
+  height: calc(var(--rows) * var(--px));
+  animation: walk-in-place var(--cycle, 480ms) steps(var(--frames)) infinite;
+}
+@keyframes cross-the-page {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walking-andre-him {
+    left: 2rem;
+    animation: none;
+  }
+  .walker-window svg {
+    animation: none;
+  }
+}
+
 /* What to do, by what the visitor has: keys, or a finger. */
 .hint-touch {
   display: none;

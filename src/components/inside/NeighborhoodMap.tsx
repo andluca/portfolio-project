@@ -9,7 +9,7 @@ import type { ProjectView } from "@/domain/projects";
 import { strollStrips } from "@/scene/avatar";
 import { COMING_IN_MS } from "@/scene/going-in";
 import { crossedDoorway } from "./doorway-flag";
-import { Paths } from "./Paths";
+import { Paths } from "../Paths";
 import { ProjectDetails } from "./ProjectDetails";
 import { useWayBack } from "./WayBack";
 

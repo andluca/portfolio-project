@@ -22,7 +22,7 @@ export function formatWhen(stop: Stop, locale: Locale): string {
   if (stop.when) return stop.when[locale];
   if (stop.isDatePlaceholder) return dates.placeholder;
   const start = formatDate(stop.start, locale);
-  if (!stop.end) return stop.kind === "next" ? `${start} →` : start;
+  if (!stop.end) return start;
   const end = stop.end === "now" ? dates.now : formatDate(stop.end, locale);
   return `${start} – ${end}`;
 }

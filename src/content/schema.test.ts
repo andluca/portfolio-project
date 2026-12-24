@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertStatRefs, monthIndex, ProfileSchema, StopSchema } from "./schema";
+import { monthIndex, ProfileSchema, StopSchema } from "./schema";
 
 const text = (en: string) => ({ en, pt: `${en} (pt)` });
 
@@ -99,13 +99,7 @@ function makeProfile(overrides: Record<string, unknown> = {}) {
   return {
     name: "A",
     role: text("role"),
-    summary: text("summary"),
     email: "a@example.com",
-    quickStats: [
-      { stop: "acme", stat: 0 },
-      { stop: "acme", stat: 1 },
-      { stop: "acme", stat: 2 },
-    ],
     links: { linkedin: link, github: link },
     resume: { en: link, pt: link },
     ...overrides,
@@ -119,23 +113,5 @@ describe("ProfileSchema", () => {
 
   it("rejects an invalid email", () => {
     expect(ProfileSchema.safeParse(makeProfile({ email: "not-an-email" })).success).toBe(false);
-  });
-
-  it("needs exactly three quick-view stats", () => {
-    expect(ProfileSchema.safeParse(makeProfile({ quickStats: [{ stop: "acme", stat: 0 }] })).success).toBe(false);
-  });
-});
-
-describe("assertStatRefs", () => {
-  const landmark = StopSchema.parse(makeStop({ emphasis: "landmark", stats: [stat, stat, stat] }));
-  const profile = ProfileSchema.parse(makeProfile());
-
-  it("passes when every quick stat points at a real stop stat", () => {
-    expect(assertStatRefs(profile, [landmark])).toBe(profile);
-  });
-
-  it("throws when a quick stat points at a missing stat", () => {
-    const broken = { ...profile, quickStats: [{ stop: "acme", stat: 7 }, ...profile.quickStats.slice(1)] };
-    expect(() => assertStatRefs(broken, [landmark])).toThrow(/acme\[7\]/);
   });
 });

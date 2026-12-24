@@ -150,6 +150,30 @@ const LEFT_UP: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..kkkJJJ..", ".....kkk
 const RIGHT_UP: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..jjjkkk..", "..kkk....."];
 const facingUs = (body: SpriteGrid) => [LEFT_UP, LEGS_DOWN, RIGHT_UP, LEGS_DOWN].map((legsOf) => [...body, ...legsOf]);
 
+// ---- On the last stop's bench, facing us: a coffee in his hand, his feet off the ground ----
+
+/** Under his lap: his legs hanging, or one of them swung up. */
+const LEGS_HANGING: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..jjjJJJ..", "..kkk.kkk."];
+const LEFT_SWUNG: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..kkkJJJ..", ".....kkk.."];
+const RIGHT_SWUNG: SpriteGrid = ["..jjjjjj..", "..jjjJJJ..", "..jjjkkk..", "..kkk....."];
+const SWING = [LEGS_HANGING, LEFT_SWUNG, LEGS_HANGING, RIGHT_SWUNG];
+/** His body with the cup (w) on his lap, and up for a sip, under his chin. */
+const CUP_DOWN: SpriteGrid = [...FRONT.slice(0, 6), "..sbbbbs..", "...bbbsww."];
+const CUP_UP: SpriteGrid = [...FRONT.slice(0, 3), "..hsssshww", "..hbbbbsww", "..bbbbbs..", "..sbbbb...", "...bbbb..."];
+/** Life steps a swing of his legs lasts, and how often and how long he sips. */
+const SWING_STEPS = 5;
+const SIP = { every: 70, from: 50, until: 60 };
+/** His shoes hang this many rows over the ground. */
+const DANGLE = 2;
+
+/** André on a bench at x, his feet swinging, taking a sip now and then. */
+export function drawSeated(x: number, ground: number, step: number): DrawOp[] {
+  const at = step % SIP.every;
+  const isSipping = at >= SIP.from && at < SIP.until;
+  const grid = [...(isSipping ? CUP_UP : CUP_DOWN), ...SWING[Math.floor(step / SWING_STEPS) % SWING.length]];
+  return spriteOps(grid, { ...COLORS, w: "white" }, x - Math.floor(WIDTH / 2), ground - DANGLE - grid.length);
+}
+
 const DOWN_CYCLE = facingUs(FRONT);
 const UP_CYCLE = facingUs(BACK);
 

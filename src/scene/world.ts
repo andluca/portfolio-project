@@ -1,4 +1,4 @@
-import { drawWalker, walkStep } from "./avatar";
+import { drawSeated, drawWalker, walkStep } from "./avatar";
 import { backdropLayer, farHillsLayer } from "./backdrop";
 import { drawBannerProps } from "./banner-props";
 import { lifeStep } from "./places/kit";
@@ -11,6 +11,7 @@ import { pixelBlocks } from "./pixel-blocks";
 import { BANNER_RISE, layerFrame, type Grid, type Layer, type Walker, type WorldView } from "./layer";
 import { drawSky } from "./sky";
 import { skyLifeLayer } from "./sky-life";
+import { STOP_ART } from "./stops";
 import { walkLineLayer } from "./walk-line";
 
 /** Stand in for the walker's x and the going-in frame when there are none; unlike NaN, they equal themselves. */
@@ -39,6 +40,19 @@ export type World = {
   scene: (getView: (grid: Grid, time: number) => WorldView) => Scene;
 };
 
+/** The walker, on his feet; resting at a stop with a bench, he sits on it. */
+function walkerLayer(buildings: readonly Building[]): Layer {
+  const benches = buildings.filter(({ id }) => STOP_ART[id]?.hasBench).map(({ x }) => x);
+  return {
+    name: "walker",
+    factor: 1,
+    draw(frame) {
+      const { walker, left, horizon, time } = frame;
+      return walker?.mode === "idle" && benches.includes(walker.x) ? drawSeated(walker.x - left, horizon, lifeStep(time)) : drawWalker(frame);
+    },
+  };
+}
+
 export function createWorld(buildings: readonly Building[]): World {
   const layers: readonly Layer[] = [
     { name: "sky", factor: 0.1, draw: drawSky },
@@ -51,7 +65,7 @@ export function createWorld(buildings: readonly Building[]): World {
     walkLineLayer(buildings),
     buildingsLayer(buildings),
     { name: "banner props", factor: 1, draw: drawBannerProps },
-    { name: "walker", factor: 1, draw: drawWalker },
+    walkerLayer(buildings),
     // Over everything: the pixel blocks at a building's door, going in or coming out (spec §3.6).
     { name: "doorway blocks", factor: 1, draw: (frame) => (frame.doorway ? pixelBlocks(frame, frame.doorway.frame.blocks) : []) },
   ];

@@ -5,12 +5,12 @@ description: André's career facts, how to frame them, and what may be disclosed
 
 # Who
 
-André Lucas Loubet Souza — software engineer from Campinas, Brazil. BSc Computer Science at Unicamp (2023–2027). The stops, dates and stats live in docs/specs/spec-portfolio-v1.md §3 and in src/content/; that is the only source for facts.
+André Lucas Loubet Souza — software engineer from Campinas, Brazil. BSc Computer Science at Unicamp (2023–2028). The stops, dates and stats live in docs/specs/spec-portfolio-v1.md §3 and in src/content/; that is the only source for facts.
 
 # Framing
 
 - **EvidenceOne is André's product.** He co-founded it (Oct 2025) and leads its engineering. It is an AI assistant for evidence-based medicine with 1,000 users (André, 2026-12-24). It started as RAG over 100k+ documents and pivoted to a live-search agent — tell it as a pivot, not as two products. The resume lists EvidenceOne and Doctor Assistant under one heading: its medical concept graph (2.2M+ nodes) is Doctor Assistant's, not EvidenceOne's (André, 2026-12-24).
-- **Doctor Assistant is not his product.** He works there, building for an AI medical scribe. Say "I build at / work on", never "my product", "I founded" or "we launched". But don't shrink his part to reliability: he's at the core of its development and product (André, 2026-12-24).
+- **Doctor Assistant is not his product.** He works there, building for an AI medical scribe. Say "I build at / work on", never "my product", "I founded" or "we launched". But don't shrink his part to reliability: he's at the core of its development and product (André, 2026-12-24). He's been there since January 2026. Its payments are his project: he conceived, led and shipped them, from an unfinished module.
 - Numbers appear exactly as in the spec. Don't round, extrapolate or add new ones; a new number needs André's confirmation and a source.
 
 # Disclosure — allowlist

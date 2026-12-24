@@ -10,7 +10,7 @@ import { StopList } from "./StopList";
 // text as its dialog.
 
 const views = walkStops.map((stop) => stopView(stop, "en"));
-const contact = { email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
+const contact = { name: "Someone", email: "someone@example.com", links: { linkedin: { href: "#li" }, github: { href: "#gh" } }, resume: { href: "#cv" } };
 const dialogTextOf = (view: StopView) => [view.name, view.when, view.role, view.summary];
 const items = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLElement>("ol > li"));
 
@@ -42,7 +42,7 @@ describe("StopList", () => {
     const { container } = render(<StopList views={views} locale="en" />);
     const next = items(container).at(-1)!;
 
-    expect(within(next).getByText(views.at(-1)!.details!)).toBeInTheDocument();
+    expect(within(next).getByText(views.at(-1)!.summary)).toBeInTheDocument();
     // Hidden beside the walk, so nothing in it may take focus: an invisible tab stop.
     expect(container.querySelectorAll("a, button, input, [tabindex]")).toHaveLength(0);
   });

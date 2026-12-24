@@ -1,11 +1,9 @@
 import type { CSSProperties } from "react";
 import { ART_HEIGHT } from "@/domain/pixel-scale";
 import { WALK_STEP_MS, walkStrip } from "@/scene/avatar";
-import { svgPaths } from "@/scene/svg-paths";
-import { palette } from "@/styles/tokens";
+import { Paths } from "./Paths";
 
 const STRIP = walkStrip();
-const PATHS = svgPaths(STRIP.ops);
 
 /**
  * The slow-load walker (spec §2.4): André walking in place where the world will appear, standing
@@ -25,9 +23,7 @@ export function CanvasLoader({ ground }: { ground: number }) {
   return (
     <div aria-hidden="true" className="canvas-loader" style={strip}>
       <svg viewBox={`0 0 ${STRIP.frameWidth * STRIP.frames} ${STRIP.height}`} shapeRendering="crispEdges">
-        {PATHS.map(({ color, d }) => (
-          <path key={color} d={d} fill={palette[color]} />
-        ))}
+        <Paths ops={STRIP.ops} />
       </svg>
     </div>
   );
