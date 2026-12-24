@@ -166,16 +166,34 @@ const raw = [
     place: "campinas",
     start: "2024-08",
     end: "2025-06",
-    role: { en: "software engineering intern", pt: "estagiário de engenharia de software" },
+    role: { en: "software engineering · from intern to trainee", pt: "engenharia de software · de estagiário a trainee" },
     summary: {
-      en: "Python backend features in a monorepo, plus API integrations and automation.",
-      pt: "Features de backend em Python num monorepo, com integrações de APIs e automação.",
+      en: "At Advolve I polished my professional profile. The dynamic startup environment, the all-senior software team I joined and the agile mindset were incredible for my experience, and got me used to being good at whatever was needed, without limiting myself.",
+      pt: "Na Advolve, lapidei meu perfil profissional. O ambiente dinâmico de startup, o time de software inteiro sênior que integrei e as noções ágeis foram incríveis pra minha experiência, me acostumando a ser bom no que fosse necessário, sem me limitar.",
     },
     details: {
-      en: "Python backend features in a monorepo, integrations with third-party APIs, and automation for internal processes.",
-      pt: "Features de backend em Python num monorepo, integrações com APIs de terceiros e automação de processos internos.",
+      en: "Advolve was my first experience in a true startup. I joined as an intern, responsible for creating the templates of Creative Studio, an AI engine for ad creatives. Within a few months I was recognized and promoted to a kind of trainee, taking ownership of the solutions around Creative Studio and already delivering tasks end to end. It was there that I got used to agile methodology and Scrum. My technical ability was also polished a lot by being part of a team of seniors, who mentored me and pushed me beyond my limits at the time, and I had to become ever more versatile and ready to learn.",
+      pt: "A Advolve foi onde tive minha primeira experiência numa verdadeira startup. Entrei como estagiário, responsável pela criação dos templates do Creative Studio, uma máquina de criativos com IA. Em poucos meses fui reconhecido e promovido pra uma espécie de trainee, assumindo ownership das soluções envolvendo o Creative Studio e já entregando tarefas de ponta a ponta. Foi nesse ambiente que me acostumei com a metodologia ágil e o Scrum. Além disso, tive minha capacidade técnica muito lapidada por integrar um time de seniores, que me tutelaram e me incentivaram a ir além dos meus limites da época, e tive que me tornar cada vez mais versátil e preparado pra aprender.",
     },
     tags: ["Python", "Monorepo", "REST APIs"],
+    inside: {
+      highlights: [
+        { value: { en: "Creative Studio", pt: "Creative Studio" }, label: { en: "templates for ads made with AI", pt: "templates pra criativos com IA" } },
+        { value: { en: "Ownership", pt: "Ownership" }, label: { en: "from intern to end-to-end delivery", pt: "de estagiário a entregas de ponta a ponta" } },
+        { value: { en: "Seniors", pt: "Seniores" }, label: { en: "the whole team I learned from", pt: "o time inteiro com quem aprendi" } },
+        { value: { en: "Scrum", pt: "Scrum" }, label: { en: "and agile, for real", pt: "e a metodologia ágil, na prática" } },
+      ],
+      story: [
+        {
+          en: "Advolve was my first experience in a true startup. I joined as an intern, responsible for creating the templates of Creative Studio, an AI engine for ad creatives. Within a few months I was recognized and promoted to a kind of trainee, taking ownership of the solutions around Creative Studio and already delivering tasks end to end.",
+          pt: "A Advolve foi onde tive minha primeira experiência numa verdadeira startup. Entrei como estagiário, responsável pela criação dos templates do Creative Studio, uma máquina de criativos com IA. Em poucos meses fui reconhecido e promovido pra uma espécie de trainee, assumindo ownership das soluções envolvendo o Creative Studio e já entregando tarefas de ponta a ponta.",
+        },
+        {
+          en: "It was there that I got used to agile methodology and Scrum. My technical ability was also polished a lot by being part of a team of seniors, who mentored me and pushed me beyond my limits at the time, and I had to become ever more versatile and ready to learn.",
+          pt: "Foi nesse ambiente que me acostumei com a metodologia ágil e o Scrum. Além disso, tive minha capacidade técnica muito lapidada por integrar um time de seniores, que me tutelaram e me incentivaram a ir além dos meus limites da época, e tive que me tornar cada vez mais versátil e preparado pra aprender.",
+        },
+      ],
+    },
   },
   {
     id: "all-tax",

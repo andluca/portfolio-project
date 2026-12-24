@@ -13,7 +13,7 @@ const GLOSSARY = [
   "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI",
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
-  "Ciência", "Computação", "André", "Lucas", "Code",
+  "Scrum", "Ciência", "Computação", "André", "Lucas", "Code",
   // Months, capitalized in English.
   "November",
   // Trabalho de Conclusão de Curso: the generic Brazilian term for a final project, not a name.

@@ -10,8 +10,8 @@ import { drawWith, type Pen } from "./places/kit";
 /** The room's shell: its size and the colors of its two-tone wall and its floor. */
 export type Room = { width: number; height: number; wall: PaletteColor; dado: PaletteColor; floor: PaletteColor; floorSpeck: PaletteColor };
 
-/** What a room type furnishes it with. More come with the other buildings (an office). */
-export type RoomKind = "lab" | "classroom" | "auditorium" | "workshop";
+/** What a room type furnishes it with. */
+export type RoomKind = "lab" | "classroom" | "auditorium" | "workshop" | "office";
 
 /** Where things go in a room: people and furniture stand on `stand`, the wall meets the floor at `wallBottom`. */
 export type RoomFrame = { width: number; height: number; stand: number; wallBottom: number };
@@ -132,7 +132,22 @@ function conveyor(pen: Pen, x: number, stand: number): void {
   pen(x + 11, stand - 6, 3, 6, "roadDark");
 }
 
-const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair, auditorium: seatBank, workshop: conveyor };
+/** An office desk seen from the side of the room: a white top on trestles, a wide screen with code, a mesh chair. 24 columns. */
+function officeDesk(pen: Pen, x: number, stand: number): void {
+  pen(x, stand - 10, 24, 2, "offWhite");
+  pen(x, stand - 8, 24, 1, "lightGray");
+  for (const leg of [2, 20]) pen(x + leg, stand - 7, 1, 7, "roadDark");
+  pen(x + 4, stand - 19, 15, 8, "ink");
+  pen(x + 5, stand - 18, 13, 6, "window");
+  for (const [dx, dy, width, color] of [[1, 1, 5, "glassGreen"], [3, 2, 7, "lakeLight"], [3, 3, 4, "orange"], [1, 4, 6, "glassGreen"]] as const) pen(x + 5 + dx, stand - 18 + dy, width, 1, color);
+  pen(x + 11, stand - 11, 1, 1, "ink");
+  pen(x + 8, stand - 6, 8, 1, "ink");
+  pen(x + 15, stand - 13, 1, 7, "ink");
+  pen(x + 11, stand - 5, 1, 4, "roadDark");
+  pen(x + 8, stand - 1, 7, 1, "roadDark");
+}
+
+const FURNITURE: Record<RoomKind, (pen: Pen, x: number, stand: number) => void> = { lab: labDesk, classroom: schoolChair, auditorium: seatBank, workshop: conveyor, office: officeDesk };
 
 /** Art pixels he covers per frame walking in a room: the walk's pace on the horizon. */
 export const ROOM_STEP = 3;

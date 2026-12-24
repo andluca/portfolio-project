@@ -10,6 +10,8 @@ export const ALLOWLIST = [
   "Unicamp",
   "Symtropy",
   "Advolve",
+  // Advolve's product he worked on, named by André in its stop's text (2026-12-24).
+  "Creative Studio",
   "ALL TAX",
   "EvidenceOne",
   "Doctor Assistant",
