@@ -45,7 +45,7 @@ A bilingual (EN/PT) personal portfolio for André Lucas with its own visual iden
 - GSAP + ScrollTrigger, used only to track scroll progress, snap, and scroll to a stop. The pin itself is CSS sticky.
 - Zod for content schemas.
 - Vitest + Testing Library for unit and component tests; Playwright with chromium, firefox and webkit for e2e and visual snapshots.
-- Vercel: `main` deploys to production, PRs get preview URLs. The `*.vercel.app` domain is used until a custom domain is decided.
+- Vercel: `main` deploys to production, PRs get preview URLs. The site lives at `andrelucas.dev` (André, 2026-12-24); `www` redirects there.
 - GitHub Actions: lint, typecheck, test, build and e2e on every PR.
 
 ### 2.2 Routes and i18n
@@ -317,7 +317,7 @@ Decided with André: personal projects aren't stops. They share one, drawn as a 
 | Browsers tested | Chromium, Firefox, WebKit every phase | Chromium only until launch | Firefox breakage was a top complaint about comparable portfolios. Pixel rendering differs per engine. |
 | Disclosure control | Allowlist plus a content test | Blocklist | A blocklist in the repo would itself disclose the names. |
 | Versioning | Keep a Changelog + SemVer, 0.x until launch, v1.0.0 = public launch | No changelog | Keeps a readable history of what shipped. The issue workflow writes entries as it goes. |
-| Hosting | Vercel, `*.vercel.app` for now | Buy a domain upfront | Free and zero-config for Next.js. The domain can be added at any time without code changes. |
+| Hosting | Vercel, at `andrelucas.dev` (2026-12-24; DNS at GoDaddy) | Staying on `*.vercel.app` | Zero-config for Next.js, and an address worth putting on a resume. The site reads its own address from Vercel, so the domain took no code change. |
 | Git workflow | One branch + PR per coherent block of issues (e.g. banner + horizon scene), with CI and a Vercel preview (changed 2026-12-21) | Commit straight to main; one PR per issue (the first plan) | Main is production. A preview link lets André review visual work on a real URL before it goes live. Grouping issues that only make sense together keeps the number of reviews down without making any one of them sprawl. |
 | Stop ordering | Strict chronology by start date; personal projects share one stop, their neighborhood (§3.8, amended 2026-12-24) | A separate Workshop stop grouping personal projects; projects only in the quick view | The walk is a timeline, so its order should be time. Emphasis carries importance instead of position. Order comes from data, so it can't drift. |
 | Building variety | A building of its own per stop, over a shared mechanism (changed 2026-12-24) | Buildings chosen by kind + emphasis (the first plan, and what stood there until each stop had its own) | Each place has something to say that a generic office doesn't. A new stop costs only a design and its copy. |
@@ -340,7 +340,7 @@ Decided with André: personal projects aren't stops. They share one, drawn as a 
 | # | Question | Blocks |
 |---|---|---|
 | OQ5 | Personal traces and likes to place in the world (props, posters, objects) | Art polish, hands-on |
-| OQ8 | Custom domain: buy one, and which? | Phase 10 (optional) |
+| ~~OQ8~~ | Custom domain: `andrelucas.dev` (André, 2026-12-24) | — |
 | OQ9 | Ambient sound (synthesized footsteps and wind, muted by default) in v1 or later? | Nothing in v1 unless added |
 | OQ10 | LinkedIn and GitHub URLs; resume PDFs in EN and PT | Phase 3 (placeholders until then) |
 | OQ11 | ~~The TCC: its topic and its dates~~ Resolved 2026-12-23: Investyo, an app for financial education, presented in Nov 2022 (from the Centro Paula Souza repository, as André asked; the name on the allowlist; his two classmates and the advisor unnamed). Its stack is still unknown. | The TCC stop's copy |

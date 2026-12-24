@@ -12,12 +12,12 @@ Last updated: 2026-12-24
 - [x] 007-wire-horizon-walk.md — completed (PR #8, with 008)
 - [x] 008-build-stop-dialog.md — completed (PR #8, with 007)
 - [x] 009-add-fallbacks.md — completed (PR #9)
-- [ ] 010-run-design-pass.md — done, waiting for André's review (PR #11): every stop has its building and page, the projects' neighborhood, the quick view, the bus stop, phones, performance and test passes
-- [ ] 011-launch-site.md — built (PR #11): preview pictures, sitemap, robots, 404, Lighthouse 100. Left: review, merge, `/release 1.0.0`
-- [ ] 012 building pages — done inside 010, stop by stop (PR #11)
+- [x] 010-run-design-pass.md — completed (PR #11, merged)
+- [x] 011-launch-site.md — completed (PR #11, merged): v1.0.0 at https://andrelucas.dev
+- [x] 012 building pages — completed inside 010 (PR #11)
 
 ## Summary
-Total: 12 · Completed: 9 · In progress: 1 · Pending: 2 · Failed: 0
+Total: 12 · Completed: 12 · In progress: 0 · Pending: 0 · Failed: 0
 
 ## Dependency graph
 ```
@@ -63,7 +63,7 @@ Total: 12 · Completed: 9 · In progress: 1 · Pending: 2 · Failed: 0
 ## Notes
 - Spec phase 7 (walk interaction) is split into 007 (movement: transition, pin, snap, controls) and 008 (HTML layer: dialog, HUD, HTML list, Next stop), so each is reviewable in one sitting. Issue numbers after 007 are one higher than spec phase numbers.
 - /build stops at 010 (hands-on). Pair mode was dropped on 2026-12-21, so 004 and 006 run like any other issue.
-- Vercel production: https://portfolio-project-kappa-peach.vercel.app (the `-andlucas-projects` alias sits behind Vercel Deployment Protection). Git integration is pending: André installs the Vercel GitHub App on andluca/portfolio-project, then `vercel git connect`. Until then, deploys are manual (`vercel deploy --prod`).
+- Vercel production: https://andrelucas.dev, DNS at GoDaddy (two A records and a CNAME for `www`). Vercel deploys `main` and previews pull requests through its GitHub app; by hand, `vercel deploy --prod` from a clean `main`.
 - `/engine-test` (from 004) is noindex and unlinked; keep it out of the sitemap in 011.
 - Local e2e: use `npm run test:e2e:docker` (WebKit can't run on Arch). Generate visual snapshots there too.
 - For André (002): Advolve text no longer names Figma/GitHub/Slack. Add them to the allowlist if you want them back. Numbers left out of drafts until confirmed: Symtropy "10+ web apps", Advolve "300%", IlexInventory "14 design decisions". Research has no month (sorts as Jan 2026, before Doctor Assistant).

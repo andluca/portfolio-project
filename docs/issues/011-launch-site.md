@@ -30,4 +30,9 @@ André: "yes, let's start the deploy work"; the script gate can move to 170 KB; 
 
 **Refactor:** both kinds of page build their metadata in one function. `stopPath` is the one place that spells `/stops/…`.
 
-**Left:** André's review of the pull request, the Vercel GitHub app (only he can install it), then `/release 1.0.0`.
+### 2026-12-24 — Live, at andrelucas.dev
+
+- André merged PR #11 and chose the address, `andrelucas.dev`: added to the Vercel project before the production build, so the shared pictures, the canonical links and the sitemap carry it. `www` redirects to it.
+- Production checked: 22 pages and their pictures, in and out of a building, Lighthouse 100 on `/pt` and `/quick`.
+- Both resumes carry GitHub and the site (each to its own language). Same files, same format, still two pages.
+- Released as v1.0.0.
