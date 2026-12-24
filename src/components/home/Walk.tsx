@@ -44,7 +44,7 @@ export function Walk(props: Props) {
   return useWalkMode() === "scroll" ? <ScrollStage {...props} /> : <StaticSections {...props} />;
 }
 
-function StaticSections({ stops, banner, locale }: Props) {
+function StaticSections({ stops, banner, contact, locale }: Props) {
   return (
     <>
       <div className="relative">
@@ -55,7 +55,7 @@ function StaticSections({ stops, banner, locale }: Props) {
       </div>
       {/* The vertical path (spec §3.5): each stop with the world drawn above its text. The walker rests. */}
       <div id="horizon" data-state="idle" className="path-timeline">
-        <StopList views={stops.map((stop) => stop.view)} locale={locale} art={(at) => <HorizonCanvas buildings={stops} at={at} />} />
+        <StopList views={stops.map((stop) => stop.view)} locale={locale} contact={contact} art={(at) => <HorizonCanvas buildings={stops} at={at} />} />
         <PathWalker stops={stops.length} />
       </div>
     </>
@@ -110,7 +110,9 @@ function ScrollStage({ stops, labels, banner, contact, locale }: Props) {
         <div className="absolute inset-x-0 top-0 z-10" onClickCapture={startWalk}>
           {banner}
         </div>
-        {/* In flow, so it stays pinned only while the track lasts and then scrolls away with it. */}
+        {/* The last stop's scroll, at the page's end: the header's Contact lands here. Before the stage, so Tab goes on to its card. */}
+        <div id={stops.at(-1)?.id} className="absolute inset-x-0 bottom-[100svh]" />
+        {/* In flow, so it stays pinned as long as the track lasts: to the end of the page. */}
         <div
           ref={stageRef}
           role="region"

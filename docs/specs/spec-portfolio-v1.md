@@ -112,7 +112,8 @@ The engine phases (4 and 6) were first planned in pair mode, with André writing
 ### 3.1 Banner
 - First screen, full viewport.
 - Shows André's name as a pixel wordmark (see below), the role line ("software engineer · co-founder of EvidenceOne"), a pixel scene and two buttons: **▶ Walk my horizon** (scrolls to the horizon) and **≡ Quick view** (`/quick`). A scroll hint sits at the bottom.
-- A language toggle, the Quick view link and a Contact link stay visible in a header. Contact is a plain `#contact` link to the page footer, so it works without JS.
+- A language toggle, the Quick view link and a Contact link stay visible in a header. Contact is a plain in-page link to the last stop, so it works without JS (amended 2026-12-24: it led to a footer).
+- **No scrollbar, on any page** (André, 2026-12-24). The page scrolls as usual; the walk's dots and the phone's strip say how far along it is.
 - **Wordmark (amended 2026-12-22).** The name is pixel art after André's 3D block-letter drawing: ANDRÉ over LUCAS, lime letters with red-orange depth toward the bottom left and an ink outline. It is an SVG of rects inside the `h1`, decorative (`aria-hidden`), with the name as real text beside it; never drawn on the canvas. Each of its pixels covers whole device pixels.
 - **Variant: maximal (amended 2026-12-22).** A bright, blocky scene: blue sky, yellow sun, green ground. The opening town is inspired by André's hometown (Severínia): low houses with terracotta roofs, the church, a soccer field, rows of orange groves on the hills, a small lake. The site doesn't name the town. The avatar sits with a laptop on a grassy hill on the right. Text is dark on the day sky; the header items sit on light plates so they read over the sky and the dark sections alike. The sky follows the visitor's clock (§3.7). Art and colors are tuned hands-on.
 - **Same world as the horizon.** The banner is the opening camera position over the horizon world, not a separate picture. Its ground line *is* the walk's ground line, drawn by the same engine with the same pixel rules.
@@ -186,7 +187,7 @@ The rows are shown in the current best-known order; the real order comes from th
 
 **The Next stop is an invitation, not a status.** Past the last building, a bus stop by the road (amended 2026-12-24): a shelter with a bench for two, because "o caminho continua, a graduação também, mas podemos compartilhar uma parada" (André). He sits down with his coffee, his feet swinging, a sip now and then, and another coffee waits on the seat beside him. There's nothing to go into; the line runs on to the horizon. Its dialog says that and has the ways to reach him: the resume, LinkedIn, GitHub, and the email as text with a copy button. No graduation date.
 
-Arriving at Next is where the walk ends. Scrolling further releases the pin into a short footer that repeats the contact links.
+Arriving at Next is where the walk ends, and the page with it: there's no footer after it (amended 2026-12-24, André: it was redundant). On the vertical path the stop carries the same links under its text.
 
 ### 3.4 Quick view (rethought 2026-12-24)
 - A single HTML page that works fully without JS, made to be scanned. A recruiter's first look lasts about 7 seconds and lands on titles, companies, dates and figures ([The Ladders, 2018](https://www.bu.edu/com/files/2018/10/TheLadders-EyeTracking-StudyC2.pdf)), and people scan by headings ([NN/g](https://www.nngroup.com/articles/text-scanning-patterns-eyetracking/)), so its headings and figures tell the story on their own.
@@ -209,7 +210,7 @@ Arriving at Next is where the walk ends. Scrolling further releases the pin into
   - along the bottom of the screen, André walks a strip with a mark per stop as the page scrolls, driven by the scroll in CSS (a browser without scroll timelines shows no strip) (2026-12-24);
   - swipe isn't required.
 - **No JS:** banner text, the stop list and the quick view are all server-rendered HTML.
-- **Contact:** reachable from every screen (header or HUD) and in the footer. The footer (`#contact`) exists from the banner phase on: the email with a copy button, LinkedIn and the resume. The Next stop later releases the pin into it. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.
+- **Contact:** reachable from every screen, through the header: on the home page it leads to the Next stop, on a building's page to that page's footer (`#contact`). Both have the email with a copy button, LinkedIn, GitHub and the resume. The email is `contact.andreloubet@gmail.com`. It is shown as plain text with a copy button, because mailto links do nothing for people without a mail client set up.
 
 ### 3.6 Building pages (amended 2026-12-22)
 - Every stop with a building has its own page, `/stops/[id]` and `/pt/stops/[id]`. The Next stop is the open horizon, not a building, so it has none.

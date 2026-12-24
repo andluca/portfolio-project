@@ -68,15 +68,15 @@ test("shows the same text in the dialog and in the HTML list", async ({ page }) 
   }
 });
 
-test("ends at the Next stop with the contact actions, then releases into the footer", async ({ page }) => {
+test("ends at the Next stop with the contact actions, and the page ends with it", async ({ page }) => {
   await goTo(page, last);
   await expect(stage(page).getByText(profile.email)).toBeVisible();
   await expect(stage(page).getByRole("button", { name: t.next.copyEmail })).toBeVisible();
 
-  await page.evaluate((y) => window.scrollTo({ top: y + 400, behavior: "instant" }), stopScroll(last, layout));
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
 
-  await expect(page.getByRole("heading", { name: t.footer.contact })).toBeInViewport();
-  expect(await stage(page).evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(0);
+  expect(await page.evaluate(() => Math.round(scrollY))).toBe(stopScroll(last, layout));
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
 // Spec §2.6: one stop stands for all, and it's the one without a building, so no building's art is

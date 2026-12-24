@@ -85,6 +85,15 @@ test.describe("on a phone (390px)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
+  test("the header's Contact reaches the last stop, with the ways to reach him on screen", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("banner").getByRole("link", { name: t.header.contact }).click();
+
+    await expect(pathStops(page).last().getByText(profile.email)).toBeInViewport({ timeout: 10_000 });
+    await expect(pathStops(page).last().getByRole("link", { name: t.next.linkedin })).toBeInViewport();
+  });
+
 });
 
 test.describe("without JavaScript", () => {
@@ -99,7 +108,7 @@ test.describe("without JavaScript", () => {
     for (const [index, view] of views.entries()) {
       await expect(pathStops(page).nth(index).getByText(view.summary, { exact: true }).first()).toBeAttached();
     }
-    await expect(page.locator("footer#contact").getByText(profile.email)).toBeAttached();
+    await expect(pathStops(page).last().getByText(profile.email)).toBeAttached();
   });
 });
 

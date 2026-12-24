@@ -43,12 +43,12 @@ for (const { locale, path, quickPath, toggle } of banners) {
       await expect(page).toHaveURL(quickPath);
     });
 
-    test("the header's Contact reaches the email in the footer", async ({ page }) => {
+    test("the header's Contact reaches the email at the last stop", async ({ page }) => {
       await page.goto(path);
 
       await page.getByRole("banner").getByRole("link", { name: t.header.contact }).click();
 
-      await expect(page.locator("footer#contact").getByText(profile.email)).toBeInViewport();
+      await expect(page.getByText(profile.email)).toBeInViewport();
     });
   });
 }

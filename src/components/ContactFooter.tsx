@@ -4,7 +4,7 @@ import { ui } from "@/content/ui";
 import { ContactActions, contactFor } from "./ContactActions";
 
 /**
- * The page footer and the header's `#contact` target (spec §3.5): the email as text with a copy
+ * The footer of a building's page and its header's `#contact` target (spec §3.5): the email as text with a copy
  * button, LinkedIn and the resume. Plain HTML, so it works without JS.
  */
 export function ContactFooter({ profile, locale }: { profile: Profile; locale: Locale }) {

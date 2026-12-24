@@ -38,7 +38,15 @@ describe("StopList", () => {
     }
   });
 
-  it("says the Next stop's invitation in words, and leaves its actions to the footer that follows", () => {
+  it("carries the ways to reach him at the last stop where the list is seen, and only there", () => {
+    const { container } = render(<StopList views={views} locale="en" art={() => null} contact={contact} />);
+    const email = screen.getByText(contact.email);
+
+    expect(items(container).at(-1)).toContainElement(email);
+    expect(within(items(container).at(-1)!).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["#cv", "#li", "#gh"]);
+  });
+
+  it("says the Next stop's invitation in words beside the walk, whose card has the ways to reach him", () => {
     const { container } = render(<StopList views={views} locale="en" />);
     const next = items(container).at(-1)!;
 

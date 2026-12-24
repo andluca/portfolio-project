@@ -30,7 +30,7 @@ const dotName = (stop: number) => stopLabel(walkStops[stop], "en");
 test.describe("the desktop walk", () => {
   test.use({ viewport: VIEWPORT });
 
-  test("pins the stage through the walk and releases it into the footer without a jump", async ({ page }) => {
+  test("pins the stage from the banner to the end of the page", async ({ page }) => {
     await openWalk(page);
     const lastY = at(lastStop);
 
@@ -43,7 +43,7 @@ test.describe("the desktop walk", () => {
       [0, 400, lastY - 10, lastY, lastY + 10, lastY + 100],
     );
 
-    expect(tops).toEqual([0, 0, 0, 0, -10, -100]);
+    expect(tops).toEqual([0, 0, 0, 0, 0, 0]);
   });
 
   test("keeps scroll and the timeline dots in step", async ({ page }) => {

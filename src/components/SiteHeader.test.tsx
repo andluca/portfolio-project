@@ -12,21 +12,21 @@ describe("SiteHeader", () => {
     { locale: "en", quick: "/quick" },
     { locale: "pt", quick: "/pt/quick" },
   ] as const)("links the $locale quick view, contact and the other locale", ({ locale, quick }) => {
-    render(<SiteHeader locale={locale} path="/" />);
+    render(<SiteHeader locale={locale} path="/" contactHref="#next" />);
     const t = ui[locale];
 
     expect(screen.getByRole("link", { name: t.header.quickView })).toHaveAttribute("href", quick);
-    expect(screen.getByRole("link", { name: t.header.contact })).toHaveAttribute("href", "#contact");
+    expect(screen.getByRole("link", { name: t.header.contact })).toHaveAttribute("href", "#next");
     expect(screen.getByRole("link", { name: locale === "en" ? t.localeSwitch.pt : t.localeSwitch.en })).toBeInTheDocument();
   });
 
   it("offers the PT hint on English pages only", () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["pt-BR"]);
-    const { unmount } = render(<SiteHeader locale="en" path="/" />);
+    const { unmount } = render(<SiteHeader locale="en" path="/" contactHref="#next" />);
     expect(screen.getByRole("link", { name: ui.en.ptHint.prompt })).toBeInTheDocument();
     unmount();
 
-    render(<SiteHeader locale="pt" path="/" />);
+    render(<SiteHeader locale="pt" path="/" contactHref="#next" />);
     expect(screen.queryByRole("link", { name: ui.en.ptHint.prompt })).toBeNull();
   });
 });

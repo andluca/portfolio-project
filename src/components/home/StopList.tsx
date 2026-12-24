@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/content/locales";
 import { ui } from "@/content/ui";
 import type { StopView } from "@/domain/stop-view";
+import { ContactActions, type Contact } from "../ContactActions";
 import { GoInsideLink } from "./GoInsideLink";
 import { StopSummary } from "./StopText";
 
@@ -10,6 +11,8 @@ type Props = {
   locale: Locale;
   /** Decorative art drawn above each stop's text, making the list the vertical path (spec §3.5). */
   art?: (index: number) => ReactNode;
+  /** The ways to reach him, at the Next stop, where the list is seen. */
+  contact?: Contact;
   className?: string;
 };
 
@@ -17,12 +20,13 @@ type Props = {
  * Every stop as real HTML (spec §3.2, HTML parity), with the same text as its dialog.
  * Visually hidden beside the desktop walk. With art, it's the fallback layout itself: the vertical
  * path, one screen-height section per stop with the world drawn above its text.
- * Nothing in it takes focus, so the hidden copy is never an invisible tab stop: at Next it says
- * the invitation in words, and the contact footer right after it carries the actions.
+ * The hidden copy has no padding, which would let the page scroll on past the walk's end.
+ * Nothing in it takes focus, so it's never an invisible tab stop: there the walk's
+ * card has the links.
  */
-export function StopList({ views, locale, art, className = "" }: Props) {
+export function StopList({ views, locale, art, contact, className = "" }: Props) {
   return (
-    <section aria-labelledby="stops-title" className={`flex flex-col gap-8 bg-ink text-paper ${art ? "pt-12" : "py-12"} ${className}`}>
+    <section aria-labelledby="stops-title" className={`flex flex-col gap-8 bg-ink text-paper ${art ? "pt-12" : ""} ${className}`}>
       <h2 id="stops-title" className="px-5 font-pixel text-2xl sm:px-16">
         {ui[locale].stops.title}
       </h2>
@@ -35,6 +39,7 @@ export function StopList({ views, locale, art, className = "" }: Props) {
               <StopSummary view={view} locale={locale} headingId={`list-${view.id}`} heading="h3" />
               {/* Only where the list is seen: hidden beside the walk, it takes no focus. */}
               {art && view.inside && <GoInsideLink href={view.inside} label={ui[locale].dialog.goInside} />}
+              {contact && view.kind === "next" && <ContactActions contact={contact} locale={locale} />}
             </article>
           </li>
         ))}

@@ -12,7 +12,7 @@ export function contactFor(profile: Profile, locale: Locale): Contact {
   return { name: profile.name, email: profile.email, links: profile.links, resume: profile.resume[locale] };
 }
 
-/** The resume, LinkedIn, GitHub and the email with a copy button (spec §3.3, §3.5): the footer, the Next stop and the quick view. */
+/** The resume, LinkedIn, GitHub and the email with a copy button (spec §3.3, §3.5): the Next stop, the quick view and the foot of a building's page. */
 export function ContactActions({ contact, locale }: { contact: Contact; locale: Locale }) {
   const t = ui[locale].next;
   return (

@@ -29,7 +29,7 @@ describe("walkLayout", () => {
     expect(layout.introPx * (1 - INTRO.walkFrom)).toBeCloseTo(scrollFor(INTRO_WALK), -1);
   });
 
-  it("ends the track when the walker reaches the last stop, so the stage releases into the footer", () => {
+  it("ends the track when the walker reaches the last stop: the page ends there too", () => {
     // The sticky stage stays while local scroll ≤ track − viewport.
     expect(layout.trackPx - VIEWPORT).toBe(stopScroll(XS.length - 1, layout));
   });
@@ -102,8 +102,8 @@ describe("snapScroll", () => {
     expect(snapScroll(layout.introPx * 0.3, layout)).toBe(layout.introPx);
   });
 
-  it("leaves the footer alone, past the end of the walk", () => {
-    expect(snapScroll(layout.trackPx + 100, layout)).toBe(layout.trackPx + 100);
+  it("settles on the last stop past the walk's end, where the page ends (a fraction of a pixel, or overscroll)", () => {
+    expect(snapScroll(stopScroll(XS.length - 1, layout) + 20, layout)).toBe(stopScroll(XS.length - 1, layout));
   });
 });
 

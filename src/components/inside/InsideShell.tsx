@@ -47,7 +47,7 @@ export function InsideShell({ view, locale, walkInMs, scene, children }: Props) 
         <span className="sm:hidden">{t.backShort}</span>
         <span className="hidden sm:inline">{t.back}</span>
       </BackToWalk>
-      <SiteHeader locale={locale} path={`/stops/${view.id}`} />
+      <SiteHeader locale={locale} path={`/stops/${view.id}`} contactHref="#contact" />
       <main className="bg-ink text-paper">
         <div className="sticky top-0 border-b-[6px] border-red-orange">{scene}</div>
         <article aria-labelledby="inside-name" className="arrive-sheet relative z-10 border-t-[6px] border-lime bg-ink" style={arrival}>

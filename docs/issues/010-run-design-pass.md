@@ -1,3 +1,13 @@
+### 2026-12-24 — The page ends at the bus stop
+
+André: "the footer after the last stop is redundant, remove it and remove the scroll bar from the right".
+
+- The home page has no footer: its scroll ends exactly on the last stop. What it did moved to the stop: the header's Contact lands there (an anchor in the walk's track, so Tab goes on to the card's links), and on the phone's path the stop carries the resume, LinkedIn, GitHub and the email itself.
+- No scrollbar on any page (CSS); wheel, keys and touch scroll as before.
+- The pages inside buildings keep their footer: it's the only place there with the ways to reach him.
+
+**Refactor:** `snapScroll` lost its case for scrolling past the walk, which can't happen any more. `SiteHeader` is told where Contact leads.
+
 ### 2026-12-24 — A lighter engine, and a review of the tests
 
 André asked for "a code review on the tests and performance". Measured on the production build, in his window (1256×583 at 1.5×) and on a phone (390×844 at 3×, processor slowed 4×): how much of the main thread the page takes.

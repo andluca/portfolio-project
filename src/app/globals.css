@@ -421,6 +421,14 @@ html[data-arriving] .arrive-sheet {
   image-rendering: pixelated;
 }
 
+/* No scrollbar (André, 2026-12-24): the page still scrolls, and the walk's dots or André's strip say how far along it is. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
 /*
  * Small screens keep plain sections, so in-page links (the banner's Walk button) glide there.
  * Never on desktop with motion: there the walk scrolls the page itself, and a smooth scroll
