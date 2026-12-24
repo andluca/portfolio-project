@@ -1,6 +1,6 @@
 ### 2026-12-24 — Unicamp, the monument of the walk
 
-André: Unicamp should be "bigger, more majestic and with more space between the subsequent buildings"; the professional stops can stay close together. Its round buildings went from 56 to 92 columns wide each and from 48 to 73 rows high, on steps, with white columns in front of the brick, panel joints, students along the galleries, taller palms and one of the campus's old trees. The plate stands in front of the left building, so phones see it too. `isMonument` on a stop leaves 170 more columns of open ground beside it. The research stop came off at André's request (and its highlight on Unicamp's page): the walk has 11 stops.
+André: Unicamp should be "bigger, more majestic and with more space between the subsequent buildings"; the professional stops can stay close together. Its round buildings went from 56 to 92 columns wide each and from 48 to 73 rows high, on steps, with white columns in front of the brick, panel joints, students along the galleries, taller palms and one of the campus's old trees. The plate, bigger too, stands in front of the left building, so phones see it. It has 170 more columns of open ground after it, an exception for Unicamp alone (`placeStops`). The research stop came off at André's request (and its highlight on Unicamp's page): the walk has 11 stops.
 
 ### 2026-12-24 — Symtropy, the foundation; and no tests per building
 

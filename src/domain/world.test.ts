@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { makeStop } from "@/test/factories";
 import { walkStops } from "./stops";
-import { FIRST_STOP_X, MONUMENT_GROUND, placeSpans, placeStops, ROAD_GAP, STOP_SPACING } from "./world";
+import { FIRST_STOP_X, placeSpans, placeStops, ROAD_GAP, STOP_SPACING } from "./world";
 
 // Issue 006, step 1. Each stop stands at a world x along the ground line, in walk order.
 
 describe("placeStops", () => {
   it("places every stop in walk order", () => {
     expect(placeStops(walkStops).map((p) => p.stop.id)).toEqual(walkStops.map((s) => s.id));
-  });
-
-  it("leaves open ground between a monument and its neighbor in the same place", () => {
-    const placed = placeStops([makeStop({ isMonument: true }), makeStop(), makeStop()]);
-
-    expect(placed.map((p) => p.x - FIRST_STOP_X)).toEqual([0, STOP_SPACING + MONUMENT_GROUND, 2 * STOP_SPACING + MONUMENT_GROUND]);
   });
 
   // Issue 010: the walk travels between cities, so a change of place adds a stretch of road.

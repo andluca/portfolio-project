@@ -168,7 +168,6 @@ The content source is `src/content/stops.ts`. This spec fixes the structure: whi
   - **regular:** a standard building;
   - **minor:** a small structure (stall, shed, sign) with a shorter dialog.
 - **Text fields:** `summary` (the short dialog), `details` (the expanded dialog), `tags` (tech), and `stats` (landmarks only, up to three). All are EN + PT.
-- **Monument** (`isMonument`, optional; amended 2026-12-24): its building towers over the walk, with open ground between it and its neighbors. Unicamp is the only one.
 - **Place:** `rio-preto` | `campinas` | `road`: where the stop happened, which sets the city behind it (§3.2). Next is on the road.
 - Adding a stop is a content change only: a new entry with a kind, emphasis and place, and the scene places it.
 

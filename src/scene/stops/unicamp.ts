@@ -155,47 +155,58 @@ function campusTree(pen: Pen, x: number, base: number): void {
 
 /** The plate's letters: a real sign, and the stop's name is HTML too, on its card and page (spec §3.6). */
 const LETTERS: Readonly<Record<string, readonly string[]>> = {
-  U: ["#.#", "#.#", "#.#", "#.#", "###"],
-  N: ["#..#", "##.#", "#.##", "#..#", "#..#"],
-  I: ["#", "#", "#", "#", "#"],
-  C: ["###", "#..", "#..", "#..", "###"],
-  A: ["###", "#.#", "###", "#.#", "#.#"],
-  M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
-  P: ["###", "#.#", "###", "#..", "#.."],
+  U: ["##.##", "##.##", "##.##", "##.##", "##.##", "#####", ".###."],
+  N: ["##..##", "###.##", "###.##", "######", "##.###", "##.###", "##..##"],
+  I: ["##", "##", "##", "##", "##", "##", "##"],
+  C: [".####", "#####", "##...", "##...", "##...", "#####", ".####"],
+  A: [".###.", "#####", "##.##", "##.##", "#####", "##.##", "##.##"],
+  M: ["##...##", "###.###", "#######", "##.#.##", "##...##", "##...##", "##...##"],
+  P: ["####.", "#####", "##.##", "#####", "####.", "##...", "##..."],
 };
-/** The wheel: dark spokes around a hub, three red marks at its foot. */
-const WHEEL: Readonly<Record<string, PaletteColor>> = { k: "ink", r: "red" };
-const WHEEL_ROWS = ["..kk.kk..", "..kk.kk..", "kk.k.k.kk", "kkk...kkk", ".........", "kkk...kkk", "kk.k.k.kr", "..kk.kk..", "..rk.kr.."];
+const PLATE = { width: 71, height: 20, raise: 6 };
+const WHEEL_RADIUS = 7;
 
-const PLATE = { width: 45, height: 13, raise: 5 };
+/** The wheel: dark spokes around a pale hub, three red marks at its foot. */
+function wheel(pen: Pen, x: number, y: number): void {
+  for (let dy = -WHEEL_RADIUS; dy <= WHEEL_RADIUS; dy++) {
+    for (let dx = -WHEEL_RADIUS; dx <= WHEEL_RADIUS; dx++) {
+      const distance = Math.hypot(dx, dy);
+      const isGap = dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy);
+      if (distance < 2.5 || distance > WHEEL_RADIUS + 0.3 || isGap) continue;
+      const isMark = dy > 3 && distance > 5.6 && (Math.abs(dx) === 2 || (dx > 4 && dy < 5));
+      pen(x + dx, y + dy, 1, 1, isMark ? "red" : "ink");
+    }
+  }
+}
 
 function plate(pen: Pen, x: number, base: number): void {
   const top = base - PLATE.raise - PLATE.height;
-  for (const post of [x + 9, x + PLATE.width - 12]) pen(post, base - PLATE.raise - 2, 3, PLATE.raise + 2, "castleShade");
+  for (const post of [x + 14, x + PLATE.width - 18]) pen(post, base - PLATE.raise - 2, 4, PLATE.raise + 2, "castleShade");
   pen(x, top, PLATE.width, PLATE.height, "stone");
   pen(x, top, PLATE.width, 1, "castle");
   pen(x, top + PLATE.height - 1, PLATE.width, 1, "stoneDark");
-  WHEEL_ROWS.forEach((row, dy) => [...row].forEach((char, dx) => WHEEL[char] && pen(x + 2 + dx, top + 2 + dy, 1, 1, WHEEL[char])));
-  let left = x + 14;
+  pen(x + PLATE.width - 1, top + 1, 1, PLATE.height - 1, "stoneDark");
+  wheel(pen, x + 10, top + 9);
+  let left = x + 21;
   for (const letter of "UNICAMP") {
     const rows = LETTERS[letter];
-    rows.forEach((row, dy) => [...row].forEach((char, dx) => char === "#" && pen(left + dx, top + 4 + dy, 1, 1, "ink")));
-    left += rows[0].length + 1;
+    rows.forEach((row, dy) => [...row].forEach((char, dx) => char === "#" && pen(left + dx, top + 6 + dy, 1, 1, "ink")));
+    left += rows[0].length + 2;
   }
   // the flowerbed: red soil, long leaves
   pen(x - 2, base - 1, PLATE.width + 4, 1, "ground");
-  for (let k = -1; k < PLATE.width + 1; k++) pen(x + k, base - 2 - ((k * 7 + 21) % 4), 1, 2 + ((k * 7 + 21) % 4), k % 3 === 0 ? "grassLight" : "palm");
+  for (let k = -1; k < PLATE.width + 1; k++) pen(x + k, base - 2 - ((k * 7 + 21) % 5), 1, 2 + ((k * 7 + 21) % 5), k % 3 === 0 ? "grassLight" : "palm");
 }
 
 function front(pen: Pen, cx: number, base: number): void {
   // the paving, on through the passage
   pen(cx - DOOR.width / 2, base - 1, DOOR.width, 1, "basicoBrick");
   campusTree(pen, cx + 126, base);
-  for (const [dx, height] of [[-92, 70], [-25, 60], [23, 60], [90, 70]] as const) {
+  for (const [dx, height] of [[-101, 70], [-22, 60], [20, 60], [99, 70]] as const) {
     imperialPalm(pen, cx + dx, height, base);
     bush(pen, cx + dx, base);
   }
-  plate(pen, cx - 82, base);
+  plate(pen, cx - 97, base);
 }
 
 // ---- inside: a lecture hall of the Ciclo Básico ----

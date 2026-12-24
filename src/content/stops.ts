@@ -86,7 +86,6 @@ const raw = [
     kind: "education",
     emphasis: "regular",
     place: "campinas",
-    isMonument: true,
     start: "2023-03",
     end: "2027",
     role: { en: "BSc computer science", pt: "bacharelado em ciência da computação" },
