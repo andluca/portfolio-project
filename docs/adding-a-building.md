@@ -1,6 +1,6 @@
 # Giving a stop its building
 
-Every stop's building works the same (issue 010, André 2026-12-23). A stop is only its **design** and its **copy**; everything else is shared and already tested. The Next stop is the open horizon (spec §3.3), so 11 of the 12 stops get a building.
+Every stop's building works the same (issue 010, André 2026-12-23). A stop is only its **design** and its **copy**; everything else is shared and tested once. The Next stop is the open horizon (spec §3.3), so 11 of the 12 stops get a building.
 
 ## 1. The design: `src/scene/stops/<id>.ts`
 
@@ -16,12 +16,14 @@ export const unicamp = defineBuilding({
   door: { width: 10, height: 12, frame: "roadDark", opens: "slide", leaf: "towerWindow", shine: "skyLow", mullion: "roadDark" },
   // Optional: what stands in front of the door (palms, lamps).
   front(pen, x, base, isLit) {},
+  // Optional: its foundations in the soil, from the ground line down to row 31 (the timeline dots).
+  below(pen, x, ground, isLit) {},
   // The room inside: its shell, the furniture of its type, André's place, and its own things.
   interior: {
     room: { width: 200, height: 84, wall: "paper", dado: "wallBlue", floor: "lightGray", floorSpeck: "concreteShade" },
-    kind: "lab", // a room type: lab, classroom, auditorium (add one in scene/interior.ts once, for every building)
+    kind: "lab", // a room type: lab, classroom, auditorium, workshop (add one in scene/interior.ts once, for every building)
     furniture: [62, 86, 110],
-    andreAt: 36, // clear of the middle, where the sheet's handle sits on phones (a test checks)
+    andreAt: 36, // clear of the middle, where the sheet's handle sits on phones
     dress(pen, { stand }) {},
   },
 });
@@ -31,8 +33,9 @@ Then add it to `STOP_BUILDINGS` in `src/scene/stops/index.ts`.
 
 - Draw in art pixels with palette colors only (pixel-craft). `isLit` is true once the walker has reached the stop: light whatever should glow.
 - A door opens by sliding (two leaves part; glass gets a `shine`) or swinging (one leaf narrows; it can have a `window` that lights and a `knob`). `raise` lifts its sill off the ground.
-- Click reach is measured from the drawing; there's nothing to set. Leave open ground to the neighbours (a test checks); at a city's first stop the road leaves extra room on the left. A phone shows about 86 columns left of the stop and 170 right.
-- About 60 rows is as tall as a building goes under a long card on a short, zoomed window (e2e checks every stop's card against its building).
+- Click reach is measured from the drawing; there's nothing to set. Leave open ground to the neighbours; at a city's first stop the road leaves extra room on the left. A phone shows about 86 columns left of the stop and 170 right.
+- About 60 rows is as tall as a building goes under a long card on a short, zoomed window.
+- With foundations, keep the fossils out of them (`scene/fossils.ts`).
 - Tall palms: `imperialPalm` in `scene/places/kit.ts`. A real sign may carry the stop's name (spec §3.6), nothing else.
 - Preview it in the real scene before coding it in (the design is decided with André).
 
@@ -46,8 +49,7 @@ The stop's `summary` (its card), `details`, and `inside`: up to four `highlights
 - The card: "Go inside" in place of "more"; Enter, ↑ and E go in.
 - The page, `/stops/<id>` and `/pt/stops/<id>`: static, with its title and description; the room on top, André walking in it (←/→, out on the left); the text on a sheet over it; the highlights and story; back to the walk and on to the next stop with a page.
 - The transition both ways (door, shadow, pixel blocks), the browser's Back, a page the router shows again, phones and reduced motion.
-- Tests: every building and every room (`scene/stops/stops.test.ts`), and e2e for every stop with a page: its page in both locales, going in, the way back, Back, walking out, going in a second time, highlights that fit.
 
-## 4. Snapshots
+## 4. No tests for a building
 
-The stop's card snapshots, and its neighbours' where the building shows, change on purpose: `npm run test:e2e:docker -- --update-snapshots`, look at them, and say why in the issue log.
+A new building brings art and copy, and no tests (André, 2026-12-24). The shared mechanism is tested once, with one building standing for all (`scene/stops/building.test.ts`, `tests/e2e/inside.spec.ts`). How a building looks is checked by eye: look at it on the walk, inside, and on a phone, at André's window (1240×583 at 150%). Don't run the browser suite for it. A change to the mechanism itself gets a test there, once.
