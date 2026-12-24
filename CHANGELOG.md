@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
 ### Added
 - Pixel-art rendering for the banner and the horizon: every art pixel lands on whole screen pixels at any window size, display density and browser zoom, so the art stays sharp. It pauses in background tabs.
 - The home page opens on a pixel-art banner: André's name and role over his hometown. It has buttons to walk the horizon or open the quick view, and a header with Quick view, Contact and the language toggle. Contact leads to the email (copy button), LinkedIn and the resume, and works without JavaScript. Browsers that prefer Portuguese are offered the Portuguese version once.
@@ -65,5 +67,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Career content for every stop, from ETEC to the open horizon, in English and Portuguese, in date order (draft copy).
 - Quick view at `/quick` and `/pt/quick`: the 30-second version with the key numbers, resume and contact, and the full timeline. Works without JavaScript, and the email has a copy button.
 
-[Unreleased]: https://github.com/andluca/portfolio-project/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/andluca/portfolio-project/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/andluca/portfolio-project/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/andluca/portfolio-project/releases/tag/v0.1.0
