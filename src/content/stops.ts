@@ -289,12 +289,12 @@ const raw = [
     end: "now",
     role: { en: "engineering · reliability", pt: "engenharia · confiabilidade" },
     summary: {
-      en: "Where I build reliability for an AI medical scribe.",
-      pt: "Onde cuido da confiabilidade de um scribe médico com IA.",
+      en: "I build for an AI medical scribe: it turns the audio of a consultation into a structured clinical record. My part is its reliability, so reports don't get stuck and events don't get lost.",
+      pt: "Construo pra um scribe médico com IA: ele transforma o áudio da consulta num registro clínico estruturado. Minha parte é a confiabilidade, pra relatório não travar e evento não se perder.",
     },
     details: {
-      en: "Where I build for an AI medical scribe: transactional outbox, ingress/processing split, idempotent uploads, and quality gates that reproduce every bug before its fix ships.",
-      pt: "Onde construo para um scribe médico com IA: transactional outbox, separação entre ingestão e processamento, uploads idempotentes e quality gates que reproduzem cada bug antes do fix ir para produção.",
+      en: "Doctor Assistant is an AI medical scribe: it listens to the consultation and, in seconds, hands the doctor a structured clinical record to review. I'm part of the engineering team, mostly on the backend, from the consultation pipeline to subscriptions and access control. My focus is reliability. About 22 reports a week used to get stuck after the consultation. With a transactional outbox, idempotent uploads and ingestion split from processing, work I did with the team, that fell to about zero, duplicate reports fell by half, and 1.1 million events were published without a single failure. I also built a quality gates platform from zero. It reproduces each bug before its fix ships, and takes parts of the system down on purpose to see if it recovers. And I processed and put on screen a graph (a DAG) of more than 2.2 million medical concepts, organized by hierarchy: you search for a term and move through everything above and below it. With an in-memory cache, navigating it went from O(n×depth) to O(1).",
+      pt: "O Doctor Assistant é um scribe médico com IA: escuta a consulta e, em segundos, entrega ao médico um registro clínico estruturado pra revisar. Faço parte do time de engenharia, mais no backend, do pipeline das consultas às assinaturas e ao controle de acesso. Meu foco é a confiabilidade. Cerca de 22 relatórios por semana travavam depois da consulta. Com um outbox transacional, uploads idempotentes e a ingestão separada do processamento, trabalho que fiz junto com o time, isso caiu pra perto de zero, os relatórios duplicados caíram pela metade e 1,1 milhão de eventos foram publicados sem nenhuma falha. Também construí do zero uma plataforma de quality gates. Ela reproduz cada bug antes de a correção ir pra produção, e derruba partes do sistema de propósito pra ver se ele se recupera. E tratei e coloquei na tela um grafo (um DAG) com mais de 2,2 milhões de conceitos médicos, organizado por hierarquia: você busca um termo e navega por tudo que está acima e abaixo dele. Com cache em memória, essa navegação foi de O(n×profundidade) pra O(1).",
     },
     tags: ["Transactional outbox", "Idempotency", "Reliability"],
     stats: [
@@ -302,6 +302,33 @@ const raw = [
       { value: { en: "1.1M", pt: "1,1M" }, label: { en: "events, 0 failed", pt: "eventos, 0 falhas" } },
       { value: { en: "−50%", pt: "−50%" }, label: { en: "duplicates", pt: "duplicatas" } },
     ],
+    inside: {
+      site: "https://doctorassistant.ai",
+      highlights: [
+        { value: { en: "22→0", pt: "22→0" }, label: { en: "stuck reports a week", pt: "relatórios travados por semana" } },
+        { value: { en: "1.1M", pt: "1,1M" }, label: { en: "events published, 0 failed", pt: "eventos publicados, 0 falhas" } },
+        { value: { en: "2.2M+", pt: "2,2M+" }, label: { en: "medical concepts in a DAG, navigated in O(1)", pt: "conceitos médicos num DAG, navegados em O(1)" } },
+        { value: { en: "−50%", pt: "−50%" }, label: { en: "duplicate reports", pt: "relatórios duplicados" } },
+      ],
+      story: [
+        {
+          en: "Doctor Assistant is an AI medical scribe: it listens to the consultation and, in seconds, hands the doctor a structured clinical record to review. I'm part of the engineering team, mostly on the backend, from the consultation pipeline to subscriptions and access control.",
+          pt: "O Doctor Assistant é um scribe médico com IA: escuta a consulta e, em segundos, entrega ao médico um registro clínico estruturado pra revisar. Faço parte do time de engenharia, mais no backend, do pipeline das consultas às assinaturas e ao controle de acesso.",
+        },
+        {
+          en: "My focus is reliability. About 22 reports a week used to get stuck after the consultation. With a transactional outbox, idempotent uploads and ingestion split from processing, work I did with the team, that fell to about zero, duplicate reports fell by half, and 1.1 million events were published without a single failure.",
+          pt: "Meu foco é a confiabilidade. Cerca de 22 relatórios por semana travavam depois da consulta. Com um outbox transacional, uploads idempotentes e a ingestão separada do processamento, trabalho que fiz junto com o time, isso caiu pra perto de zero, os relatórios duplicados caíram pela metade e 1,1 milhão de eventos foram publicados sem nenhuma falha.",
+        },
+        {
+          en: "I also built a quality gates platform from zero. It reproduces each bug before its fix ships, and takes parts of the system down on purpose to see if it recovers.",
+          pt: "Também construí do zero uma plataforma de quality gates. Ela reproduz cada bug antes de a correção ir pra produção, e derruba partes do sistema de propósito pra ver se ele se recupera.",
+        },
+        {
+          en: "And I processed and put on screen a graph (a DAG) of more than 2.2 million medical concepts, organized by hierarchy: you search for a term and move through everything above and below it. With an in-memory cache, navigating it went from O(n×depth) to O(1).",
+          pt: "E tratei e coloquei na tela um grafo (um DAG) com mais de 2,2 milhões de conceitos médicos, organizado por hierarquia: você busca um termo e navega por tudo que está acima e abaixo dele. Com cache em memória, essa navegação foi de O(n×profundidade) pra O(1).",
+        },
+      ],
+    },
   },
   {
     id: "lenepresentes",

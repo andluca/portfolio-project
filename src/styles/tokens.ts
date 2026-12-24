@@ -141,6 +141,12 @@ export const palette = {
   mint: "#d0f2dd",
   mintShade: "#a3d9bb",
 
+  // Doctor Assistant: the teal of its mark
+  teal: "#009bb0",
+  tealDeep: "#007384",
+  tealLight: "#8fd6df",
+  tealInk: "#06424b",
+
   // André: brown skin, dark hair, a dark green tee, khaki cargo pants, grey sneakers (issue 010)
   hair: "#1f140e",
   skin: "#a86b45",

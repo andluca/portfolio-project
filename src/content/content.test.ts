@@ -9,7 +9,7 @@ import { ui } from "./ui";
  * A new capitalized word in content must be on the allowlist or here, so every name is a decision.
  */
 const GLOSSARY = [
-  "AI", "IA", "API", "APIs", "B2B", "BSc", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
+  "AI", "IA", "API", "APIs", "B2B", "BSc", "DAG", "DDD", "FIFO", "LLM", "LLMs", "RAG", "SDK",
   "TypeScript", "Node.js", "React", "Next.js", "Python", "NestJS", "FastAPI", "RabbitMQ", "AWS",
   "REST", "Monorepo", "Event-driven", "Micro-frontends", "Transactional", "Idempotency", "Reliability",
   "Campinas", "Brazil", "Bachelor", "Computer", "Science", "University", "Universidade", "Estadual",
